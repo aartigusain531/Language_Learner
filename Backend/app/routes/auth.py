@@ -1,125 +1,137 @@
-
-import os
-import sqlite3
-from datetime import datetime, timedelta, timezone
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, EmailStr
 from pathlib import Path
-
-import jwt
 from dotenv import load_dotenv
-from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, EmailStr, Field
-from pwdlib import PasswordHash
+from datetime import datetime, timedelta, timezone
+import sqlite3
+import os
 
-# Load environment variables
+from pwdlib import PasswordHash
+from jose import jwt, JWTError
+
+router = APIRouter()
+
+# ---------------- CONFIG ----------------
+
 BASE_DIR = Path(__file__).resolve().parents[1]
+
 load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("SECRET_KEY")
-
 if not SECRET_KEY:
-    raise RuntimeError("SECRET_KEY is missing from app/.env")
+    raise RuntimeError("SECRET_KEY missing in .env")
 
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24
 
-router = APIRouter()
 password_hash = PasswordHash.recommended()
 
 DATABASE = BASE_DIR / "auvyant.db"
 
 
-# Database connection
-def get_connection():
-    connection = sqlite3.connect(DATABASE)
-    connection.row_factory = sqlite3.Row
-    return connection
+# ---------------- DATABASE ----------------
+
+def get_db():
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
-# Create users table
 def create_users_table():
-    with get_connection() as connection:
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL UNIQUE,
-                password_hash TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            )
-        """)
+    conn = get_db()
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    conn.commit()
+    conn.close()
 
 
 create_users_table()
 
 
-# Request models
+# ---------------- SCHEMAS ----------------
+
 class SignupRequest(BaseModel):
-    name: str = Field(min_length=2, max_length=100)
+    name: str
     email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
+    password: str
 
 
 class LoginRequest(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=1, max_length=128)
+    password: str
 
 
-# Create JWT token
+# ---------------- TOKEN ----------------
+
 def create_access_token(user_id: int):
-    expires = datetime.now(timezone.utc) + timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
-    )
+    expire = datetime.now(timezone.utc) + timedelta(hours=24)
 
     payload = {
         "sub": str(user_id),
-        "exp": expires
+        "exp": expire
     }
 
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
-# Signup endpoint
-@router.post("/signup", status_code=status.HTTP_201_CREATED)
+# ---------------- SIGNUP ----------------
+
+@router.post("/signup")
 def signup(data: SignupRequest):
 
     name = data.name.strip()
-    email = str(data.email).lower().strip()
+    email = str(data.email).strip().lower()
+    password = data.password
 
-    if len(name) < 2:
+    if not name:
         raise HTTPException(
             status_code=400,
-            detail="Please enter a valid name."
+            detail="Name is required"
         )
 
-    hashed_password = password_hash.hash(data.password)
+    if len(password) < 8:
+        raise HTTPException(
+            status_code=400,
+            detail="Password must be at least 8 characters"
+        )
+
+    hashed_password = password_hash.hash(password)
+
+    conn = get_db()
 
     try:
-        with get_connection() as connection:
-            cursor = connection.execute(
-                """
-                INSERT INTO users (name, email, password_hash, created_at)
-                VALUES (?, ?, ?, ?)
-                """,
-                (
-                    name,
-                    email,
-                    hashed_password,
-                    datetime.now(timezone.utc).isoformat()
-                )
-            )
+        cursor = conn.execute(
+            """
+            INSERT INTO users (name, email, password_hash)
+            VALUES (?, ?, ?)
+            """,
+            (name, email, hashed_password)
+        )
 
-            user_id = cursor.lastrowid
+        conn.commit()
+        user_id = cursor.lastrowid
 
     except sqlite3.IntegrityError:
         raise HTTPException(
             status_code=409,
-            detail="An account with this email already exists."
+            detail="Account already exists"
         )
+
+    finally:
+        conn.close()
 
     token = create_access_token(user_id)
 
     return {
-        "message": "Account created successfully!",
+        "message": "Account created successfully",
         "access_token": token,
         "token_type": "bearer",
         "user": {
@@ -130,30 +142,46 @@ def signup(data: SignupRequest):
     }
 
 
-# Login endpoint
+# ---------------- LOGIN ----------------
+
 @router.post("/login")
 def login(data: LoginRequest):
 
-    email = str(data.email).lower().strip()
+    email = str(data.email).strip().lower()
+    password = data.password
 
-    with get_connection() as connection:
-        user = connection.execute(
-            "SELECT * FROM users WHERE email = ?",
-            (email,)
-        ).fetchone()
+    conn = get_db()
 
-    if not user or not password_hash.verify(
-        data.password, user["password_hash"]
-    ):
+    user = conn.execute(
+        """
+        SELECT id, name, email, password_hash
+        FROM users
+        WHERE email = ?
+        """,
+        (email,)
+    ).fetchone()
+
+    conn.close()
+
+    # Account does not exist
+    if user is None:
         raise HTTPException(
-            status_code=401,
-            detail="Incorrect email or password."
+            status_code=404,
+            detail="Account not found. Please sign up."
         )
 
+    # Password incorrect
+    if not password_hash.verify(password, user["password_hash"]):
+        raise HTTPException(
+            status_code=401,
+            detail="Incorrect password"
+        )
+
+    # Login successful
     token = create_access_token(user["id"])
 
     return {
-        "message": "Login successful!",
+        "message": "Login successful",
         "access_token": token,
         "token_type": "bearer",
         "user": {
@@ -162,3 +190,45 @@ def login(data: LoginRequest):
             "email": user["email"]
         }
     }
+
+
+# ---------------- CURRENT USER ----------------
+
+@router.get("/me")
+def get_me(token: str):
+
+    try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM]
+        )
+
+        user_id = int(payload["sub"])
+
+    except (JWTError, ValueError, KeyError):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token"
+        )
+
+    conn = get_db()
+
+    user = conn.execute(
+        """
+        SELECT id, name, email
+        FROM users
+        WHERE id = ?
+        """,
+        (user_id,)
+    ).fetchone()
+
+    conn.close()
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    return dict(user)
