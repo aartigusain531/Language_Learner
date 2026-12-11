@@ -1,0 +1,73 @@
+diff --cc src/app/Login.tsx
+index 038333f,563fa13..0000000
+--- a/src/app/Login.tsx
++++ b/src/app/Login.tsx
+@@@ -1,11 -1,25 +1,20 @@@
+  
+  import React, { useState } from "react";
+  import {
+ -  View,
+ -  Text,
+ -  TextInput,
+ -  TouchableOpacity,
+ -  StyleSheet,
+ -  SafeAreaView,
+ -  KeyboardAvoidingView,
+ -  Platform,
+ -  ScrollView,
+ -  Alert,
+ -  ActivityIndicator,
+ +  View, Text, TextInput, TouchableOpacity, StyleSheet,
+ +  SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Alert,
+  } from "react-native";
+  import { router } from "expo-router";
++ import AsyncStorage from "@react-native-async-storage/async-storage";
+  
++ // Replace with your computer's local IP address
++ 
+ -const API_BASE_URL = "https://192.168.29.63:8000"
+++const API_BASE_URL =
+++  Platform.OS === "android"
+++    ? "http://10.0.2.2:8000"
+++    : "http://127.0.0.1:8000";
+++
++     
+  export default function Login() {
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+diff --cc src/app/signup.tsx
+index 30fc3f7,53ce743..0000000
+--- a/src/app/signup.tsx
++++ b/src/app/signup.tsx
+@@@ -1,12 -1,24 +1,19 @@@
+ +
+  import React, { useState } from "react";
+  import {
+ -  View,
+ -  Text,
+ -  TextInput,
+ -  TouchableOpacity,
+ -  StyleSheet,
+ -  SafeAreaView,
+ -  KeyboardAvoidingView,
+ -  Platform,
+ -  ScrollView,
+ -  Alert,
+ -  ActivityIndicator,
+ +  View, Text, TextInput, TouchableOpacity, StyleSheet,
+ +  SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Alert,
+  } from "react-native";
+  import { router } from "expo-router";
+++<<<<<<< HEAD
+ +
+++=======
++ import AsyncStorage from "@react-native-async-storage/async-storage";
++ 
++ const API_BASE_URL = "https://192.168.29.63:8000"
++   
+++>>>>>>> ba96141 (added files and somechanges)
+  export default function Signup() {
+ -  const [loading, setLoading] = useState(false);
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");

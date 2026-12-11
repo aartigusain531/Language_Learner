@@ -28,29 +28,41 @@ const levels = [
   {
     id: "beginner",
     emoji: "🌱",
-    title: "Beginner",
+    title: "Beginner [A1]",
     description: "I'm starting from zero",
+    access: "FREE",
+    accessColor: "#168A55",
+    accessBackground: "#E7F8EE",
     color: "#E7F8EE",
   },
   {
     id: "elementary",
     emoji: "🌼",
-    title: "Elementary",
+    title: "Elementary [A2]",
     description: "I know a few basic words",
+    access: "FREE",
+    accessColor: "#168A55",
+    accessBackground: "#E7F8EE",
     color: "#FFF1DC",
   },
   {
     id: "intermediate",
     emoji: "🚀",
-    title: "Intermediate",
+    title: "Intermediate [B1–B2]",
     description: "I can chat, but need practice",
+    access: "FREE + PREMIUM",
+    accessColor: "#8B5BC7",
+    accessBackground: "#F0E9FF",
     color: "#F0E9FF",
   },
   {
     id: "advanced",
     emoji: "👑",
-    title: "Advanced",
+    title: "Advanced [C1–C2]",
     description: "I'm ready for fluent conversations",
+    access: "PREMIUM",
+    accessColor: "#C58A24",
+    accessBackground: "#FFF1D6",
     color: "#FCE7F3",
   },
 ];
@@ -163,6 +175,26 @@ export default function LevelScreen() {
                     <Text style={styles.description}>
                       {level.description}
                     </Text>
+
+                    {/* Free / Premium Badge */}
+                    <View
+                      style={[
+                        styles.accessBadge,
+                        {
+                          backgroundColor:
+                            level.accessBackground,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.accessBadgeText,
+                          { color: level.accessColor },
+                        ]}
+                      >
+                        {level.access}
+                      </Text>
+                    </View>
                   </View>
 
                   <View
@@ -355,6 +387,20 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: COLORS.muted,
     marginTop: 5,
+  },
+
+  accessBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+
+  accessBadgeText: {
+    fontSize: 9,
+    fontWeight: "900",
+    letterSpacing: 0.8,
   },
 
   radio: {
