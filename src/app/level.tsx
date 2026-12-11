@@ -70,28 +70,22 @@ const levels = [
 export default function LevelScreen() {
   const router = useRouter();
 
-  const { language, goals } = useLocalSearchParams<{
+  const { language } = useLocalSearchParams<{
     language?: string | string[];
-    goals?: string | string[];
   }>();
 
   const selectedLanguage = Array.isArray(language)
     ? language[0]
     : language || "English";
 
-  const selectedGoals = Array.isArray(goals)
-    ? goals[0]
-    : goals || "[]";
-
   const [selected, setSelected] = useState("beginner");
 
-  // Connect Level directly to the common Dashboard
+  // Continue to Goals and pass language + selected level
   const continueNext = () => {
     router.push({
-      pathname: "/Dashboard",
+      pathname: "/goals",
       params: {
         language: selectedLanguage,
-        goals: selectedGoals,
         level: selected,
       },
     });
@@ -104,7 +98,6 @@ export default function LevelScreen() {
           contentContainerStyle={styles.scroll}
           showsVerticalScrollIndicator={false}
         >
-          {/* Top Navigation */}
           <View style={styles.topRow}>
             <TouchableOpacity
               style={styles.back}
@@ -123,12 +116,10 @@ export default function LevelScreen() {
             <View style={styles.placeholder} />
           </View>
 
-          {/* Progress Bar */}
           <View style={styles.progressTrack}>
             <View style={styles.progressFill} />
           </View>
 
-          {/* Heading */}
           <Text style={styles.eyebrow}>
             YOUR LEARNING JOURNEY
           </Text>
@@ -141,7 +132,6 @@ export default function LevelScreen() {
             No pressure! Choose the level that feels right for you.
           </Text>
 
-          {/* Level Options */}
           <View style={styles.levelList}>
             {levels.map((level) => {
               const active = selected === level.id;
@@ -212,7 +202,6 @@ export default function LevelScreen() {
             })}
           </View>
 
-          {/* Helpful Tip */}
           <View style={styles.tip}>
             <Text style={styles.tipEmoji}>💡</Text>
 
@@ -221,20 +210,18 @@ export default function LevelScreen() {
             </Text>
           </View>
 
-          {/* Continue Button */}
           <TouchableOpacity
             style={styles.continueButton}
             activeOpacity={0.85}
             onPress={continueNext}
           >
             <Text style={styles.continueText}>
-              Let's start learning
+              Continue to Goals
             </Text>
 
             <Text style={styles.arrow}>→</Text>
           </TouchableOpacity>
 
-          {/* Footer */}
           <Text style={styles.footer}>
             YOUR JOURNEY, YOUR PACE ✨
           </Text>

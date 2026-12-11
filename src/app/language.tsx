@@ -35,8 +35,10 @@ export default function LanguagesScreen() {
 
   const handleContinue = () => {
     router.push({
-      pathname: "/goals",
-      params: { language: selectedLanguage },
+      pathname: "/level",
+      params: {
+        language: selectedLanguage,
+      },
     });
   };
 
@@ -47,7 +49,6 @@ export default function LanguagesScreen() {
         backgroundColor="#ece0f8"
       />
 
-      {/* Decorative background */}
       <View pointerEvents="none" style={styles.backgroundDecor}>
         <View style={styles.pinkCircle} />
         <View style={styles.blueCircle} />
@@ -61,7 +62,6 @@ export default function LanguagesScreen() {
           { paddingHorizontal: compact ? 15 : 24 },
         ]}
       >
-        {/* Heading */}
         <View style={styles.headingContainer}>
           <Text style={styles.heading}>Choose Your</Text>
           <Text style={styles.headingAccent}>Language</Text>
@@ -71,7 +71,6 @@ export default function LanguagesScreen() {
           </Text>
         </View>
 
-        {/* Language selection */}
         <View style={styles.languageGrid}>
           {LANGUAGES.map((language) => {
             const isSelected =
@@ -85,9 +84,7 @@ export default function LanguagesScreen() {
                 }
                 accessibilityRole="button"
                 accessibilityLabel={language.name}
-                accessibilityState={{
-                  selected: isSelected,
-                }}
+                accessibilityState={{ selected: isSelected }}
                 style={({ pressed }) => [
                   styles.languageCard,
                   compact && styles.compactCard,
@@ -95,9 +92,7 @@ export default function LanguagesScreen() {
                   pressed && styles.pressedCard,
                 ]}
               >
-                <Text style={styles.flag}>
-                  {language.flag}
-                </Text>
+                <Text style={styles.flag}>{language.flag}</Text>
 
                 <View style={styles.languageDetails}>
                   <Text
@@ -137,7 +132,6 @@ export default function LanguagesScreen() {
           })}
         </View>
 
-        {/* Continue button */}
         <Pressable
           onPress={handleContinue}
           accessibilityRole="button"
@@ -147,7 +141,6 @@ export default function LanguagesScreen() {
           ]}
         >
           <Text style={styles.continueText}>Continue</Text>
-
           <Ionicons
             name="arrow-forward"
             size={19}
@@ -155,7 +148,6 @@ export default function LanguagesScreen() {
           />
         </Pressable>
 
-        {/* Decorative dots */}
         <View style={styles.colorDots}>
           <View style={[styles.dot, { backgroundColor: "#F29ABF" }]} />
           <View style={[styles.dot, { backgroundColor: "#86CFF2" }]} />
@@ -388,3 +380,4 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 });
+

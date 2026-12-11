@@ -1,3 +1,4 @@
+ 
 
 import React, { useState } from "react";
 import {
@@ -5,254 +6,323 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  ScrollView,
   SafeAreaView,
+  ScrollView,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
-const COLORS = {
-  background: "#ece0f8",
-  white: "#FFFFFF",
-  pink: "#D85F9A",
-  softPink: "#f8cfe3",
-  skyBlue: "#b7dff7",
-  lavender: "#d3c8f2",
-  dark: "#29384F",
-  muted: "#77869A",
-  border: "#B9E2FA",
-};
-
 const goals = [
-  { label: "💼 Grow your career", value: "career" },
-  { label: "🎓 Thrive at university", value: "university" },
-  { label: "✏️ Prepare for a test", value: "test" },
-  { label: "🌍 Travel abroad", value: "travel" },
-  { label: "🎉 Just for fun", value: "fun" },
-  { label: "Something else...", value: "other" },
+  {
+    id: "career",
+    title: "Career",
+    subtitle: "Improve language skills for work",
+    icon: "briefcase-outline",
+    color: "#F8CFE3",
+  },
+  {
+    id: "university",
+    title: "University",
+    subtitle: "Learn for academic purposes",
+    icon: "school-outline",
+    color: "#B7DFF7",
+  },
+  {
+    id: "test",
+    title: "Test Preparation",
+    subtitle: "Prepare for language exams",
+    icon: "document-text-outline",
+    color: "#D3C8F2",
+  },
+  {
+    id: "travel",
+    title: "Travel",
+    subtitle: "Communicate while travelling",
+    icon: "airplane-outline",
+    color: "#FFE0B2",
+  },
+  {
+    id: "fun",
+    title: "For Fun",
+    subtitle: "Explore a new language",
+    icon: "happy-outline",
+    color: "#CDEED8",
+  },
+  {
+    id: "other",
+    title: "Other",
+    subtitle: "Learn for my own reasons",
+    icon: "sparkles-outline",
+    color: "#F9E0A8",
+  },
 ];
 
 export default function LearningGoalsScreen() {
-  const { language } = useLocalSearchParams<{
-    language?: string;
+  const params = useLocalSearchParams<{
+    language?: string | string[];
+    level?: string | string[];
   }>();
+
+  const selectedLanguage = Array.isArray(params.language)
+    ? params.language[0]
+    : params.language || "English";
+
+  const selectedLevel = Array.isArray(params.level)
+    ? params.level[0]
+    : params.level || "Beginner";
 
   const [selected, setSelected] = useState<string[]>([
     "career",
     "travel",
   ]);
 
-  const toggleGoal = (value: string) => {
-    setSelected((prev) =>
-      prev.includes(value)
-        ? prev.filter((item) => item !== value)
-        : [...prev, value]
+  const toggleGoal = (id: string) => {
+    setSelected((previous) =>
+      previous.includes(id)
+        ? previous.filter((goal) => goal !== id)
+        : [...previous, id]
     );
   };
 
   const handleContinue = () => {
     if (selected.length === 0) return;
 
-    router.push({
-      pathname: "/level",
+    router.replace({
+      pathname: "/Dashboard/Univ_Dashboard",
       params: {
-        language: language || "English",
+        language: selectedLanguage,
+        level: selectedLevel,
         goals: JSON.stringify(selected),
       },
     });
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      >
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => router.back()}
         >
-          {/* Back Button */}
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Ionicons
-              name="arrow-back"
-              size={23}
-              color={COLORS.dark}
-            />
-          </TouchableOpacity>
+          <Ionicons name="arrow-back" size={24} color="#29384F" />
+        </TouchableOpacity>
 
-          {/* Page Title */}
+        <View style={styles.header}>
+          <Text style={styles.step}>STEP 3 OF 3</Text>
+
           <Text style={styles.title}>
-            What are your{"\n"}learning goals?
+            What is your{"\n"}
+            <Text style={styles.highlight}>learning goal?</Text>
           </Text>
 
-          {/* Learning Goals */}
-          <View style={styles.options}>
-            {goals.map((goal) => {
-              const active = selected.includes(goal.value);
+          <Text style={styles.subtitle}>
+            Choose what motivates you to learn {selectedLanguage}.
+            You can select more than one.
+          </Text>
+        </View>
 
-              return (
-                <TouchableOpacity
-                  key={goal.value}
+        <View style={styles.goalsContainer}>
+          {goals.map((goal) => {
+            const isSelected = selected.includes(goal.id);
+
+            return (
+              <TouchableOpacity
+                key={goal.id}
+                activeOpacity={0.8}
+                style={[
+                  styles.goalCard,
+                  isSelected && styles.selectedCard,
+                ]}
+                onPress={() => toggleGoal(goal.id)}
+              >
+                <View
                   style={[
-                    styles.option,
-                    active && styles.selected,
+                    styles.iconContainer,
+                    { backgroundColor: goal.color },
                   ]}
-                  onPress={() => toggleGoal(goal.value)}
-                  activeOpacity={0.8}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
                 >
-                  <Text style={styles.optionText}>
-                    {goal.label}
-                  </Text>
+                  <Ionicons
+                    name={goal.icon as any}
+                    size={25}
+                    color="#29384F"
+                  />
+                </View>
 
-                  {active && (
+                <View style={styles.goalText}>
+                  <Text style={styles.goalTitle}>{goal.title}</Text>
+                  <Text style={styles.goalSubtitle}>
+                    {goal.subtitle}
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.checkbox,
+                    isSelected && styles.checkedBox,
+                  ]}
+                >
+                  {isSelected && (
                     <Ionicons
-                      name="checkmark-circle"
-                      size={21}
-                      color={COLORS.pink}
-                      style={styles.checkIcon}
+                      name="checkmark"
+                      size={17}
+                      color="#FFFFFF"
                     />
                   )}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
 
-          {/* Continue Button */}
-          <TouchableOpacity
-            style={[
-              styles.continueButton,
-              selected.length === 0 && styles.disabled,
-            ]}
-            disabled={selected.length === 0}
-            onPress={handleContinue}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.continueText}>
-              Continue →
-            </Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </View>
+        <TouchableOpacity
+          style={[
+            styles.continueButton,
+            selected.length === 0 && styles.disabledButton,
+          ]}
+          activeOpacity={0.85}
+          onPress={handleContinue}
+          disabled={selected.length === 0}
+        >
+          <Text style={styles.continueText}>Continue</Text>
+          <Ionicons
+            name="arrow-forward"
+            size={20}
+            color="#FFFFFF"
+          />
+        </TouchableOpacity>
+
+        <Text style={styles.footerText}>
+          Your learning journey starts here ✨
+        </Text>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
+  safeArea: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: "#ece0f8",
   },
-
   container: {
-    flex: 1,
-    marginHorizontal: 12,
-    marginTop: 8,
-    marginBottom: 8,
-    backgroundColor: COLORS.white,
-    borderRadius: 42,
-    overflow: "hidden",
-  },
-
-  content: {
     flexGrow: 1,
-    alignItems: "center",
     paddingHorizontal: 24,
-    paddingTop: 30,
+    paddingTop: 18,
     paddingBottom: 30,
   },
-
   backButton: {
-    position: "absolute",
-    top: 18,
-    left: 20,
-    width: 44,
-    height: 44,
+    width: 45,
+    height: 45,
     borderRadius: 15,
-    backgroundColor: COLORS.softPink,
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
-    zIndex: 10,
-    elevation: 3,
+    marginBottom: 25,
   },
-
-  title: {
-    fontSize: 34,
-    lineHeight: 43,
+  header: {
+    marginBottom: 28,
+  },
+  step: {
+    color: "#D85F9A",
+    fontSize: 12,
     fontWeight: "800",
-    fontFamily: "Georgia",
-    color: COLORS.dark,
-    textAlign: "center",
-    marginTop: 20,
-    marginBottom: 48,
+    letterSpacing: 2,
+    marginBottom: 12,
   },
-
-  options: {
-    width: "100%",
-    alignItems: "center",
-    gap: 12,
+  title: {
+    color: "#29384F",
+    fontSize: 34,
+    fontWeight: "800",
+    lineHeight: 42,
   },
-
-  option: {
-    width: "100%",
-    minHeight: 64,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    backgroundColor: "#F5F0FA",
-    borderRadius: 17,
-    alignItems: "center",
-    justifyContent: "center",
+  highlight: {
+    color: "#D85F9A",
+  },
+  subtitle: {
+    color: "#687386",
+    fontSize: 15,
+    lineHeight: 23,
+    marginTop: 12,
+  },
+  goalsContainer: {
+    gap: 13,
+  },
+  goalCard: {
     flexDirection: "row",
-    position: "relative",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1.5,
-    borderColor: "#E8DDF3",
+    borderColor: "transparent",
+    borderRadius: 20,
+    padding: 16,
+    minHeight: 92,
   },
-
-  selected: {
-    backgroundColor: COLORS.softPink,
-    borderColor: COLORS.pink,
-    borderWidth: 2,
+  selectedCard: {
+    borderColor: "#D85F9A",
+    backgroundColor: "#FFF9FC",
   },
-
-  optionText: {
-    color: COLORS.dark,
-    fontSize: 16,
-    fontWeight: "600",
-    textAlign: "center",
-    flexShrink: 1,
-  },
-
-  checkIcon: {
-    position: "absolute",
-    right: 12,
-  },
-
-  continueButton: {
-    width: "100%",
-    backgroundColor: COLORS.pink,
-    padding: 17,
+  iconContainer: {
+    width: 52,
+    height: 52,
     borderRadius: 16,
     alignItems: "center",
-    marginTop: 30,
-    elevation: 3,
-    shadowColor: COLORS.pink,
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
+    justifyContent: "center",
   },
-
+  goalText: {
+    flex: 1,
+    marginLeft: 14,
+  },
+  goalTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#29384F",
+  },
+  goalSubtitle: {
+    fontSize: 12,
+    color: "#7C8798",
+    marginTop: 5,
+    lineHeight: 17,
+  },
+  checkbox: {
+    width: 23,
+    height: 23,
+    borderWidth: 1.5,
+    borderColor: "#C9C7D5",
+    borderRadius: 7,
+    alignItems: "center",
+    justifyContent: "center",
+    marginLeft: 10,
+  },
+  checkedBox: {
+    backgroundColor: "#D85F9A",
+    borderColor: "#D85F9A",
+  },
+  continueButton: {
+    backgroundColor: "#D85F9A",
+    borderRadius: 18,
+    minHeight: 58,
+    marginTop: 30,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+  },
+  disabledButton: {
+    opacity: 0.5,
+  },
   continueText: {
-    color: COLORS.white,
-    fontSize: 18,
+    color: "#FFFFFF",
+    fontSize: 16,
     fontWeight: "700",
   },
-
-  disabled: {
-    opacity: 0.45,
+  footerText: {
+    textAlign: "center",
+    color: "#8790A0",
+    fontSize: 12,
+    marginTop: 18,
   },
 });
+
