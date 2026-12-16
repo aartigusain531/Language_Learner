@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routes import auth, languages, levels, goals
+from app.routes import auth, languages, levels, goals, vocabulary, vocabulary_concepts
 
 app = FastAPI(title="Language_Learner_Api")
 
@@ -17,6 +17,8 @@ app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 app.include_router(languages.router, prefix="/languages", tags=["Languages"])
 app.include_router(levels.router, prefix="/levels", tags=["Levels"])
 app.include_router(goals.router, prefix="/goals", tags=["Goals"])
+app.include_router(vocabulary.router, prefix="/vocabulary", tags=["Vocabulary"])
+app.include_router(vocabulary_concepts.router, prefix="/vocabulary-concepts", tags=["Vocabulary Concepts"])
 
 
 @app.get("/")

@@ -12,6 +12,17 @@ import {
 
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import VocabularyScreen from "../../features/vocabulary/components/VocabularyScreen";
+const languageCodeMap: Record<string, string> = {
+  English: "en",
+  Japanese: "ja",
+  French: "fr",
+  Spanish: "es",
+  Korean: "ko",
+  German: "de",
+  Italian: "it",
+  Hindi: "hi",
+};
 
 type MenuItem = {
   id: string;
@@ -86,8 +97,8 @@ export default function UniversalDashboard() {
   const [activeMenu, setActiveMenu] = useState("dashboard");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const selectedLanguage = getParam(params.language) || "English";
-  const selectedLevel = getParam(params.level) || "Beginner";
+const selectedLanguage = getParam(params.language) || "Korean";
+const selectedLevel = getParam(params.level) || "Beginner";
 
   let selectedGoals: string[] = [];
 
@@ -253,10 +264,9 @@ export default function UniversalDashboard() {
         <Text style={styles.skillTitle}>{title}</Text>
         <Text style={styles.skillSubtitle}>{subtitle}</Text>
       </View>
-
-      <Ionicons name="arrow-up-right" size={19} color={COLORS.muted} />
-    </TouchableOpacity>
-  );
+      <Ionicons name="open-outline" size={19} color={COLORS.muted} />
+      </TouchableOpacity>
+      );
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -517,6 +527,11 @@ export default function UniversalDashboard() {
                   </View>
                 )}
               </>
+            ) : activeMenu === "vocabulary" ? (
+              <VocabularyScreen
+                languageCode={languageCodeMap[selectedLanguage] || "en"}
+                languageName={selectedLanguage}
+              />
             ) : (
               <View style={styles.modulePanel}>
                 <View style={styles.moduleIcon}>
