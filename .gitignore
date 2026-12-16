@@ -41,3 +41,11 @@ example
 # generated native folders
 /ios
 /android
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local SQLite databases and backups
+Backend/app/*.db
+Backend/app/*.db-*
