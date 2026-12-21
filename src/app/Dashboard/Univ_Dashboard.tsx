@@ -22,6 +22,8 @@ const languageCodeMap: Record<string, string> = {
   German: "de",
   Italian: "it",
   Hindi: "hi",
+  Thai: "th",
+  Dutch: "nl",
 };
 
 type MenuItem = {
@@ -60,6 +62,8 @@ const languageInfo: Record<
   German: { native: "Deutsch", flag: "🇩🇪", greeting: "Hallo!" },
   Italian: { native: "Italiano", flag: "🇮🇹", greeting: "Ciao!" },
   Hindi: { native: "हिन्दी", flag: "🇮🇳", greeting: "नमस्ते!" },
+  Thai: { native: "ภาษาไทย", flag: "🇹🇭", greeting: "สวัสดี!" },
+  Dutch: { native: "Nederlands", flag: "🇳🇱", greeting: "Hallo!" },
 };
 
 const COLORS = {
