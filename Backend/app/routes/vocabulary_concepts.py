@@ -24,6 +24,7 @@ class ConceptCreate(BaseModel):
     english_meaning: str = ""
     image_uri: str = ""
     category_id: str = "general"
+    subcategory_id: str | None = None
     cefr_level: str | None = None
     access_tier: str = "free"
     localizations: list[Localization] = Field(default_factory=list)
@@ -43,6 +44,7 @@ def format_concept(concept, localization, examples):
         "englishMeaning": concept["english_meaning"],
         "imageUri": concept["image_uri"],
         "categoryId": concept["category_id"],
+        "subcategoryId": concept["subcategory_id"],
         "level": concept["cefr_level"],
         "accessTier": concept["access_tier"],
         "localization": dict(localization) if localization else None,
@@ -66,12 +68,22 @@ def create_concept(data: ConceptCreate):
     conn = get_db()
 
     try:
+        if data.subcategory_id:
+            subcategory = conn.execute(
+                "SELECT id FROM vocabulary_subcategories WHERE id = ?",
+                (data.subcategory_id,)
+            ).fetchone()
+
+            if not subcategory:
+                raise HTTPException(400, "Invalid subcategory ID")
+
         cursor = conn.execute("""
             INSERT INTO vocabulary_concepts (
                 english_word, english_pronunciation,
                 english_audio_uri, english_meaning,
-                image_uri, category_id, cefr_level, access_tier
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                image_uri, category_id, subcategory_id,
+                cefr_level, access_tier
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             data.english_word,
             data.english_pronunciation,
@@ -79,6 +91,7 @@ def create_concept(data: ConceptCreate):
             data.english_meaning,
             data.image_uri,
             data.category_id,
+            data.subcategory_id,
             data.cefr_level,
             data.access_tier,
         ))
@@ -108,6 +121,10 @@ def create_concept(data: ConceptCreate):
             "id": concept_id,
         }
 
+    except HTTPException:
+        conn.rollback()
+        raise
+
     except Exception:
         conn.rollback()
         raise
@@ -116,7 +133,117 @@ def create_concept(data: ConceptCreate):
         conn.close()
 
 
-# IMPORTANT: Keep this route before /{concept_id}.
+# Keep these routes before /{concept_id}.
+
+@router.get("/topics")
+def get_topics(language_code: str = Query(...)):
+    validate_language(language_code)
+
+    conn = get_db()
+
+    try:
+        rows = conn.execute("""
+            SELECT
+                t.id,
+                t.name,
+                t.description,
+                t.sort_order,
+                COUNT(DISTINCT s.id) AS subcategory_count,
+                COUNT(DISTINCT vc.id) AS word_count
+            FROM vocabulary_topics t
+            LEFT JOIN vocabulary_subcategories s
+                ON s.topic_id = t.id
+            LEFT JOIN vocabulary_concepts vc
+                ON vc.subcategory_id = s.id
+            LEFT JOIN vocabulary_localizations vl
+                ON vl.concept_id = vc.id
+                AND vl.language_code = ?
+            GROUP BY t.id, t.name, t.description, t.sort_order
+            ORDER BY t.sort_order
+        """, (language_code,)).fetchall()
+
+        result = []
+
+        for row in rows:
+            item = dict(row)
+            item["word_count"] = conn.execute("""
+                SELECT COUNT(DISTINCT vc.id)
+                FROM vocabulary_concepts vc
+                INNER JOIN vocabulary_subcategories s
+                    ON s.id = vc.subcategory_id
+                INNER JOIN vocabulary_localizations vl
+                    ON vl.concept_id = vc.id
+                WHERE s.topic_id = ?
+                  AND vl.language_code = ?
+            """, (row["id"], language_code)).fetchone()[0]
+            result.append(item)
+
+        return result
+
+    finally:
+        conn.close()
+
+
+@router.get("/subcategories")
+def get_subcategories(
+    topic_id: str | None = None,
+    language_code: str = Query(...)
+):
+    validate_language(language_code)
+
+    conn = get_db()
+
+    try:
+        query = """
+            SELECT
+                s.id,
+                s.topic_id,
+                s.name,
+                s.description,
+                s.sort_order,
+                COUNT(DISTINCT vc.id) AS word_count
+            FROM vocabulary_subcategories s
+            LEFT JOIN vocabulary_concepts vc
+                ON vc.subcategory_id = s.id
+            LEFT JOIN vocabulary_localizations vl
+                ON vl.concept_id = vc.id
+                AND vl.language_code = ?
+        """
+
+        params = [language_code]
+
+        if topic_id:
+            query += " WHERE s.topic_id = ?"
+            params.append(topic_id)
+
+        query += """
+            GROUP BY
+                s.id, s.topic_id, s.name,
+                s.description, s.sort_order
+            ORDER BY s.sort_order
+        """
+
+        rows = conn.execute(query, params).fetchall()
+        result = []
+
+        for row in rows:
+            item = dict(row)
+            item["word_count"] = conn.execute("""
+                SELECT COUNT(DISTINCT vc.id)
+                FROM vocabulary_concepts vc
+                INNER JOIN vocabulary_localizations vl
+                    ON vl.concept_id = vc.id
+                WHERE vc.subcategory_id = ?
+                  AND vl.language_code = ?
+            """, (row["id"], language_code)).fetchone()[0]
+            result.append(item)
+
+        return result
+
+    finally:
+        conn.close()
+
+
 @router.get("/categories")
 def get_concept_categories(language_code: str = Query(...)):
     validate_language(language_code)
@@ -145,12 +272,11 @@ def get_concept_categories(language_code: str = Query(...)):
     finally:
         conn.close()
 
-
-# IMPORTANT: Keep this route before /{concept_id}.
 @router.get("")
 def list_concepts(
     language_code: str = Query(...),
     category_id: str | None = None,
+    subcategory_id: str | None = None,
     level: str | None = None,
     access_tier: str | None = None,
     search: str | None = None,
@@ -186,6 +312,10 @@ def list_concepts(
     if category_id:
         query += " AND vc.category_id = ?"
         params.append(category_id)
+
+    if subcategory_id:
+        query += " AND vc.subcategory_id = ?"
+        params.append(subcategory_id)
 
     if level:
         query += " AND vc.cefr_level = ?"
@@ -288,6 +418,7 @@ def get_concept(concept_id: int):
             "englishMeaning": concept["english_meaning"],
             "imageUri": concept["image_uri"],
             "categoryId": concept["category_id"],
+            "subcategoryId": concept["subcategory_id"],
             "level": concept["cefr_level"],
             "accessTier": concept["access_tier"],
             "localizations": [dict(row) for row in localizations],

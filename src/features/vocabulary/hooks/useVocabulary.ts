@@ -1,54 +1,62 @@
 import { useEffect, useState } from "react";
-
 import {
   AccessTier,
   CEFRLevel,
-  VocabularyCategory,
   VocabularyFilters,
   VocabularyWord,
 } from "../types/vocabulary.types";
-
 import {
   getVocabulary,
-  getVocabularyCategories,
+  getVocabularyTopics,
+  getVocabularySubcategories,
+  VocabularyTopic,
+  VocabularySubcategory,
 } from "../services/vocabularyService";
 
 export const useVocabulary = (languageCode: string) => {
-  const [categories, setCategories] = useState<VocabularyCategory[]>([]);
+  const [topics, setTopics] = useState<VocabularyTopic[]>([]);
+  const [subcategories, setSubcategories] = useState<VocabularySubcategory[]>([]);
   const [words, setWords] = useState<VocabularyWord[]>([]);
 
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | undefined>();
   const [selectedLevel, setSelectedLevel] = useState<CEFRLevel | "ALL">("ALL");
-  const [selectedCategory, setSelectedCategory] = useState<string | undefined>(
-    undefined
-  );
-  const [selectedAccessTier, setSelectedAccessTier] = useState<
-    AccessTier | "ALL"
-  >("ALL");
-
+  const [selectedAccessTier, setSelectedAccessTier] = useState<AccessTier | "ALL">("ALL");
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
+
+  const [taxonomyLoading, setTaxonomyLoading] = useState(true);
+  const [taxonomyError, setTaxonomyError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    const loadCategories = async () => {
+    const loadTaxonomy = async () => {
+      setTaxonomyLoading(true);
+      setTaxonomyError(null);
+
       try {
-        const result = await getVocabularyCategories(languageCode);
+        const [topicResult, subcategoryResult] = await Promise.all([
+          getVocabularyTopics(languageCode),
+          getVocabularySubcategories(languageCode),
+        ]);
 
         if (active) {
-          setCategories(result);
+          setTopics(topicResult);
+          setSubcategories(subcategoryResult);
         }
       } catch (err) {
         if (active) {
-          setError(
-            err instanceof Error ? err.message : "Could not load categories."
+          setTaxonomyError(
+            err instanceof Error ? err.message : "Could not load vocabulary topics."
           );
         }
+      } finally {
+        if (active) setTaxonomyLoading(false);
       }
     };
 
-    loadCategories();
+    loadTaxonomy();
 
     return () => {
       active = false;
@@ -59,34 +67,34 @@ export const useVocabulary = (languageCode: string) => {
     let active = true;
 
     const loadWords = async () => {
+      if (!selectedSubcategory) {
+        setWords([]);
+        setLoading(false);
+        setError(null);
+        return;
+      }
+
       setLoading(true);
       setError(null);
 
       const filters: VocabularyFilters = {
         languageCode,
+        subcategoryId: selectedSubcategory,
         level: selectedLevel,
-        categoryId: selectedCategory,
         accessTier: selectedAccessTier,
         search,
       };
 
       try {
         const result = await getVocabulary(filters);
-
-        if (active) {
-          setWords(result);
-        }
+        if (active) setWords(result);
       } catch (err) {
         if (active) {
           setWords([]);
-          setError(
-            err instanceof Error ? err.message : "Could not load vocabulary."
-          );
+          setError(err instanceof Error ? err.message : "Could not load vocabulary.");
         }
       } finally {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
     };
 
@@ -97,28 +105,30 @@ export const useVocabulary = (languageCode: string) => {
     };
   }, [
     languageCode,
+    selectedSubcategory,
     selectedLevel,
-    selectedCategory,
     selectedAccessTier,
     search,
   ]);
 
   const resetFilters = () => {
     setSelectedLevel("ALL");
-    setSelectedCategory(undefined);
     setSelectedAccessTier("ALL");
     setSearch("");
   };
 
   return {
-    categories,
+    topics,
+    subcategories,
     words,
+    taxonomyLoading,
+    taxonomyError,
     loading,
     error,
+    selectedSubcategory,
+    setSelectedSubcategory,
     selectedLevel,
     setSelectedLevel,
-    selectedCategory,
-    setSelectedCategory,
     selectedAccessTier,
     setSelectedAccessTier,
     search,

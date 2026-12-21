@@ -7,32 +7,18 @@ import {
   View,
 } from "react-native";
 
-import {
-  AccessTier,
-  CEFRLevel,
-} from "../types/vocabulary.types";
+import { AccessTier } from "../types/vocabulary.types";
 
 interface VocabularyFiltersProps {
-  selectedLevel: CEFRLevel | "ALL";
   selectedAccessTier: AccessTier | "ALL";
   search: string;
-  onLevelChange: (level: CEFRLevel | "ALL") => void;
   onAccessTierChange: (tier: AccessTier | "ALL") => void;
   onSearchChange: (value: string) => void;
 }
 
-const levelGroups = [
-  { title: "Beginner", levels: ["A1"] as CEFRLevel[] },
-  { title: "Elementary", levels: ["A2"] as CEFRLevel[] },
-  { title: "Intermediate", levels: ["B1", "B2"] as CEFRLevel[] },
-  { title: "Advanced", levels: ["C1", "C2"] as CEFRLevel[] },
-];
-
 const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
-  selectedLevel,
   selectedAccessTier,
   search,
-  onLevelChange,
   onAccessTierChange,
   onSearchChange,
 }) => {
@@ -47,53 +33,6 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
         value={search}
         onChangeText={onSearchChange}
       />
-
-      <Text style={styles.label}>Choose your proficiency level</Text>
-
-      <TouchableOpacity
-        style={[
-          styles.allOption,
-          selectedLevel === "ALL" && styles.selectedOption,
-        ]}
-        onPress={() => onLevelChange("ALL")}
-      >
-        <Text
-          style={[
-            styles.optionText,
-            selectedLevel === "ALL" && styles.selectedText,
-          ]}
-        >
-          All Levels
-        </Text>
-      </TouchableOpacity>
-
-      {levelGroups.map((group) => (
-        <View key={group.title} style={styles.group}>
-          <Text style={styles.groupTitle}>{group.title}</Text>
-
-          <View style={styles.optionsContainer}>
-            {group.levels.map((level) => (
-              <TouchableOpacity
-                key={level}
-                style={[
-                  styles.option,
-                  selectedLevel === level && styles.selectedOption,
-                ]}
-                onPress={() => onLevelChange(level)}
-              >
-                <Text
-                  style={[
-                    styles.optionText,
-                    selectedLevel === level && styles.selectedText,
-                  ]}
-                >
-                  {level}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-      ))}
 
       <Text style={styles.label}>Access</Text>
 
@@ -153,25 +92,6 @@ const styles = StyleSheet.create({
     color: "#2D3A50",
     marginBottom: 12,
     marginTop: 8,
-  },
-  allOption: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    borderRadius: 20,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#EAE7E0",
-    marginBottom: 14,
-  },
-  group: {
-    marginBottom: 10,
-  },
-  groupTitle: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#77748A",
-    marginBottom: 7,
   },
   optionsContainer: {
     flexDirection: "row",
