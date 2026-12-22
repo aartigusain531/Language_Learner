@@ -3,272 +3,795 @@ import React from "react";
 import {
   View,
   Text,
-
   StyleSheet,
   SafeAreaView,
   StatusBar,
   TouchableOpacity,
+  ScrollView,
+  useWindowDimensions,
 } from "react-native";
+import Svg, { Circle, Ellipse } from "react-native-svg";
 import { router } from "expo-router";
 
-export default function HomeScreen() {
+const C = {
+  navy: "#080B2B",
+  purple: "#713CEB",
+  violet: "#A65CFF",
+  pink: "#F36BCE",
+  cyan: "#55DDF5",
+  white: "#FFFFFF",
+  muted: "#C4C8E9",
+};
+
+function Stars() {
+  const stars = [
+    { top: "8%", left: "12%", size: 15 },
+    { top: "17%", right: "12%", size: 18 },
+    { top: "36%", left: "7%", size: 13 },
+    { top: "55%", right: "8%", size: 15 },
+    { top: "75%", left: "15%", size: 17 },
+    { top: "88%", right: "18%", size: 12 },
+    { top: "28%", right: "30%", size: 12 },
+    { top: "65%", left: "45%", size: 14 },
+  ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FBFF" />
+    <View style={styles.stars} pointerEvents="none">
+      {stars.map((star, index) => (
+        <Text key={index} style={[styles.star, star]}>
+          ✦
+        </Text>
+      ))}
+    </View>
+  );
+}
 
-      <View style={styles.content}>
-        {/* Decorative color accents */}
-        <View style={styles.pinkCircle} />
-        <View style={styles.blueCircle} />
-        <View style={styles.lavenderCircle} />
+function Planet({ size = 120 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 130 130">
+      <Ellipse
+        cx="65"
+        cy="65"
+        rx="61"
+        ry="23"
+        fill="none"
+        stroke={C.pink}
+        strokeWidth="2"
+        transform="rotate(-25 65 65)"
+      />
+      <Circle cx="65" cy="65" r="35" fill={C.purple} />
+      <Circle
+        cx="53"
+        cy="51"
+        r="11"
+        fill={C.violet}
+        opacity="0.7"
+      />
+    </Svg>
+  );
+}
 
-        {/* App logo */}
-        <View style={styles.logoContainer}>
-          <View style={styles.logo}>
-            <Text style={styles.logoLetter}>Auvyant</Text>
+function LanguageCard({
+  flag,
+  title,
+  language,
+  style,
+}: {
+  flag: string;
+  title: string;
+  language: string;
+  style?: object;
+}) {
+  return (
+    <View style={[styles.languageCard, style]}>
+      <Text style={styles.flag}>{flag}</Text>
+      <View>
+        <Text style={styles.cardTitle}>{title}</Text>
+        <Text style={styles.cardSubtitle}>{language}</Text>
+      </View>
+    </View>
+  );
+}
+
+export default function HomeScreen() {
+  const { width } = useWindowDimensions();
+
+  const isMobile = width < 600;
+  const isTablet = width >= 600 && width < 1024;
+  const isDesktop = width >= 1024;
+
+  const mascotSize = isMobile ? 165 : isTablet ? 205 : 245;
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={C.navy}
+      />
+
+      <View style={styles.screen}>
+        <Stars />
+
+        <View style={styles.glowOne} />
+        <View style={styles.glowTwo} />
+        <View style={styles.glowThree} />
+
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* HEADER */}
+
+          <View
+            style={[
+              styles.header,
+              isDesktop && styles.headerDesktop,
+            ]}
+          >
+            <View style={styles.brand}>
+              <View style={styles.brandIcon}>
+                <Text style={styles.brandAlien}>👽</Text>
+              </View>
+
+              <Text
+                style={[
+                  styles.brandName,
+                  { fontSize: isMobile ? 20 : 27 },
+                ]}
+              >
+                Language Galaxy
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.loginButton}
+              onPress={() => router.push("/Login")}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.loginText}>Log in →</Text>
+            </TouchableOpacity>
           </View>
 
-          <Text style={styles.appName}>Auvyant</Text>
-          <Text style={styles.tagline}>LANGUAGE LEARNING</Text>
-        </View>
+          {/* HERO SECTION */}
 
-        {/* Welcome text */}
-        <View style={styles.welcome}>
-          <Text style={styles.welcomeTitle}>
-            Say hello to a{"\n"}
-            <Text style={styles.highlight}>whole new world.</Text>
-          </Text>
+          <View
+            style={[
+              styles.hero,
+              isDesktop && styles.heroDesktop,
+            ]}
+          >
+            {/* LEFT CONTENT */}
 
-          <Text style={styles.description}>
-            Learn languages your way. Build new skills,
-            discover cultures, and make every word count.
-          </Text>
+            <View
+              style={[
+                styles.heroContent,
+                isDesktop && styles.heroContentDesktop,
+              ]}
+            >
+              <View style={styles.label}>
+                <View style={styles.labelDot} />
+                <Text style={styles.labelText}>
+                  YOUR LANGUAGE ADVENTURE STARTS HERE
+                </Text>
+              </View>
 
-          {/* Small multicolor accents */}
-          <View style={styles.colorDots}>
-            <View style={[styles.dot, { backgroundColor: "#F29ABF" }]} />
-            <View style={[styles.dot, { backgroundColor: "#86CFF2" }]} />
-            <View style={[styles.dot, { backgroundColor: "#B6A5F6" }]} />
-            <View style={[styles.dot, { backgroundColor: "#fa934f" }]} />
-            <View style={[styles.dot, { backgroundColor: "#79d4b6" }]} />
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    fontSize: isDesktop
+                      ? 59
+                      : isTablet
+                      ? 53
+                      : 37,
+                    lineHeight: isDesktop
+                      ? 70
+                      : isTablet
+                      ? 64
+                      : 47,
+                    textAlign: isDesktop ? "left" : "center",
+                  },
+                ]}
+              >
+                Explore{"\n"}
+                Languages.{"\n"}
+                <Text style={styles.headingAccent}>
+                  Discover Worlds.
+                </Text>
+              </Text>
+
+              <Text
+                style={[
+                  styles.description,
+                  isDesktop && styles.descriptionDesktop,
+                  { textAlign: isDesktop ? "left" : "center" },
+                ]}
+              >
+                Learn new languages, explore different
+                cultures, and connect with people
+                around the world.
+              </Text>
+
+              {/* BUTTONS */}
+
+              <View
+                style={[
+                  styles.actions,
+                  isDesktop && styles.actionsDesktop,
+                ]}
+              >
+                <TouchableOpacity
+                  style={styles.primaryButton}
+                  onPress={() => router.push("/signup")}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.primaryText}>
+                    Start Your Journey
+                  </Text>
+                  <Text style={styles.arrow}>→</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.secondaryButton}
+                  onPress={() => router.push("/Login")}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.secondaryText}>
+                    I already have an account
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* TAGLINE */}
+
+              <View
+                style={[
+                  styles.tagline,
+                  isDesktop && styles.taglineDesktop,
+                ]}
+              >
+                <Text style={styles.taglineText}>LEARN</Text>
+                <Text style={styles.taglineDot}>✦</Text>
+                <Text style={styles.taglineText}>EXPLORE</Text>
+                <Text style={styles.taglineDot}>✦</Text>
+                <Text style={styles.taglineText}>CONNECT</Text>
+              </View>
+            </View>
+
+            {/* RIGHT ILLUSTRATION */}
+
+            <View
+              style={[
+                styles.illustration,
+                {
+                  height: isMobile ? 310 : isTablet ? 390 : 480,
+                  width: isDesktop ? "52%" : "100%",
+                },
+              ]}
+            >
+              <View style={styles.planetPosition}>
+                <Planet size={isMobile ? 120 : 190} />
+              </View>
+
+              {/* MASCOT WITHOUT IMAGE */}
+
+              <View
+                style={[
+                  styles.mascot,
+                  {
+                    width: mascotSize,
+                    height: mascotSize,
+                    borderRadius: mascotSize / 2,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    fontSize: isMobile ? 82 : isTablet ? 105 : 125,
+                  }}
+                >
+                  👽
+                </Text>
+
+                <Text style={styles.mascotText}>
+                  Let's Explore!
+                </Text>
+              </View>
+
+              {/* FLOATING LANGUAGE CARDS */}
+
+              <LanguageCard
+                flag="🇬🇧"
+                title="Hello!"
+                language="English"
+                style={styles.english}
+              />
+
+              <LanguageCard
+                flag="🇫🇷"
+                title="Bonjour!"
+                language="French"
+                style={styles.french}
+              />
+
+              <LanguageCard
+                flag="🇯🇵"
+                title="こんにちは"
+                language="Japanese"
+                style={styles.japanese}
+              />
+
+              <View style={styles.smallPlanet}>
+                <Planet size={95} />
+              </View>
+            </View>
           </View>
-        </View>
 
-        {/* Login and signup buttons */}
-        <View style={styles.actions}>
-          <TouchableOpacity
-            style={styles.loginButton}
-            onPress={() => router.push("/Login")}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.loginButtonText}>Log In</Text>
-            <Text style={styles.loginArrow}>→</Text>
-          </TouchableOpacity>
+          {/* FOOTER */}
 
-          <TouchableOpacity
-            style={styles.signupButton}
-            onPress={() => router.push("/signup")}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.signupButtonText}>Sign Up</Text>
-          </TouchableOpacity>
+          <View style={styles.footer}>
+            <View style={styles.footerContent}>
+              <Text style={styles.footerBrand}>
+                LANGUAGE GALAXY
+              </Text>
 
-          <Text style={styles.bottomText}>
-            Your next adventure starts here.
-          </Text>
-        </View>
+              <View style={styles.footerDivider} />
+
+              <Text style={styles.footerText}>
+                Your universe of languages.
+              </Text>
+            </View>
+          </View>
+        </ScrollView>
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
     flex: 1,
-    backgroundColor: "#ece0f8",
+    backgroundColor: C.navy,
   },
 
-  content: {
+  screen: {
     flex: 1,
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 28,
-    paddingTop: 80,
-    paddingBottom: 180,
+    backgroundColor: C.navy,
     overflow: "hidden",
   },
 
-  pinkCircle: {
-    position: "absolute",
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    backgroundColor: "#f8cfe3",
-    top: -75,
-    right: -65,
+  scroll: {
+    flex: 1,
+    width: "100%",
   },
 
-  blueCircle: {
-    position: "absolute",
-    width: 155,
-    height: 155,
-    borderRadius: 78,
-    backgroundColor: "#b7dff7",
-    bottom: 110,
-    left: -105,
-  },
-
-  lavenderCircle: {
-    position: "absolute",
-    width: 85,
-    height: 85,
-    borderRadius: 43,
-    backgroundColor: "#d3c8f2",
-    top: "37%",
-    right: -55,
-  },
-
-  logoContainer: {
-    alignItems: "center",
-    marginTop: 10,
-  },
-
-  logo: {
-    width: 190,
-    height: 76,
-    borderRadius: 25,
-    backgroundColor: "#F3B5D2",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 3,
-    borderColor: "#FFFFFF",
-    elevation: 5,
-    shadowColor: "#D98AB3",
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 5 },
-  },
-
-  logoLetter: {
-    color: "#813E76",
-    fontSize: 43,
-    fontWeight: "900",
-  },
-
-  appName: {
-    color: "#34445D",
-    fontSize: 25,
-    fontWeight: "900",
-    letterSpacing: 6,
-    marginTop: 15,
-  },
-
-  tagline: {
-    color: "#8998AC",
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 2.5,
-    marginTop: 7,
-  },
-
-  welcome: {
+  scrollContent: {
+    flexGrow: 1,
     width: "100%",
     alignItems: "center",
-    marginVertical: 30,
   },
 
-  welcomeTitle: {
-    color: "#29384F",
-    fontSize: 35,
-    lineHeight: 45,
-    fontWeight: "900",
-    textAlign: "center",
-    letterSpacing: -1,
+  stars: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 0,
   },
 
-  highlight: {
-    color: "#D85F9A",
+  star: {
+    position: "absolute",
+    color: C.white,
+    textShadowColor: C.cyan,
+    textShadowRadius: 12,
   },
 
-  description: {
-    color: "#77869A",
-    fontSize: 15,
-    lineHeight: 25,
-    textAlign: "center",
-    marginTop: 18,
-    maxWidth: 310,
+  glowOne: {
+    position: "absolute",
+    width: 320,
+    height: 320,
+    borderRadius: 160,
+    backgroundColor: C.purple,
+    opacity: 0.18,
+    top: -130,
+    left: -130,
   },
 
-  colorDots: {
+  glowTwo: {
+    position: "absolute",
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: C.pink,
+    opacity: 0.12,
+    right: -130,
+    top: "35%",
+  },
+
+  glowThree: {
+    position: "absolute",
+    width: 350,
+    height: 350,
+    borderRadius: 175,
+    backgroundColor: C.cyan,
+    opacity: 0.08,
+    bottom: -170,
+    left: "20%",
+  },
+
+  /* HEADER */
+
+  header: {
+    width: "100%",
+    minHeight: 78,
+    paddingHorizontal: 18,
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
-    marginTop: 26,
+    justifyContent: "space-between",
+    zIndex: 5,
   },
 
-  dot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
+  headerDesktop: {
+    maxWidth: 1240,
+    minHeight: 105,
+    paddingHorizontal: 35,
+    alignSelf: "center",
   },
 
-  actions: {
-    width: "100%",
-    maxWidth: 390,
-    marginBottom: 10,
+  brand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+
+  brandIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 14,
+    backgroundColor: "#29235F",
+    borderWidth: 1,
+    borderColor: C.violet,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  brandAlien: {
+    fontSize: 25,
+  },
+
+  brandName: {
+    fontWeight: "900",
+    color: C.white,
+    letterSpacing: -0.5,
   },
 
   loginButton: {
-    height: 56,
-    backgroundColor: "#D85F9A",
-    borderRadius: 17,
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: "row",
-    position: "relative",
-    shadowColor: "#D85F9A",
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 3,
+    borderWidth: 1.5,
+    borderColor: C.violet,
+    borderRadius: 30,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    backgroundColor: "#17123D",
   },
 
-  loginButtonText: {
-    color: "#FFFFFF",
+  loginText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: C.white,
+  },
+
+  /* HERO */
+
+  hero: {
+    width: "100%",
+    maxWidth: 1240,
+    alignItems: "center",
+    paddingHorizontal: 15,
+    paddingTop: 35,
+    zIndex: 2,
+  },
+
+  heroDesktop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 35,
+    paddingTop: 25,
+    paddingBottom: 25,
+    alignSelf: "center",
+    flex: 1,
+  },
+
+  heroContent: {
+    width: "100%",
+    alignItems: "center",
+  },
+
+  heroContentDesktop: {
+    width: "48%",
+    alignItems: "flex-start",
+    paddingRight: 15,
+  },
+
+  /* LABEL */
+
+  label: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderColor: "#7655B9",
+    borderRadius: 30,
+    backgroundColor: "#17123D",
+  },
+
+  labelDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 5,
+    backgroundColor: C.cyan,
+  },
+
+  labelText: {
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1,
+    color: "#DCD5FF",
+  },
+
+  /* HEADING */
+
+  heading: {
+    fontWeight: "900",
+    color: C.white,
+    letterSpacing: -1.5,
+    marginTop: 25,
+  },
+
+  headingAccent: {
+    color: C.cyan,
+  },
+
+  description: {
+    fontSize: 14,
+    lineHeight: 24,
+    color: C.muted,
+    marginTop: 16,
+    paddingHorizontal: 12,
+    maxWidth: 540,
+  },
+
+  descriptionDesktop: {
+    paddingHorizontal: 0,
     fontSize: 16,
+    lineHeight: 27,
+    marginTop: 20,
+    maxWidth: 470,
+  },
+
+  /* ILLUSTRATION */
+
+  illustration: {
+    maxWidth: 650,
+    alignSelf: "center",
+    position: "relative",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 15,
+  },
+
+  planetPosition: {
+    position: "absolute",
+    top: 10,
+    alignSelf: "center",
+    opacity: 0.45,
+  },
+
+  smallPlanet: {
+    position: "absolute",
+    left: "2%",
+    bottom: 0,
+    opacity: 0.65,
+  },
+
+  /* MASCOT */
+
+  mascot: {
+    backgroundColor: "#211B52",
+    borderWidth: 2,
+    borderColor: C.violet,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: C.violet,
+    shadowOpacity: 0.65,
+    shadowRadius: 25,
+    elevation: 10,
+    zIndex: 2,
+  },
+
+  mascotText: {
+    color: C.cyan,
+    fontSize: 13,
+    fontWeight: "800",
+    marginTop: 5,
+  },
+
+  /* LANGUAGE CARDS */
+
+  languageCard: {
+    position: "absolute",
+    zIndex: 5,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#211B52",
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: "#7053BC",
+    paddingVertical: 10,
+    paddingHorizontal: 11,
+    elevation: 5,
+    shadowColor: C.purple,
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+  },
+
+  flag: {
+    fontSize: 22,
+  },
+
+  cardTitle: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: C.white,
+  },
+
+  cardSubtitle: {
+    fontSize: 10,
+    color: C.muted,
+    marginTop: 3,
+  },
+
+  english: {
+    left: "0%",
+    top: "24%",
+  },
+
+  french: {
+    right: "0%",
+    top: "32%",
+  },
+
+  japanese: {
+    right: "12%",
+    bottom: "0%",
+  },
+
+  /* BUTTONS */
+
+  actions: {
+    width: "100%",
+    maxWidth: 440,
+    gap: 12,
+    marginTop: 24,
+  },
+
+  actionsDesktop: {
+    alignSelf: "flex-start",
+    maxWidth: 400,
+  },
+
+  primaryButton: {
+    height: 59,
+    backgroundColor: C.purple,
+    borderRadius: 40,
+    justifyContent: "center",
+    alignItems: "center",
+    position: "relative",
+    borderWidth: 1,
+    borderColor: C.violet,
+    shadowColor: C.purple,
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    elevation: 5,
+  },
+
+  primaryText: {
+    color: C.white,
+    fontSize: 15,
     fontWeight: "800",
   },
 
-  loginArrow: {
+  arrow: {
     position: "absolute",
     right: 20,
-    color: "#FFFFFF",
+    color: C.white,
     fontSize: 22,
-    fontWeight: "600",
   },
 
-  signupButton: {
-    height: 56,
-    backgroundColor: "#E4F4FF",
-    borderWidth: 1,
-    borderColor: "#B9E2FA",
-    borderRadius: 17,
-    alignItems: "center",
+  secondaryButton: {
+    height: 54,
+    borderWidth: 1.5,
+    borderColor: "#8062C9",
+    borderRadius: 40,
     justifyContent: "center",
-    marginTop: 13,
+    alignItems: "center",
+    backgroundColor: "#17123D",
   },
 
-  signupButtonText: {
-    color: "#367CA8",
-    fontSize: 16,
-    fontWeight: "800",
+  secondaryText: {
+    color: "#E8E2FF",
+    fontSize: 13,
+    fontWeight: "700",
   },
 
-  bottomText: {
-    color: "#000000",
+  /* TAGLINE */
+
+  tagline: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 11,
+    marginTop: 26,
+    marginBottom: 30,
+  },
+
+  taglineDesktop: {
+    justifyContent: "flex-start",
+    alignSelf: "flex-start",
+    marginTop: 25,
+  },
+
+  taglineText: {
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 2,
+    color: "#DAD4FF",
+  },
+
+  taglineDot: {
+    color: C.cyan,
+    fontSize: 13,
+  },
+
+  /* FOOTER */
+
+  footer: {
+    width: "100%",
+    backgroundColor: "#11113B",
+    borderTopWidth: 1,
+    borderTopColor: "#413174",
+    marginTop: "auto",
+    zIndex: 3,
+  },
+
+  footerContent: {
+    minHeight: 75,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 15,
+    paddingHorizontal: 12,
+    flexWrap: "wrap",
+  },
+
+  footerBrand: {
+    color: C.white,
     fontSize: 12,
-    textAlign: "center",
-    marginTop: 22,
+    fontWeight: "900",
+    letterSpacing: 2,
+  },
+
+  footerDivider: {
+    width: 1,
+    height: 23,
+    backgroundColor: C.violet,
+  },
+
+  footerText: {
+    color: C.muted,
+    fontSize: 12,
+    fontStyle: "italic",
   },
 });

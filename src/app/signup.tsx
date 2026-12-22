@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import {
   View,
@@ -5,21 +6,20 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
+  ScrollView,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
+  StatusBar,
+  useWindowDimensions,
   Alert,
-  ActivityIndicator,
 } from "react-native";
 import { router } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const API_BASE_URL =
-  Platform.OS === "android"
-    ? "http://10.0.2.2:8000"
-    : "http://127.0.0.1:8000";
 export default function Signup() {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 600;
+  const cardWidth = Math.min(width - 36, 430);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,10 +33,8 @@ export default function Signup() {
       return;
     }
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(email.trim())) {
-      Alert.alert("Invalid email", "Please enter a valid email address.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      Alert.alert("Invalid email", "Please enter a valid email.");
       return;
     }
 
@@ -46,49 +44,37 @@ export default function Signup() {
     }
 
     if (password !== confirmPassword) {
-      Alert.alert("Passwords do not match", "Please check both passwords.");
+      Alert.alert("Password mismatch", "Passwords do not match.");
       return;
     }
 
+    // Connect your signup API here.
     router.replace("/language");
   };
 
-  const renderPasswordField = (
-    label: string,
-    value: string,
-    setValue: (text: string) => void,
-    visible: boolean,
-    toggleVisible: () => void,
-    placeholder: string
-  ) => (
-    <>
-      <Text style={styles.label}>{label}</Text>
-
-      <View style={styles.passwordBox}>
-        <TextInput
-          style={styles.passwordInput}
-          value={value}
-          onChangeText={setValue}
-          placeholder={placeholder}
-          placeholderTextColor="#8998AC"
-          secureTextEntry={!visible}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-
-        <TouchableOpacity onPress={toggleVisible} hitSlop={10}>
-          <Text style={styles.showText}>
-            {visible ? "Hide" : "Show"}
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </>
-  );
-
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.screen}>
+      <StatusBar barStyle="light-content" />
+
+      {/* Space background */}
+      <View style={styles.background} pointerEvents="none">
+        <View style={styles.glowTop} />
+        <View style={styles.glowRight} />
+        <View style={styles.glowBottom} />
+
+        <View style={styles.planet}>
+          <View style={styles.planetRing} />
+        </View>
+
+        <Text style={styles.starOne}>✦</Text>
+        <Text style={styles.starTwo}>✧</Text>
+        <Text style={styles.starThree}>✦</Text>
+        <Text style={styles.starFour}>✧</Text>
+        <Text style={styles.rocket}>✧</Text>
+      </View>
+
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.keyboard}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
@@ -96,334 +82,486 @@ export default function Signup() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.page}>
-            <View style={styles.pinkCircle} />
-            <View style={styles.blueCircle} />
-            <View style={styles.lavenderCircle} />
-
+          {/* Back button and brand */}
+          <View style={[styles.topRow, { width: cardWidth }]}>
             <TouchableOpacity
               style={styles.backButton}
               onPress={() => router.back()}
+              activeOpacity={0.8}
             >
               <Text style={styles.backText}>‹ Back</Text>
             </TouchableOpacity>
 
-            <View style={styles.header}>
-              <View style={styles.logo}>
-                <Text style={styles.logoLetter}>A</Text>
-                <View style={styles.logoDot} />
-              </View>
+            <Text style={styles.brand}>
+              LANGUAGE <Text style={styles.brandAccent}>GALAXY</Text>
+            </Text>
+          </View>
 
-              <Text style={styles.brand}>Auvyant</Text>
-              <Text style={styles.tagline}>LANGUAGE LEARNING</Text>
+          {/* Signup card */}
+          <View style={[styles.card, { width: cardWidth }]}>
+            <View style={styles.logo}>
+              <Text style={styles.logoText}>A</Text>
+              <Text style={styles.logoStar}>✦</Text>
             </View>
 
-            <View style={styles.headingBlock}>
-              <Text style={styles.heading}>Your journey</Text>
-              <Text style={styles.headingSecond}>
-                starts <Text style={styles.headingAccent}>here.</Text>
-              </Text>
+            <Text
+              style={[
+                styles.heading,
+                { fontSize: isMobile ? 24 : 28 },
+              ]}
+            >
+              Create Account
+            </Text>
 
-              <Text style={styles.subtitle}>
-                Create an account and discover a world of languages.
-              </Text>
+            <Text style={styles.subtitle}>
+              Your language adventure starts here.
+            </Text>
+
+            <View style={styles.divider}>
+              <View style={styles.line} />
+              <Text style={styles.dividerStar}>✦</Text>
+              <View style={styles.line} />
             </View>
 
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Create account</Text>
-              <Text style={styles.cardSubtitle}>
-                Enter your details to get started.
-              </Text>
+            {/* Full name */}
+            <Text style={styles.label}>Full name</Text>
+            <View style={styles.inputBox}>
+              <Text style={styles.inputIcon}>♙</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your full name"
+                placeholderTextColor="#9297B9"
+                value={name}
+                onChangeText={setName}
+                autoCapitalize="words"
+              />
+            </View>
 
-              <Text style={styles.label}>Full name</Text>
-              <View style={styles.inputBox}>
-                <TextInput
-                  style={styles.input}
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="Your full name"
-                  placeholderTextColor="#8998AC"
-                  autoCapitalize="words"
-                  autoCorrect={false}
-                />
-              </View>
+            {/* Email */}
+            <Text style={styles.label}>Email address</Text>
+            <View style={styles.inputBox}>
+              <Text style={styles.inputIcon}>✉</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your email"
+                placeholderTextColor="#9297B9"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            </View>
 
-              <Text style={styles.label}>Email address</Text>
-              <View style={styles.inputBox}>
-                <TextInput
-                  style={styles.input}
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="you@example.com"
-                  placeholderTextColor="#8998AC"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              </View>
-
-              {renderPasswordField(
-                "Password",
-                password,
-                setPassword,
-                showPassword,
-                () => setShowPassword(!showPassword),
-                "At least 8 characters"
-              )}
-
-              {renderPasswordField(
-                "Confirm password",
-                confirmPassword,
-                setConfirmPassword,
-                showConfirmPassword,
-                () => setShowConfirmPassword(!showConfirmPassword),
-                "Enter password again"
-              )}
+            {/* Password */}
+            <Text style={styles.label}>Password</Text>
+            <View style={styles.inputBox}>
+              <Text style={styles.inputIcon}>◇</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="At least 8 characters"
+                placeholderTextColor="#9297B9"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+              />
 
               <TouchableOpacity
-                style={styles.signupButton}
-                onPress={handleSignup}
-                activeOpacity={0.85}
+                onPress={() => setShowPassword(!showPassword)}
               >
-                <Text style={styles.signupButtonText}>Create Account</Text>
-                <Text style={styles.buttonArrow}>→</Text>
-              </TouchableOpacity>
-
-              <View style={styles.loginRow}>
-                <Text style={styles.loginText}>
-                  Already have an account?
+                <Text style={styles.showText}>
+                  {showPassword ? "Hide" : "Show"}
                 </Text>
-
-                <TouchableOpacity
-                  onPress={() => router.replace("/Login")}
-                >
-                  <Text style={styles.loginLink}> Log in</Text>
-                </TouchableOpacity>
-              </View>
+              </TouchableOpacity>
             </View>
 
-            <View style={styles.colorDots}>
-              {["#F29ABF", "#86CFF2", "#B6A5F6", "#fa934f", "#79d4b6"].map(
-                (color, i) => (
-                  <View
-                    key={i}
-                    style={[styles.dot, { backgroundColor: color }]}
-                  />
-                )
-              )}
+            {/* Confirm password */}
+            <Text style={styles.label}>Confirm password</Text>
+            <View style={styles.inputBox}>
+              <Text style={styles.inputIcon}>◇</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter password again"
+                placeholderTextColor="#9297B9"
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry={!showConfirmPassword}
+                autoCapitalize="none"
+              />
+
+              <TouchableOpacity
+                onPress={() =>
+                  setShowConfirmPassword(!showConfirmPassword)
+                }
+              >
+                <Text style={styles.showText}>
+                  {showConfirmPassword ? "Hide" : "Show"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Create account */}
+            <TouchableOpacity
+              style={styles.signupButton}
+              onPress={handleSignup}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.signupButtonText}>
+                Create account
+              </Text>
+              <Text style={styles.arrow}>→</Text>
+            </TouchableOpacity>
+
+            {/* Login link */}
+            <View style={styles.loginRow}>
+              <Text style={styles.loginText}>
+                Already have an account?
+              </Text>
+
+              <TouchableOpacity
+                onPress={() => router.replace("/Login")}
+              >
+                <Text style={styles.loginLink}> Log in</Text>
+              </TouchableOpacity>
             </View>
 
             <Text style={styles.footer}>
-              One language closer to a new world.
+              ✦ Explore languages. Discover the universe. ✦
             </Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#ece0f8" },
-  scrollContent: { flexGrow: 1 },
-  page: {
-    flexGrow: 1,
-    paddingHorizontal: 25,
-    paddingTop: 12,
-    paddingBottom: 25,
-    alignItems: "center",
+  screen: {
+    flex: 1,
+    backgroundColor: "#080B2B",
     overflow: "hidden",
   },
-  pinkCircle: {
-    position: "absolute",
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: "#f8cfe3",
-    top: -65,
-    right: -65,
-  },
-  blueCircle: {
-    position: "absolute",
-    width: 135,
-    height: 135,
-    borderRadius: 68,
-    backgroundColor: "#b7dff7",
-    bottom: 90,
-    left: -95,
-  },
-  lavenderCircle: {
-    position: "absolute",
-    width: 75,
-    height: 75,
-    borderRadius: 38,
-    backgroundColor: "#d3c8f2",
-    top: "38%",
-    right: -48,
-  },
-  backButton: {
-    alignSelf: "flex-start",
-    paddingVertical: 8,
-    marginBottom: 10,
-  },
-  backText: { fontSize: 15, fontWeight: "600", color: "#813E76" },
-  header: { alignItems: "center", marginBottom: 22 },
-  logo: {
-    width: 58,
-    height: 58,
-    borderRadius: 20,
-    backgroundColor: "#F3B5D2",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "#FFFFFF",
-    elevation: 4,
-  },
-  logoLetter: { color: "#813E76", fontSize: 30, fontWeight: "900" },
-  logoDot: {
-    position: "absolute",
-    width: 11,
-    height: 11,
-    borderRadius: 6,
-    backgroundColor: "#fa934f",
-    right: 3,
-    top: 3,
-    borderWidth: 2,
-    borderColor: "#F3B5D2",
-  },
-  brand: {
-    marginTop: 9,
-    fontSize: 24,
-    fontWeight: "800",
-    letterSpacing: 0.5,
-    color: "#34445D",
-  },
-  tagline: {
-    marginTop: 3,
-    fontSize: 9,
-    letterSpacing: 3,
-    fontWeight: "700",
-    color: "#8998AC",
-  },
-  headingBlock: { width: "100%", marginBottom: 20 },
-  heading: {
-    fontSize: 30,
-    fontWeight: "800",
-    color: "#29384F",
-    lineHeight: 36,
-  },
-  headingSecond: {
-    fontSize: 30,
-    fontWeight: "800",
-    color: "#29384F",
-    lineHeight: 36,
-  },
-  headingAccent: { color: "#D85F9A" },
-  subtitle: {
-    marginTop: 9,
-    fontSize: 14,
-    lineHeight: 21,
-    color: "#77869A",
-  },
-  card: {
-    width: "100%",
-    maxWidth: 440,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 25,
-    padding: 21,
-    borderWidth: 1,
-    borderColor: "#B9E2FA",
-    elevation: 3,
-  },
-  cardTitle: { fontSize: 21, fontWeight: "800", color: "#29384F" },
-  cardSubtitle: {
-    fontSize: 13,
-    color: "#77869A",
-    marginTop: 5,
-    marginBottom: 7,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#34445D",
-    marginTop: 15,
-    marginBottom: 7,
-  },
-  inputBox: {
-    height: 49,
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: "#B9E2FA",
-    backgroundColor: "#FFFFFF",
-    justifyContent: "center",
-    paddingHorizontal: 14,
-  },
-  input: { flex: 1, fontSize: 14, color: "#29384F" },
-  passwordBox: {
-    height: 49,
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: "#B9E2FA",
-    backgroundColor: "#FFFFFF",
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 14,
-  },
-  passwordInput: {
+
+  keyboard: {
     flex: 1,
-    height: "100%",
-    fontSize: 14,
-    color: "#29384F",
+    zIndex: 2,
   },
-  showText: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: "#367CA8",
-    marginLeft: 8,
-  },
-  signupButton: {
-    height: 52,
-    marginTop: 24,
-    borderRadius: 15,
-    backgroundColor: "#D85F9A",
-    flexDirection: "row",
+
+  scrollContent: {
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
-    elevation: 3,
+    paddingTop: 28,
+    paddingBottom: 35,
+    paddingHorizontal: 18,
   },
-  signupButtonText: {
+
+  background: {
+    ...StyleSheet.absoluteFillObject,
+  },
+
+  glowTop: {
+    position: "absolute",
+    width: 330,
+    height: 330,
+    borderRadius: 165,
+    backgroundColor: "#30216D",
+    opacity: 0.45,
+    top: -200,
+    left: -130,
+  },
+
+  glowRight: {
+    position: "absolute",
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: "#713CEB",
+    opacity: 0.16,
+    right: -150,
+    top: "30%",
+  },
+
+  glowBottom: {
+    position: "absolute",
+    width: 350,
+    height: 250,
+    borderRadius: 175,
+    backgroundColor: "#174D85",
+    opacity: 0.23,
+    bottom: -180,
+    left: "15%",
+  },
+
+  planet: {
+    position: "absolute",
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: "#713CEB",
+    opacity: 0.65,
+    right: "8%",
+    top: "10%",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  planetRing: {
+    width: 145,
+    height: 35,
+    borderWidth: 2,
+    borderColor: "#A65CFF",
+    borderRadius: 30,
+    transform: [{ rotate: "-25deg" }],
+  },
+
+  starOne: {
+    position: "absolute",
+    top: "18%",
+    left: "12%",
+    fontSize: 27,
+    color: "#55DDF5",
+  },
+
+  starTwo: {
+    position: "absolute",
+    top: "32%",
+    right: "12%",
+    fontSize: 24,
+    color: "#F36BCE",
+  },
+
+  starThree: {
+    position: "absolute",
+    bottom: "15%",
+    left: "10%",
+    fontSize: 25,
+    color: "#A65CFF",
+  },
+
+  starFour: {
+    position: "absolute",
+    bottom: "22%",
+    right: "10%",
+    fontSize: 28,
+    color: "#55DDF5",
+  },
+
+  rocket: {
+    position: "absolute",
+    top: "45%",
+    left: "5%",
+    fontSize: 35,
+    color: "#A65CFF",
+  },
+
+  /* Back button spacing */
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 48,
+    paddingHorizontal: 2,
+  },
+
+  backButton: {
+    paddingVertical: 11,
+    paddingHorizontal: 18,
+    borderRadius: 12,
+    backgroundColor: "#171A43",
+    borderWidth: 1,
+    borderColor: "#484477",
+  },
+
+  backText: {
     color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+
+  brand: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.3,
+  },
+
+  brandAccent: {
+    color: "#55DDF5",
+  },
+
+  /* Signup card */
+  card: {
+    backgroundColor: "#15183D",
+    borderRadius: 27,
+    borderWidth: 1.5,
+    borderColor: "#6650A9",
+    paddingHorizontal: 23,
+    paddingTop: 30,
+    paddingBottom: 25,
+    alignItems: "center",
+    shadowColor: "#713CEB",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+
+  logo: {
+    width: 56,
+    height: 56,
+    borderRadius: 19,
+    backgroundColor: "#713CEB",
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    marginBottom: 17,
+    borderWidth: 2,
+    borderColor: "#A65CFF",
+  },
+
+  logoText: {
+    color: "#FFFFFF",
+    fontSize: 30,
+    fontWeight: "bold",
+    fontFamily: "Georgia",
+  },
+
+  logoStar: {
+    color: "#55DDF5",
+    fontSize: 10,
+    marginTop: -18,
+  },
+
+  heading: {
+    color: "#FFFFFF",
+    fontWeight: "800",
+    textAlign: "center",
+    letterSpacing: 0.3,
+  },
+
+  subtitle: {
+    color: "#AEB3D4",
+    fontSize: 12,
+    marginTop: 8,
+    textAlign: "center",
+  },
+
+  divider: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 19,
+    marginBottom: 13,
+  },
+
+  line: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "#41446C",
+  },
+
+  dividerStar: {
+    color: "#55DDF5",
+    fontSize: 16,
+    marginHorizontal: 12,
+  },
+
+  label: {
+    alignSelf: "flex-start",
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#D8D9F1",
+    marginBottom: 7,
+    marginTop: 11,
+  },
+
+  inputBox: {
+    width: "100%",
+    height: 49,
+    borderWidth: 1.2,
+    borderColor: "#454975",
+    borderRadius: 13,
+    backgroundColor: "#0D1030",
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+  },
+
+  inputIcon: {
+    fontSize: 17,
+    color: "#55DDF5",
+    marginRight: 10,
+  },
+
+  input: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 13,
+    color: "#FFFFFF",
+    paddingVertical: 6,
+    ...(Platform.OS === "web" ? { outlineStyle: "none" } : {}),
+  } as any,
+
+  showText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#55DDF5",
+    marginLeft: 5,
+  },
+
+  signupButton: {
+    width: "100%",
+    height: 52,
+    backgroundColor: "#713CEB",
+    borderRadius: 14,
+    marginTop: 23,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#A65CFF",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+
+  signupButtonText: {
     fontSize: 15,
+    color: "#FFFFFF",
     fontWeight: "800",
   },
-  buttonArrow: {
+
+  arrow: {
     position: "absolute",
-    right: 18,
-    fontSize: 21,
-    fontWeight: "600",
+    right: 17,
+    fontSize: 23,
     color: "#FFFFFF",
   },
+
   loginRow: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     flexWrap: "wrap",
-    marginTop: 20,
+    marginTop: 21,
   },
-  loginText: { fontSize: 12, color: "#77869A" },
-  loginLink: { fontSize: 12, fontWeight: "800", color: "#367CA8" },
-  colorDots: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: 25,
+
+  loginText: {
+    fontSize: 12,
+    color: "#AEB3D4",
   },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+
+  loginLink: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: "#55DDF5",
+  },
+
   footer: {
-    marginTop: 10,
-    fontSize: 11,
-    color: "#8998AC",
+    color: "#777DAA",
+    fontSize: 10,
+    marginTop: 22,
     textAlign: "center",
   },
 });

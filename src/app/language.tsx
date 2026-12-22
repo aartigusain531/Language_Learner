@@ -13,6 +13,20 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 
+const COLORS = {
+  background: "#080B2B",
+  card: "#15183D",
+  cardLight: "#201B4B",
+  purple: "#713CEB",
+  violet: "#A65CFF",
+  cyan: "#55DDF5",
+  pink: "#F36BCE",
+  white: "#FFFFFF",
+  muted: "#AEB3D4",
+  mutedDark: "#858BB5",
+  border: "#30365F",
+};
+
 const LANGUAGES = [
   { name: "English", flag: "🇬🇧", native: "English" },
   { name: "Spanish", flag: "🇪🇸", native: "Español" },
@@ -27,138 +41,313 @@ const LANGUAGES = [
 ];
 
 export default function LanguagesScreen() {
-  const [selectedLanguage, setSelectedLanguage] =
-    useState("English");
+  const [selectedLanguage, setSelectedLanguage] = useState("English");
 
   const { width } = useWindowDimensions();
-  const compact = width < 370;
+
+  const isMobile = width < 600;
+  const isTablet = width >= 600 && width < 950;
+  const isDesktop = width >= 950;
+
+  const contentWidth = Math.min(width - (isMobile ? 32 : 56), 1120);
+  const columns = isMobile ? 2 : 3;
+  const selected = LANGUAGES.find(
+    (item) => item.name === selectedLanguage
+  );
 
   const handleContinue = () => {
     router.push({
       pathname: "/level",
-      params: {
-        language: selectedLanguage,
-      },
+      params: { language: selectedLanguage },
     });
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#ece0f8"
-      />
+      <StatusBar barStyle="light-content" />
 
-      <View pointerEvents="none" style={styles.backgroundDecor}>
-        <View style={styles.pinkCircle} />
-        <View style={styles.blueCircle} />
-        <View style={styles.lavenderCircle} />
+      {/* Galaxy background */}
+      <View style={styles.background} pointerEvents="none">
+        <View style={styles.glowOne} />
+        <View style={styles.glowTwo} />
+        <View style={styles.glowThree} />
+
+        <View style={[styles.planet, isMobile && styles.smallPlanet]}>
+          <View style={styles.planetRing} />
+        </View>
+
+        <Text style={styles.star1}>✦</Text>
+        <Text style={styles.star2}>✧</Text>
+        <Text style={styles.star3}>✦</Text>
+        <Text style={styles.star4}>✧</Text>
+        <Text style={styles.star5}>✦</Text>
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.container,
-          { paddingHorizontal: compact ? 15 : 24 },
-        ]}
+        contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.headingContainer}>
-          <Text style={styles.heading}>Choose Your</Text>
-          <Text style={styles.headingAccent}>Language</Text>
-          <View style={styles.headingUnderline} />
-          <Text style={styles.subtitle}>
-            Select the language you want to learn.
-          </Text>
-        </View>
+        <View style={[styles.content, { maxWidth: contentWidth }]}>
 
-        <View style={styles.languageGrid}>
-          {LANGUAGES.map((language) => {
-            const isSelected =
-              selectedLanguage === language.name;
+          {/* Header */}
+          <View style={styles.topBar}>
+            <Pressable
+              style={styles.backButton}
+              onPress={() => router.back()}
+            >
+              <Ionicons name="arrow-back" size={19} color="#FFFFFF" />
+            </Pressable>
 
-            return (
-              <Pressable
-                key={language.name}
-                onPress={() =>
-                  setSelectedLanguage(language.name)
-                }
-                accessibilityRole="button"
-                accessibilityLabel={language.name}
-                accessibilityState={{ selected: isSelected }}
-                style={({ pressed }) => [
-                  styles.languageCard,
-                  compact && styles.compactCard,
-                  isSelected && styles.selectedCard,
-                  pressed && styles.pressedCard,
+            <View style={styles.brand}>
+              <View style={styles.brandIcon}>
+                <Text style={styles.brandLetter}>A</Text>
+              </View>
+
+              <Text style={styles.brandName}>
+                LANGUAGE <Text style={styles.brandAccent}>GALAXY</Text>
+              </Text>
+            </View>
+
+            <View style={styles.stepBadge}>
+              <Text style={styles.stepText}>01 / 03</Text>
+            </View>
+          </View>
+
+          {/* Main responsive layout */}
+          <View
+            style={[
+              styles.mainLayout,
+              isDesktop && styles.desktopLayout,
+            ]}
+          >
+
+            {/* Introduction */}
+            <View
+              style={[
+                styles.introSection,
+                isDesktop && styles.desktopIntro,
+              ]}
+            >
+              <View style={styles.eyebrow}>
+                <Ionicons
+                  name="planet-outline"
+                  size={15}
+                  color={COLORS.cyan}
+                />
+                <Text style={styles.eyebrowText}>
+                  YOUR LEARNING JOURNEY
+                </Text>
+              </View>
+
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    fontSize: isMobile ? 34 : isTablet ? 39 : 47,
+                    lineHeight: isMobile ? 41 : isTablet ? 47 : 55,
+                  },
                 ]}
               >
-                <Text style={styles.flag}>{language.flag}</Text>
+                Choose your{"\n"}
+                <Text style={styles.headingAccent}>
+                  universe.
+                </Text>
+              </Text>
 
-                <View style={styles.languageDetails}>
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      styles.languageName,
-                      isSelected && styles.selectedLanguageName,
-                    ]}
-                  >
-                    {language.name}
+              <Text style={styles.subtitle}>
+                Every language is a new world to explore.
+                Where would you like to begin?
+              </Text>
+
+              {isDesktop && (
+                <View style={styles.introDecoration}>
+                  <View style={styles.orbitOuter}>
+                    <View style={styles.orbitInner}>
+                      <Text style={styles.globeEmoji}>🌍</Text>
+                    </View>
+                  </View>
+
+                  <Text style={styles.decorationText}>
+                    Explore. Learn. Connect.
                   </Text>
 
-                  <Text
-                    numberOfLines={1}
-                    style={styles.nativeName}
-                  >
-                    {language.native}
+                  <View style={styles.miniStars}>
+                    <Text style={styles.miniStar}>✦</Text>
+                    <Text style={styles.miniStarTwo}>✧</Text>
+                    <Text style={styles.miniStarThree}>✦</Text>
+                  </View>
+                </View>
+              )}
+            </View>
+
+            {/* Language selection area */}
+            <View
+              style={[
+                styles.selectionSection,
+                isDesktop && styles.desktopSelection,
+              ]}
+            >
+              <View style={styles.sectionHeader}>
+                <View>
+                  <Text style={styles.sectionTitle}>
+                    Explore languages
+                  </Text>
+                  <Text style={styles.sectionSubtitle}>
+                    Select one language to get started
                   </Text>
                 </View>
 
-                <View
-                  style={[
-                    styles.checkCircle,
-                    !isSelected && styles.uncheckedCircle,
-                  ]}
-                >
-                  {isSelected && (
-                    <Ionicons
-                      name="checkmark"
-                      size={12}
-                      color="#FFFFFF"
-                    />
-                  )}
+                <View style={styles.countBadge}>
+                  <Text style={styles.countText}>
+                    10 LANGUAGES
+                  </Text>
+                </View>
+              </View>
+
+              {/* Language cards */}
+              <View style={styles.languageGrid}>
+                {LANGUAGES.map((language) => {
+                  const isSelected =
+                    selectedLanguage === language.name;
+
+                  return (
+                    <Pressable
+                      key={language.name}
+                      onPress={() =>
+                        setSelectedLanguage(language.name)
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel={language.name}
+                      accessibilityState={{ selected: isSelected }}
+                      style={({ pressed }) => [
+                        styles.languageCard,
+                        {
+                          flexBasis: isMobile ? "48%" : "31.5%",
+                          minHeight: isMobile ? 112 : 125,
+                        },
+                        isSelected && styles.selectedCard,
+                        pressed && styles.pressedCard,
+                      ]}
+                    >
+                      <View style={styles.cardTop}>
+                        <Text style={styles.flag}>
+                          {language.flag}
+                        </Text>
+
+                        <View
+                          style={[
+                            styles.checkCircle,
+                            isSelected && styles.selectedCheck,
+                          ]}
+                        >
+                          {isSelected && (
+                            <Ionicons
+                              name="checkmark"
+                              size={13}
+                              color="#FFFFFF"
+                            />
+                          )}
+                        </View>
+                      </View>
+
+                      <Text
+                        style={[
+                          styles.languageName,
+                          isSelected && styles.selectedLanguageName,
+                        ]}
+                      >
+                        {language.name}
+                      </Text>
+
+                      <View style={styles.cardBottom}>
+                        <Text
+                          style={[
+                            styles.nativeName,
+                            isSelected && styles.selectedNative,
+                          ]}
+                        >
+                          {language.native}
+                        </Text>
+
+                        <Ionicons
+                          name="arrow-forward"
+                          size={14}
+                          color={
+                            isSelected
+                              ? COLORS.cyan
+                              : COLORS.mutedDark
+                          }
+                        />
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              {/* Selected language */}
+              <View style={styles.selectedInfo}>
+                <View style={styles.selectedInfoIcon}>
+                  <Ionicons
+                    name="globe-outline"
+                    size={21}
+                    color={COLORS.cyan}
+                  />
+                </View>
+
+                <View style={styles.selectedInfoText}>
+                  <Text style={styles.selectedLabel}>
+                    YOUR SELECTED LANGUAGE
+                  </Text>
+
+                  <Text style={styles.selectedValue}>
+                    {selected?.flag} {selectedLanguage}
+                  </Text>
+                </View>
+
+                <Ionicons
+                  name="checkmark-circle"
+                  size={23}
+                  color={COLORS.cyan}
+                />
+              </View>
+
+              {/* Continue button */}
+              <Pressable
+                onPress={handleContinue}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.continueButton,
+                  pressed && styles.continuePressed,
+                ]}
+              >
+                <Text style={styles.continueText}>
+                  Continue to your level
+                </Text>
+
+                <View style={styles.arrowCircle}>
+                  <Ionicons
+                    name="arrow-forward"
+                    size={19}
+                    color="#FFFFFF"
+                  />
                 </View>
               </Pressable>
-            );
-          })}
+
+              {!isDesktop && (
+                <Text style={styles.footer}>
+                  ✦ One language. Endless possibilities. ✦
+                </Text>
+              )}
+            </View>
+          </View>
+
+          {isDesktop && (
+            <Text style={styles.desktopFooter}>
+              ✦ One language. Endless possibilities. ✦
+            </Text>
+          )}
+
         </View>
-
-        <Pressable
-          onPress={handleContinue}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.continueButton,
-            pressed && styles.continuePressed,
-          ]}
-        >
-          <Text style={styles.continueText}>Continue</Text>
-          <Ionicons
-            name="arrow-forward"
-            size={19}
-            color="#FFFFFF"
-          />
-        </Pressable>
-
-        <View style={styles.colorDots}>
-          <View style={[styles.dot, { backgroundColor: "#F29ABF" }]} />
-          <View style={[styles.dot, { backgroundColor: "#86CFF2" }]} />
-          <View style={[styles.dot, { backgroundColor: "#B6A5F6" }]} />
-          <View style={[styles.dot, { backgroundColor: "#fa934f" }]} />
-          <View style={[styles.dot, { backgroundColor: "#79d4b6" }]} />
-        </View>
-
-        <Text style={styles.footer}>
-          Every language opens a new world.
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -167,123 +356,387 @@ export default function LanguagesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#ece0f8",
+    backgroundColor: COLORS.background,
   },
 
-  backgroundDecor: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+  background: {
+    ...StyleSheet.absoluteFillObject,
     overflow: "hidden",
   },
 
-  pinkCircle: {
+  glowOne: {
     position: "absolute",
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: "#f8cfe3",
-    top: -85,
-    right: -65,
+    width: 380,
+    height: 380,
+    borderRadius: 190,
+    backgroundColor: "#30216D",
+    opacity: 0.42,
+    top: -230,
+    right: -120,
   },
 
-  blueCircle: {
+  glowTwo: {
     position: "absolute",
-    width: 135,
-    height: 135,
-    borderRadius: 68,
-    backgroundColor: "#b7dff7",
-    bottom: 70,
-    left: -95,
+    width: 350,
+    height: 350,
+    borderRadius: 175,
+    backgroundColor: COLORS.purple,
+    opacity: 0.14,
+    bottom: 20,
+    left: -190,
   },
 
-  lavenderCircle: {
+  glowThree: {
     position: "absolute",
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: "#174D85",
+    opacity: 0.17,
+    bottom: -130,
+    right: -100,
+  },
+
+  planet: {
+    position: "absolute",
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    backgroundColor: COLORS.purple,
+    opacity: 0.28,
+    top: "32%",
+    right: -55,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  smallPlanet: {
     width: 75,
     height: 75,
     borderRadius: 38,
-    backgroundColor: "#d3c8f2",
-    top: "40%",
-    right: -48,
+    top: "45%",
+    right: -45,
   },
 
-  container: {
+  planetRing: {
+    width: 145,
+    height: 36,
+    borderRadius: 30,
+    borderWidth: 2,
+    borderColor: COLORS.violet,
+    transform: [{ rotate: "-25deg" }],
+  },
+
+  star1: {
+    position: "absolute",
+    top: "14%",
+    left: "8%",
+    color: COLORS.cyan,
+    fontSize: 23,
+  },
+
+  star2: {
+    position: "absolute",
+    top: "42%",
+    left: "5%",
+    color: COLORS.violet,
+    fontSize: 22,
+  },
+
+  star3: {
+    position: "absolute",
+    top: "60%",
+    right: "7%",
+    color: COLORS.pink,
+    fontSize: 24,
+  },
+
+  star4: {
+    position: "absolute",
+    bottom: "12%",
+    left: "20%",
+    color: COLORS.cyan,
+    fontSize: 20,
+  },
+
+  star5: {
+    position: "absolute",
+    bottom: "20%",
+    right: "17%",
+    color: COLORS.violet,
+    fontSize: 17,
+  },
+
+  scrollContent: {
     flexGrow: 1,
-    justifyContent: "center",
-    paddingTop: 25,
-    paddingBottom: 30,
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingTop: 18,
+    paddingBottom: 35,
   },
 
-  headingContainer: {
+  content: {
+    width: "100%",
+    alignSelf: "center",
+  },
+
+  topBar: {
+    width: "100%",
+    flexDirection: "row",
     alignItems: "center",
-    marginBottom: 30,
+    justifyContent: "space-between",
+    marginBottom: 35,
+  },
+
+  backButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    backgroundColor: "#171A43",
+    borderWidth: 1,
+    borderColor: "#454975",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  brand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  brandIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: COLORS.purple,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  brandLetter: {
+    color: COLORS.white,
+    fontWeight: "900",
+    fontSize: 17,
+  },
+
+  brandName: {
+    color: COLORS.white,
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1,
+  },
+
+  brandAccent: {
+    color: COLORS.cyan,
+  },
+
+  stepBadge: {
+    backgroundColor: "#171A43",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: "#454975",
+  },
+
+  stepText: {
+    color: COLORS.muted,
+    fontSize: 10,
+    fontWeight: "800",
+  },
+
+  mainLayout: {
+    width: "100%",
+  },
+
+  desktopLayout: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 42,
+  },
+
+  introSection: {
+    marginBottom: 32,
+  },
+
+  desktopIntro: {
+    flex: 0.85,
+    marginBottom: 0,
+    paddingTop: 18,
+  },
+
+  selectionSection: {
+    width: "100%",
+  },
+
+  desktopSelection: {
+    flex: 1.5,
+    backgroundColor: "rgba(21, 24, 61, 0.78)",
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#30365F",
+    padding: 22,
+  },
+
+  eyebrow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 15,
+  },
+
+  eyebrowText: {
+    color: COLORS.cyan,
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1.6,
   },
 
   heading: {
-    fontSize: 36,
-    lineHeight: 44,
+    color: COLORS.white,
     fontWeight: "900",
-    color: "#29384F",
-    textAlign: "center",
-    letterSpacing: -0.8,
+    letterSpacing: -1.5,
   },
 
   headingAccent: {
-    fontSize: 36,
-    lineHeight: 44,
-    fontWeight: "900",
-    color: "#D85F9A",
-    textAlign: "center",
-    letterSpacing: -0.8,
-  },
-
-  headingUnderline: {
-    width: 44,
-    height: 4,
-    borderRadius: 4,
-    backgroundColor: "#D85F9A",
-    marginTop: 13,
+    color: COLORS.violet,
   },
 
   subtitle: {
-    fontSize: 13,
-    color: "#77869A",
-    marginTop: 12,
-    textAlign: "center",
+    color: COLORS.muted,
+    fontSize: 14,
+    lineHeight: 23,
+    marginTop: 15,
+    maxWidth: 340,
+  },
+
+  introDecoration: {
+    marginTop: 45,
+    alignItems: "flex-start",
+  },
+
+  orbitOuter: {
+    width: 165,
+    height: 165,
+    borderRadius: 83,
+    borderWidth: 1,
+    borderColor: "#454075",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  orbitInner: {
+    width: 125,
+    height: 125,
+    borderRadius: 63,
+    backgroundColor: "#211A50",
+    borderWidth: 1,
+    borderColor: COLORS.violet,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  globeEmoji: {
+    fontSize: 65,
+  },
+
+  decorationText: {
+    color: COLORS.cyan,
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+    marginTop: 18,
+  },
+
+  miniStars: {
+    position: "absolute",
+    width: 210,
+    height: 190,
+  },
+
+  miniStar: {
+    position: "absolute",
+    color: COLORS.cyan,
+    fontSize: 23,
+    right: 8,
+    top: 5,
+  },
+
+  miniStarTwo: {
+    position: "absolute",
+    color: COLORS.pink,
+    fontSize: 25,
+    left: 5,
+    top: 55,
+  },
+
+  miniStarThree: {
+    position: "absolute",
+    color: COLORS.violet,
+    fontSize: 20,
+    right: 20,
+    bottom: 0,
+  },
+
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 18,
+  },
+
+  sectionTitle: {
+    color: COLORS.white,
+    fontSize: 18,
+    fontWeight: "800",
+  },
+
+  sectionSubtitle: {
+    color: COLORS.mutedDark,
+    fontSize: 11,
+    marginTop: 5,
+  },
+
+  countBadge: {
+    backgroundColor: "#201B4B",
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 9,
+  },
+
+  countText: {
+    color: COLORS.violet,
+    fontSize: 9,
+    fontWeight: "900",
+    letterSpacing: 0.5,
   },
 
   languageGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    rowGap: 13,
+    columnGap: "2%",
+    rowGap: 12,
   },
 
   languageCard: {
-    width: "48.3%",
-    minHeight: 70,
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5,
-    borderColor: "#B9E2FA",
+    backgroundColor: COLORS.card,
     borderRadius: 16,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    gap: 7,
-  },
-
-  compactCard: {
-    paddingHorizontal: 6,
-    gap: 5,
+    borderWidth: 1.2,
+    borderColor: COLORS.border,
+    padding: 13,
+    justifyContent: "space-between",
   },
 
   selectedCard: {
-    backgroundColor: "#f8cfe3",
-    borderColor: "#D85F9A",
-    borderWidth: 1.5,
+    backgroundColor: "#211A50",
+    borderColor: COLORS.violet,
+    borderWidth: 2,
+    shadowColor: COLORS.purple,
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 5,
   },
 
   pressedCard: {
@@ -291,61 +744,111 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
 
+  cardTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+
   flag: {
-    fontSize: 23,
-  },
-
-  languageDetails: {
-    flex: 1,
-    minWidth: 0,
-  },
-
-  languageName: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: "#34445D",
-  },
-
-  selectedLanguageName: {
-    color: "#813E76",
-  },
-
-  nativeName: {
-    fontSize: 10,
-    color: "#8998AC",
-    marginTop: 4,
+    fontSize: 27,
   },
 
   checkCircle: {
-    width: 19,
-    height: 19,
+    width: 20,
+    height: 20,
     borderRadius: 10,
-    backgroundColor: "#D85F9A",
+    borderWidth: 1.2,
+    borderColor: "#555B85",
     alignItems: "center",
     justifyContent: "center",
   },
 
-  uncheckedCircle: {
-    backgroundColor: "transparent",
-    borderWidth: 1.5,
-    borderColor: "#B9E2FA",
+  selectedCheck: {
+    backgroundColor: COLORS.purple,
+    borderColor: COLORS.violet,
+  },
+
+  languageName: {
+    color: COLORS.white,
+    fontSize: 13,
+    fontWeight: "800",
+    marginTop: 9,
+  },
+
+  selectedLanguageName: {
+    color: COLORS.white,
+  },
+
+  cardBottom: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 6,
+  },
+
+  nativeName: {
+    color: COLORS.mutedDark,
+    fontSize: 10,
+  },
+
+  selectedNative: {
+    color: "#B9A5FF",
+  },
+
+  selectedInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: "#454975",
+    borderRadius: 15,
+    padding: 13,
+    marginTop: 22,
+  },
+
+  selectedInfoIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#202653",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+
+  selectedInfoText: {
+    flex: 1,
+  },
+
+  selectedLabel: {
+    color: COLORS.mutedDark,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+
+  selectedValue: {
+    color: COLORS.white,
+    fontSize: 15,
+    fontWeight: "800",
+    marginTop: 4,
   },
 
   continueButton: {
-    marginTop: 22,
-    minHeight: 55,
+    minHeight: 57,
+    backgroundColor: COLORS.purple,
     borderRadius: 16,
-    backgroundColor: "#D85F9A",
+    marginTop: 17,
+    paddingHorizontal: 18,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    paddingHorizontal: 20,
-    elevation: 3,
-    shadowColor: "#D85F9A",
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
+    justifyContent: "space-between",
+    shadowColor: COLORS.purple,
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 6,
   },
 
   continuePressed: {
@@ -354,30 +857,31 @@ const styles = StyleSheet.create({
   },
 
   continueText: {
-    fontSize: 16,
+    color: COLORS.white,
+    fontSize: 14,
     fontWeight: "800",
-    color: "#FFFFFF",
   },
 
-  colorDots: {
-    flexDirection: "row",
-    justifyContent: "center",
+  arrowCircle: {
+    width: 35,
+    height: 35,
+    borderRadius: 12,
+    backgroundColor: "#925AFF",
     alignItems: "center",
-    gap: 8,
-    marginTop: 24,
-  },
-
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    justifyContent: "center",
   },
 
   footer: {
-    marginTop: 10,
-    fontSize: 11,
-    color: "#8998AC",
+    color: "#777DAA",
     textAlign: "center",
+    fontSize: 10,
+    marginTop: 22,
+  },
+
+  desktopFooter: {
+    color: "#777DAA",
+    textAlign: "center",
+    fontSize: 10,
+    marginTop: 35,
   },
 });
-
