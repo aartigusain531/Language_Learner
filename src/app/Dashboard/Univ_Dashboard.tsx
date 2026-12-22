@@ -13,6 +13,7 @@ import {
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import VocabularyScreen from "../../features/vocabulary/components/VocabularyScreen";
+
 const languageCodeMap: Record<string, string> = {
   English: "en",
   Japanese: "ja",
@@ -67,21 +68,32 @@ const languageInfo: Record<
 };
 
 const COLORS = {
-  background: "#ECE0F8",
+  background: "#080B2B",
+  sidebar: "#0D1135",
+  surface: "#111536",
+  card: "#151A3E",
+  cardLight: "#1B214B",
+  cardHover: "#222952",
+
   white: "#FFFFFF",
-  pink: "#D85F9A",
-  pinkDark: "#BD477F",
-  pinkLight: "#FCE5F1",
-  pinkSoft: "#FFF5FA",
-  lavender: "#E8D9F5",
-  lavenderLight: "#F6EFFB",
-  text: "#2D3A50",
-  muted: "#7C8BA3",
-  border: "#F0D9EC",
-  navy: "#352F48",
-  green: "#69A895",
-  blue: "#8FAEDB",
-  gold: "#D9B36A",
+  purple: "#713CEB",
+  violet: "#A65CFF",
+  cyan: "#55DDF5",
+  pink: "#F36BCE",
+
+  text: "#FFFFFF",
+  muted: "#AEB3D4",
+  mutedDark: "#858BB5",
+  border: "#30365E",
+
+  green: "#55D6B0",
+  blue: "#55DDF5",
+  gold: "#FFC978",
+
+  softPurple: "#292052",
+  softBlue: "#163D4D",
+  softPink: "#382047",
+  softGold: "#44351E",
 };
 
 function getParam(value?: string | string[]) {
@@ -96,13 +108,15 @@ export default function UniversalDashboard() {
   }>();
 
   const { width } = useWindowDimensions();
+
   const isDesktop = width >= 900;
+  const isSmallMobile = width < 380;
 
   const [activeMenu, setActiveMenu] = useState("dashboard");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-const selectedLanguage = getParam(params.language) || "Korean";
-const selectedLevel = getParam(params.level) || "Beginner";
+  const selectedLanguage = getParam(params.language) || "Korean";
+  const selectedLevel = getParam(params.level) || "Beginner";
 
   let selectedGoals: string[] = [];
 
@@ -113,7 +127,8 @@ const selectedLevel = getParam(params.level) || "Beginner";
     selectedGoals = [];
   }
 
-  const lang = languageInfo[selectedLanguage] || languageInfo.English;
+  const lang =
+    languageInfo[selectedLanguage] || languageInfo.English;
 
   const displayGoals = selectedGoals.map(
     (goal) => goalLabels[goal] || goal
@@ -136,9 +151,13 @@ const selectedLevel = getParam(params.level) || "Beginner";
     <View style={styles.sidebar}>
       <View style={styles.brand}>
         <View style={styles.brandIcon}>
-          <Ionicons name="globe-outline" size={23} color={COLORS.white} />
+          <Text style={styles.brandEmoji}>👽</Text>
         </View>
-        <Text style={styles.brandName}>auvyant</Text>
+
+        <View>
+          <Text style={styles.brandName}>Language</Text>
+          <Text style={styles.brandAccent}>Galaxy</Text>
+        </View>
       </View>
 
       <Text style={styles.menuCaption}>WORKSPACE</Text>
@@ -149,14 +168,17 @@ const selectedLevel = getParam(params.level) || "Beginner";
         return (
           <TouchableOpacity
             key={item.id}
-            style={[styles.menuItem, active && styles.menuItemActive]}
+            style={[
+              styles.menuItem,
+              active && styles.menuItemActive,
+            ]}
             onPress={() => chooseMenu(item.id)}
             activeOpacity={0.8}
           >
             <Ionicons
               name={item.icon}
               size={20}
-              color={active ? COLORS.pink : COLORS.muted}
+              color={active ? COLORS.cyan : COLORS.muted}
             />
 
             <Text
@@ -187,7 +209,9 @@ const selectedLevel = getParam(params.level) || "Beginner";
         <Ionicons
           name="stats-chart-outline"
           size={20}
-          color={activeMenu === "progress" ? COLORS.pink : COLORS.muted}
+          color={
+            activeMenu === "progress" ? COLORS.cyan : COLORS.muted
+          }
         />
 
         <Text
@@ -198,6 +222,10 @@ const selectedLevel = getParam(params.level) || "Beginner";
         >
           My Progress
         </Text>
+
+        {activeMenu === "progress" && (
+          <View style={styles.activeMark} />
+        )}
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -210,7 +238,9 @@ const selectedLevel = getParam(params.level) || "Beginner";
         <Ionicons
           name="settings-outline"
           size={20}
-          color={activeMenu === "settings" ? COLORS.pink : COLORS.muted}
+          color={
+            activeMenu === "settings" ? COLORS.cyan : COLORS.muted
+          }
         />
 
         <Text
@@ -221,11 +251,19 @@ const selectedLevel = getParam(params.level) || "Beginner";
         >
           Settings
         </Text>
+
+        {activeMenu === "settings" && (
+          <View style={styles.activeMark} />
+        )}
       </TouchableOpacity>
 
       <View style={styles.sidebarBottom}>
         <View style={styles.sidebarAvatar}>
-          <Ionicons name="person-outline" size={21} color={COLORS.pink} />
+          <Ionicons
+            name="person-outline"
+            size={21}
+            color={COLORS.cyan}
+          />
         </View>
 
         <View style={{ flex: 1 }}>
@@ -248,29 +286,41 @@ const selectedLevel = getParam(params.level) || "Beginner";
     icon,
     id,
     accent,
+    iconColor,
   }: {
     title: string;
     subtitle: string;
     icon: keyof typeof Ionicons.glyphMap;
     id: string;
     accent: string;
+    iconColor: string;
   }) => (
     <TouchableOpacity
       activeOpacity={0.8}
       style={styles.skillCard}
       onPress={() => chooseMenu(id)}
     >
-      <View style={[styles.skillIcon, { backgroundColor: accent }]}>
-        <Ionicons name={icon} size={23} color={COLORS.pinkDark} />
+      <View
+        style={[
+          styles.skillIcon,
+          { backgroundColor: accent },
+        ]}
+      >
+        <Ionicons name={icon} size={23} color={iconColor} />
       </View>
 
       <View style={{ flex: 1 }}>
         <Text style={styles.skillTitle}>{title}</Text>
         <Text style={styles.skillSubtitle}>{subtitle}</Text>
       </View>
-      <Ionicons name="open-outline" size={19} color={COLORS.muted} />
-      </TouchableOpacity>
-      );
+
+      <Ionicons
+        name="chevron-forward"
+        size={18}
+        color={COLORS.mutedDark}
+      />
+    </TouchableOpacity>
+  );
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -291,12 +341,17 @@ const selectedLevel = getParam(params.level) || "Beginner";
                   style={styles.mobileMenuButton}
                   onPress={() => setDrawerOpen(!drawerOpen)}
                 >
-                  <Ionicons name="menu" size={24} color={COLORS.text} />
+                  <Ionicons
+                    name="menu"
+                    size={24}
+                    color={COLORS.white}
+                  />
                 </TouchableOpacity>
               )}
 
               <View>
                 <Text style={styles.topTitle}>{activeLabel}</Text>
+
                 <Text style={styles.topSubtitle}>
                   Learning workspace / {activeLabel}
                 </Text>
@@ -314,22 +369,28 @@ const selectedLevel = getParam(params.level) || "Beginner";
                 <Ionicons
                   name="notifications-outline"
                   size={21}
-                  color={COLORS.pinkDark}
+                  color={COLORS.cyan}
                 />
+                <View style={styles.notificationDot} />
               </TouchableOpacity>
             </View>
           </View>
 
           <ScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.content}
+            contentContainerStyle={[
+              styles.content,
+              { paddingHorizontal: isSmallMobile ? 15 : 25 },
+            ]}
           >
             {activeMenu === "dashboard" ? (
               <>
+                {/* Welcome section */}
+
                 <View style={styles.welcomeRow}>
-                  <View>
+                  <View style={{ flex: 1 }}>
                     <Text style={styles.welcomeOverline}>
-                      LEARNING OVERVIEW
+                      YOUR LEARNING UNIVERSE
                     </Text>
 
                     <Text style={styles.welcomeTitle}>
@@ -345,7 +406,7 @@ const selectedLevel = getParam(params.level) || "Beginner";
                     <Ionicons
                       name="ribbon-outline"
                       size={16}
-                      color={COLORS.pinkDark}
+                      color={COLORS.cyan}
                     />
 
                     <Text style={styles.levelText}>
@@ -354,8 +415,12 @@ const selectedLevel = getParam(params.level) || "Beginner";
                   </View>
                 </View>
 
+                {/* Course hero */}
+
                 <View style={styles.heroCard}>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.heroGlow} />
+
+                  <View style={styles.heroContent}>
                     <Text style={styles.heroEyebrow}>
                       YOUR CURRENT COURSE
                     </Text>
@@ -369,8 +434,8 @@ const selectedLevel = getParam(params.level) || "Beginner";
                     </Text>
 
                     <Text style={styles.heroDescription}>
-                      Develop your language skills through focused
-                      practice, one step at a time.
+                      Explore a new language, build your skills,
+                      and discover a whole new world of learning.
                     </Text>
 
                     <TouchableOpacity
@@ -390,18 +455,20 @@ const selectedLevel = getParam(params.level) || "Beginner";
                   </View>
 
                   <View style={styles.heroFlagWrap}>
+                    <View style={styles.heroOrbit} />
                     <Text style={styles.heroFlag}>{lang.flag}</Text>
-                    <View style={styles.heroDecoration} />
                   </View>
                 </View>
 
+                {/* Statistics */}
+
                 <View style={styles.statsRow}>
                   <View style={styles.statCard}>
-                    <View style={styles.statIconTeal}>
+                    <View style={styles.statIconPurple}>
                       <Ionicons
                         name="book-outline"
                         size={20}
-                        color={COLORS.pinkDark}
+                        color={COLORS.violet}
                       />
                     </View>
 
@@ -414,7 +481,7 @@ const selectedLevel = getParam(params.level) || "Beginner";
                       <Ionicons
                         name="time-outline"
                         size={20}
-                        color="#6888B7"
+                        color={COLORS.cyan}
                       />
                     </View>
 
@@ -427,7 +494,7 @@ const selectedLevel = getParam(params.level) || "Beginner";
                       <Ionicons
                         name="flame-outline"
                         size={20}
-                        color="#B98937"
+                        color={COLORS.gold}
                       />
                     </View>
 
@@ -436,6 +503,8 @@ const selectedLevel = getParam(params.level) || "Beginner";
                   </View>
                 </View>
 
+                {/* Learning modules */}
+
                 <View style={styles.sectionHeading}>
                   <View>
                     <Text style={styles.sectionTitle}>
@@ -443,7 +512,7 @@ const selectedLevel = getParam(params.level) || "Beginner";
                     </Text>
 
                     <Text style={styles.sectionSub}>
-                      Select a module to continue
+                      Choose a skill and start exploring
                     </Text>
                   </View>
 
@@ -455,7 +524,8 @@ const selectedLevel = getParam(params.level) || "Beginner";
                     title="Vocabulary"
                     subtitle="Build your word bank"
                     icon="book-outline"
-                    accent="#FCE5F1"
+                    accent={COLORS.softPurple}
+                    iconColor={COLORS.violet}
                     id="vocabulary"
                   />
 
@@ -463,7 +533,8 @@ const selectedLevel = getParam(params.level) || "Beginner";
                     title="Grammar"
                     subtitle="Understand sentence structure"
                     icon="reader-outline"
-                    accent="#E8DFF8"
+                    accent="#26305A"
+                    iconColor={COLORS.cyan}
                     id="grammar"
                   />
 
@@ -471,7 +542,8 @@ const selectedLevel = getParam(params.level) || "Beginner";
                     title="Speaking"
                     subtitle="Practice conversations"
                     icon="chatbubble-outline"
-                    accent="#FBE3EA"
+                    accent={COLORS.softPink}
+                    iconColor={COLORS.pink}
                     id="speaking"
                   />
 
@@ -479,7 +551,8 @@ const selectedLevel = getParam(params.level) || "Beginner";
                     title="Listening"
                     subtitle="Improve comprehension"
                     icon="headset-outline"
-                    accent="#E1F0E8"
+                    accent={COLORS.softBlue}
+                    iconColor={COLORS.cyan}
                     id="listening"
                   />
 
@@ -487,10 +560,13 @@ const selectedLevel = getParam(params.level) || "Beginner";
                     title="Reading"
                     subtitle="Read with confidence"
                     icon="newspaper-outline"
-                    accent="#E9E2F4"
+                    accent="#26305A"
+                    iconColor={COLORS.violet}
                     id="reading"
                   />
                 </View>
+
+                {/* Goals */}
 
                 {displayGoals.length > 0 && (
                   <View style={styles.goalsPanel}>
@@ -508,7 +584,7 @@ const selectedLevel = getParam(params.level) || "Beginner";
                       <Ionicons
                         name="flag-outline"
                         size={23}
-                        color={COLORS.pink}
+                        color={COLORS.cyan}
                       />
                     </View>
 
@@ -521,7 +597,7 @@ const selectedLevel = getParam(params.level) || "Beginner";
                           <Ionicons
                             name="checkmark-circle-outline"
                             size={15}
-                            color={COLORS.pinkDark}
+                            color={COLORS.cyan}
                           />
 
                           <Text style={styles.goalText}>{goal}</Text>
@@ -533,7 +609,9 @@ const selectedLevel = getParam(params.level) || "Beginner";
               </>
             ) : activeMenu === "vocabulary" ? (
               <VocabularyScreen
-                languageCode={languageCodeMap[selectedLanguage] || "en"}
+                languageCode={
+                  languageCodeMap[selectedLanguage] || "en"
+                }
                 languageName={selectedLanguage}
               />
             ) : (
@@ -541,15 +619,18 @@ const selectedLevel = getParam(params.level) || "Beginner";
                 <View style={styles.moduleIcon}>
                   <Ionicons
                     name={
-                      menuItems.find((item) => item.id === activeMenu)
-                        ?.icon || "settings-outline"
+                      menuItems.find(
+                        (item) => item.id === activeMenu
+                      )?.icon || "settings-outline"
                     }
                     size={30}
-                    color={COLORS.pink}
+                    color={COLORS.cyan}
                   />
                 </View>
 
-                <Text style={styles.moduleTitle}>{activeLabel}</Text>
+                <Text style={styles.moduleTitle}>
+                  {activeLabel}
+                </Text>
 
                 <Text style={styles.moduleSubtitle}>
                   This area is ready to connect to its lessons.
@@ -588,11 +669,14 @@ const styles = StyleSheet.create({
   appLayout: {
     flex: 1,
     flexDirection: "row",
+    backgroundColor: COLORS.background,
   },
+
+  // Sidebar
 
   sidebar: {
     width: 245,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.sidebar,
     paddingHorizontal: 18,
     paddingTop: 27,
     paddingBottom: 18,
@@ -609,23 +693,34 @@ const styles = StyleSheet.create({
   },
 
   brandIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: COLORS.pink,
+    width: 43,
+    height: 43,
+    borderRadius: 14,
+    backgroundColor: COLORS.purple,
     alignItems: "center",
     justifyContent: "center",
   },
 
+  brandEmoji: {
+    fontSize: 25,
+  },
+
   brandName: {
-    fontSize: 24,
+    fontSize: 19,
     fontWeight: "800",
-    color: COLORS.navy,
-    letterSpacing: -0.7,
+    color: COLORS.white,
+    letterSpacing: -0.5,
+  },
+
+  brandAccent: {
+    fontSize: 19,
+    fontWeight: "800",
+    color: COLORS.cyan,
+    marginTop: -3,
   },
 
   menuCaption: {
-    color: "#A18CA8",
+    color: COLORS.mutedDark,
     fontSize: 10,
     fontWeight: "800",
     letterSpacing: 1.8,
@@ -645,9 +740,9 @@ const styles = StyleSheet.create({
   },
 
   menuItemActive: {
-    backgroundColor: COLORS.pinkLight,
+    backgroundColor: COLORS.softPurple,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: "#6549A5",
   },
 
   menuLabel: {
@@ -657,7 +752,7 @@ const styles = StyleSheet.create({
   },
 
   menuLabelActive: {
-    color: COLORS.pinkDark,
+    color: COLORS.cyan,
     fontWeight: "800",
   },
 
@@ -666,7 +761,7 @@ const styles = StyleSheet.create({
     right: 0,
     width: 3,
     height: 23,
-    backgroundColor: COLORS.pink,
+    backgroundColor: COLORS.cyan,
     borderRadius: 5,
   },
 
@@ -684,34 +779,37 @@ const styles = StyleSheet.create({
     width: 39,
     height: 39,
     borderRadius: 12,
-    backgroundColor: COLORS.pinkLight,
+    backgroundColor: COLORS.softPurple,
     alignItems: "center",
     justifyContent: "center",
   },
 
   profileName: {
-    color: COLORS.text,
+    color: COLORS.white,
     fontWeight: "700",
     fontSize: 13,
   },
 
   profileSub: {
-    color: COLORS.muted,
+    color: COLORS.mutedDark,
     fontSize: 11,
     marginTop: 3,
   },
 
+  // Main layout
+
   main: {
     flex: 1,
     minWidth: 0,
+    backgroundColor: COLORS.background,
   },
 
   topbar: {
     minHeight: 82,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.sidebar,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
-    paddingHorizontal: 30,
+    paddingHorizontal: 25,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -724,13 +822,13 @@ const styles = StyleSheet.create({
   },
 
   topTitle: {
-    color: COLORS.text,
+    color: COLORS.white,
     fontSize: 19,
     fontWeight: "800",
   },
 
   topSubtitle: {
-    color: COLORS.muted,
+    color: COLORS.mutedDark,
     fontSize: 12,
     marginTop: 4,
   },
@@ -745,14 +843,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: COLORS.pinkLight,
+    backgroundColor: COLORS.softPurple,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: "#6549A5",
   },
 
   languagePillText: {
     fontSize: 13,
-    color: COLORS.pinkDark,
+    color: COLORS.cyan,
     fontWeight: "700",
   },
 
@@ -760,18 +858,29 @@ const styles = StyleSheet.create({
     width: 43,
     height: 43,
     borderRadius: 12,
-    backgroundColor: COLORS.pinkSoft,
+    backgroundColor: COLORS.card,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
     borderColor: COLORS.border,
+    position: "relative",
+  },
+
+  notificationDot: {
+    position: "absolute",
+    width: 7,
+    height: 7,
+    borderRadius: 5,
+    backgroundColor: COLORS.pink,
+    top: 9,
+    right: 10,
   },
 
   mobileMenuButton: {
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: COLORS.pinkLight,
+    backgroundColor: COLORS.card,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -784,17 +893,19 @@ const styles = StyleSheet.create({
     bottom: 0,
     elevation: 10,
     shadowColor: "#000",
-    shadowOpacity: 0.15,
+    shadowOpacity: 0.3,
     shadowRadius: 12,
   },
 
   content: {
-    padding: 30,
+    paddingTop: 27,
     paddingBottom: 50,
     width: "100%",
     maxWidth: 1250,
     alignSelf: "center",
   },
+
+  // Welcome
 
   welcomeRow: {
     flexDirection: "row",
@@ -806,14 +917,14 @@ const styles = StyleSheet.create({
   },
 
   welcomeOverline: {
-    color: COLORS.pinkDark,
+    color: COLORS.cyan,
     fontSize: 10,
     fontWeight: "800",
     letterSpacing: 2,
   },
 
   welcomeTitle: {
-    color: COLORS.text,
+    color: COLORS.white,
     fontSize: 30,
     fontWeight: "800",
     marginTop: 7,
@@ -829,50 +940,68 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
-    backgroundColor: COLORS.pinkLight,
+    backgroundColor: COLORS.softPurple,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: "#6549A5",
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
 
   levelText: {
-    color: COLORS.pinkDark,
+    color: COLORS.cyan,
     fontWeight: "700",
     fontSize: 12,
-    textTransform: "capitalize",
   },
+
+  // Hero
 
   heroCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.panelLight,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: "#393D70",
     borderRadius: 22,
-    padding: 28,
+    padding: 27,
     marginBottom: 22,
     overflow: "hidden",
-    minHeight: 230,
+    minHeight: 235,
+    position: "relative",
+  },
+
+  heroGlow: {
+    position: "absolute",
+    width: 250,
+    height: 250,
+    borderRadius: 125,
+    backgroundColor: "#292052",
+    right: -80,
+    top: -95,
+    opacity: 0.9,
+  },
+
+  heroContent: {
+    flex: 1,
+    zIndex: 2,
   },
 
   heroEyebrow: {
-    color: COLORS.pinkDark,
+    color: COLORS.cyan,
     fontSize: 10,
     fontWeight: "800",
     letterSpacing: 1.7,
   },
 
   heroTitle: {
-    color: COLORS.text,
+    color: COLORS.white,
     fontSize: 33,
     fontWeight: "800",
     marginTop: 8,
   },
 
   heroNative: {
-    color: COLORS.pink,
+    color: COLORS.violet,
     fontSize: 16,
     marginTop: 4,
   },
@@ -882,11 +1011,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 20,
     marginTop: 12,
-    maxWidth: 360,
+    maxWidth: 390,
   },
 
   heroButton: {
-    backgroundColor: COLORS.pink,
+    backgroundColor: COLORS.purple,
     borderRadius: 12,
     paddingHorizontal: 17,
     paddingVertical: 12,
@@ -908,7 +1037,7 @@ const styles = StyleSheet.create({
     height: 145,
     alignItems: "center",
     justifyContent: "center",
-    marginLeft: 15,
+    marginLeft: 12,
   },
 
   heroFlag: {
@@ -916,33 +1045,37 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
 
-  heroDecoration: {
+  heroOrbit: {
     position: "absolute",
     width: 130,
     height: 130,
     borderRadius: 65,
-    backgroundColor: COLORS.lavender,
+    backgroundColor: COLORS.softPurple,
+    borderWidth: 1,
+    borderColor: "#6549A5",
   },
+
+  // Statistics
 
   statsRow: {
     flexDirection: "row",
-    gap: 15,
+    gap: 14,
     marginBottom: 32,
     flexWrap: "wrap",
   },
 
   statCard: {
     flex: 1,
-    minWidth: 145,
-    backgroundColor: COLORS.white,
+    minWidth: 140,
+    backgroundColor: COLORS.card,
     borderRadius: 18,
     padding: 19,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
 
-  statIconTeal: {
-    backgroundColor: COLORS.pinkLight,
+  statIconPurple: {
+    backgroundColor: COLORS.softPurple,
     width: 40,
     height: 40,
     borderRadius: 12,
@@ -951,7 +1084,7 @@ const styles = StyleSheet.create({
   },
 
   statIconBlue: {
-    backgroundColor: "#E8DFF8",
+    backgroundColor: COLORS.softBlue,
     width: 40,
     height: 40,
     borderRadius: 12,
@@ -960,7 +1093,7 @@ const styles = StyleSheet.create({
   },
 
   statIconGold: {
-    backgroundColor: "#F8EBDD",
+    backgroundColor: COLORS.softGold,
     width: 40,
     height: 40,
     borderRadius: 12,
@@ -969,7 +1102,7 @@ const styles = StyleSheet.create({
   },
 
   statValue: {
-    color: COLORS.text,
+    color: COLORS.white,
     fontSize: 24,
     fontWeight: "800",
     marginTop: 16,
@@ -981,6 +1114,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 
+  // Learning modules
+
   sectionHeading: {
     flexDirection: "row",
     alignItems: "center",
@@ -989,7 +1124,7 @@ const styles = StyleSheet.create({
   },
 
   sectionTitle: {
-    color: COLORS.text,
+    color: COLORS.white,
     fontSize: 19,
     fontWeight: "800",
   },
@@ -1001,7 +1136,7 @@ const styles = StyleSheet.create({
   },
 
   moduleCount: {
-    color: COLORS.pinkDark,
+    color: COLORS.cyan,
     fontSize: 10,
     fontWeight: "800",
     letterSpacing: 1,
@@ -1014,29 +1149,29 @@ const styles = StyleSheet.create({
   },
 
   skillCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: 18,
-    padding: 17,
+    padding: 16,
     minHeight: 100,
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
+    gap: 12,
     width: "48%",
     flexGrow: 1,
   },
 
   skillIcon: {
-    width: 48,
-    height: 48,
+    width: 46,
+    height: 46,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
   },
 
   skillTitle: {
-    color: COLORS.text,
+    color: COLORS.white,
     fontSize: 14,
     fontWeight: "800",
   },
@@ -1048,8 +1183,10 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
+  // Goals
+
   goalsPanel: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.card,
     borderRadius: 20,
     padding: 22,
     borderWidth: 1,
@@ -1074,20 +1211,24 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
-    backgroundColor: COLORS.pinkLight,
+    backgroundColor: COLORS.softPurple,
+    borderWidth: 1,
+    borderColor: "#51417E",
     paddingHorizontal: 13,
     paddingVertical: 9,
     borderRadius: 12,
   },
 
   goalText: {
-    color: COLORS.pinkDark,
+    color: COLORS.cyan,
     fontSize: 12,
     fontWeight: "700",
   },
 
+  // Other module pages
+
   modulePanel: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.card,
     borderRadius: 22,
     padding: 35,
     alignItems: "center",
@@ -1100,7 +1241,9 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderRadius: 20,
-    backgroundColor: COLORS.pinkLight,
+    backgroundColor: COLORS.softPurple,
+    borderWidth: 1,
+    borderColor: "#51417E",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1108,7 +1251,7 @@ const styles = StyleSheet.create({
   moduleTitle: {
     fontSize: 26,
     fontWeight: "800",
-    color: COLORS.text,
+    color: COLORS.white,
     marginTop: 20,
   },
 
@@ -1122,7 +1265,7 @@ const styles = StyleSheet.create({
   },
 
   backDashboard: {
-    backgroundColor: COLORS.pink,
+    backgroundColor: COLORS.purple,
     borderRadius: 12,
     paddingHorizontal: 18,
     paddingVertical: 13,
