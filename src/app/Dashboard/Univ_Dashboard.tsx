@@ -94,6 +94,7 @@ const COLORS = {
   softBlue: "#163D4D",
   softPink: "#382047",
   softGold: "#44351E",
+  panelLight: "#171D43",
 };
 
 function getParam(value?: string | string[]) {

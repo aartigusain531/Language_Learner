@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import {
   View,
   Text,
+  TextInput,
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
@@ -89,6 +90,8 @@ export default function LearningGoalsScreen() {
     "travel",
   ]);
 
+  const [otherReason, setOtherReason] = useState("");
+
   const toggleGoal = (id: string) => {
     setSelected((previous) =>
       previous.includes(id)
@@ -106,6 +109,9 @@ export default function LearningGoalsScreen() {
         language: selectedLanguage,
         level: selectedLevel,
         goals: JSON.stringify(selected),
+        otherReason: selected.includes("other")
+          ? otherReason.trim()
+          : "",
       },
     });
   };
@@ -123,6 +129,7 @@ export default function LearningGoalsScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.container}>
 
@@ -326,6 +333,46 @@ export default function LearningGoalsScreen() {
                 })}
               </View>
 
+              {/* OTHER GOAL TEXT BOX */}
+              {selected.includes("other") && (
+                <View style={styles.otherInputContainer}>
+                  <View style={styles.otherInputHeading}>
+                    <View style={styles.otherIcon}>
+                      <Ionicons
+                        name="create-outline"
+                        size={19}
+                        color={COLORS.cyan}
+                      />
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.otherInputTitle}>
+                        Tell us your reason
+                      </Text>
+
+                      <Text style={styles.otherInputSubtitle}>
+                        We'd love to know what motivates you!
+                      </Text>
+                    </View>
+                  </View>
+
+                  <TextInput
+                    style={styles.otherTextInput}
+                    placeholder={`Why do you want to learn ${selectedLanguage}?`}
+                    placeholderTextColor={COLORS.muted}
+                    value={otherReason}
+                    onChangeText={setOtherReason}
+                    multiline
+                    textAlignVertical="top"
+                    maxLength={300}
+                  />
+
+                  <Text style={styles.characterCount}>
+                    {otherReason.length}/300 characters
+                  </Text>
+                </View>
+              )}
+
               {/* CONTINUE BUTTON */}
               <TouchableOpacity
                 style={[
@@ -417,6 +464,7 @@ const styles = StyleSheet.create({
     borderColor: "#3B416C",
     alignItems: "center",
     justifyContent: "center",
+    zIndex: 2,
   },
 
   brand: {
@@ -705,6 +753,64 @@ const styles = StyleSheet.create({
   checkedBox: {
     backgroundColor: COLORS.purple,
     borderColor: COLORS.purple,
+  },
+
+  /* OTHER GOAL INPUT */
+
+  otherInputContainer: {
+    marginTop: 20,
+    padding: 17,
+    backgroundColor: "#171B43",
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: COLORS.purple,
+  },
+
+  otherInputHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 15,
+  },
+
+  otherIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 11,
+    backgroundColor: "#25204F",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  otherInputTitle: {
+    color: COLORS.white,
+    fontSize: 14,
+    fontWeight: "800",
+  },
+
+  otherInputSubtitle: {
+    color: COLORS.muted,
+    fontSize: 11,
+    marginTop: 5,
+  },
+
+  otherTextInput: {
+    minHeight: 105,
+    backgroundColor: COLORS.background,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 11,
+    padding: 13,
+    color: COLORS.white,
+    fontSize: 13,
+    lineHeight: 20,
+  },
+
+  characterCount: {
+    color: COLORS.muted,
+    fontSize: 10,
+    textAlign: "right",
+    marginTop: 8,
   },
 
   /* CONTINUE */
