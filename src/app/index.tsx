@@ -132,7 +132,6 @@ export default function HomeScreen() {
           showsVerticalScrollIndicator={false}
         >
           {/* HEADER */}
-
           <View
             style={[
               styles.header,
@@ -166,7 +165,6 @@ export default function HomeScreen() {
           </View>
 
           {/* HERO SECTION */}
-
           <View
             style={[
               styles.hero,
@@ -174,7 +172,6 @@ export default function HomeScreen() {
             ]}
           >
             {/* LEFT CONTENT */}
-
             <View
               style={[
                 styles.heroContent,
@@ -228,7 +225,6 @@ export default function HomeScreen() {
               </Text>
 
               {/* BUTTONS */}
-
               <View
                 style={[
                   styles.actions,
@@ -258,7 +254,6 @@ export default function HomeScreen() {
               </View>
 
               {/* TAGLINE */}
-
               <View
                 style={[
                   styles.tagline,
@@ -274,7 +269,6 @@ export default function HomeScreen() {
             </View>
 
             {/* RIGHT ILLUSTRATION */}
-
             <View
               style={[
                 styles.illustration,
@@ -288,8 +282,6 @@ export default function HomeScreen() {
                 <Planet size={isMobile ? 120 : 190} />
               </View>
 
-              {/* ACTUAL LANGUAGE GALAXY LOGO */}
-
               <Image
                 source={logo}
                 resizeMode="contain"
@@ -300,13 +292,9 @@ export default function HomeScreen() {
                 }}
               />
 
-              {/* DECORATIVE PLANET */}
-
               <View style={styles.smallPlanet}>
                 <Planet size={isMobile ? 65 : 95} />
               </View>
-
-              {/* LANGUAGE CARDS */}
 
               <LanguageCard
                 flag="🇬🇧"
@@ -332,7 +320,6 @@ export default function HomeScreen() {
           </View>
 
           {/* FOOTER */}
-
           <View style={styles.footer}>
             <View style={styles.footerContent}>
               <Text style={styles.footerBrand}>
@@ -375,8 +362,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  /* STARS */
-
   stars: {
     position: "absolute",
     top: 0,
@@ -392,8 +377,6 @@ const styles = StyleSheet.create({
     textShadowColor: C.cyan,
     textShadowRadius: 12,
   },
-
-  /* BACKGROUND GLOWS */
 
   glowOne: {
     position: "absolute",
@@ -427,8 +410,6 @@ const styles = StyleSheet.create({
     bottom: -170,
     left: "20%",
   },
-
-  /* HEADER */
 
   header: {
     width: "100%",
@@ -480,8 +461,6 @@ const styles = StyleSheet.create({
     color: C.white,
   },
 
-  /* HERO */
-
   hero: {
     width: "100%",
     maxWidth: 1240,
@@ -513,8 +492,6 @@ const styles = StyleSheet.create({
     paddingRight: 15,
   },
 
-  /* LABEL */
-
   label: {
     flexDirection: "row",
     alignItems: "center",
@@ -540,8 +517,6 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     color: "#DCD5FF",
   },
-
-  /* HEADING */
 
   heading: {
     fontWeight: "900",
@@ -571,8 +546,6 @@ const styles = StyleSheet.create({
     maxWidth: 470,
   },
 
-  /* ILLUSTRATION */
-
   illustration: {
     maxWidth: 650,
     alignSelf: "center",
@@ -595,8 +568,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     opacity: 0.65,
   },
-
-  /* LANGUAGE CARDS */
 
   languageCard: {
     position: "absolute",
@@ -646,8 +617,6 @@ const styles = StyleSheet.create({
     right: "12%",
     bottom: "0%",
   },
-
-  /* BUTTONS */
 
   actions: {
     width: "100%",
@@ -705,8 +674,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
-  /* TAGLINE */
-
   tagline: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -734,8 +701,6 @@ const styles = StyleSheet.create({
     color: C.cyan,
     fontSize: 13,
   },
-
-  /* FOOTER */
 
   footer: {
     width: "100%",
