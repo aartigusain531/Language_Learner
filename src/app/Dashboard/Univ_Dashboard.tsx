@@ -38,6 +38,7 @@ const menuGroups = [
     title: "LEARN",
     items: [
       { name: "Dashboard", icon: "grid-outline" },
+      { name: "Alphabet & Sounds", icon: "text-outline" },
       { name: "Vocabulary", icon: "book-outline" },
       { name: "Grammar", icon: "create-outline" },
       { name: "Speaking", icon: "mic-outline" },
@@ -65,6 +66,12 @@ const weekData = [
 ];
 
 const learningItems = [
+  {
+    title: "Alphabet & Sounds",
+    subtitle: "Learn letters, characters and pronunciation",
+    icon: "text-outline",
+    color: C.purple,
+  },
   {
     title: "Vocabulary",
     subtitle: "Build your word power",
@@ -610,12 +617,33 @@ export default function Univ_Dashboard() {
 
       <TouchableOpacity
         style={styles.logoutButton}
-        onPress={() => router.replace("/Dashboard/Login" as any)}
+        onPress={() => router.replace("/Login" as any)}
       >
         <Ionicons name="log-out-outline" size={19} color={C.pink} />
         <Text style={styles.logoutText}>Log out</Text>
       </TouchableOpacity>
     </>
+  );
+
+  const renderComingSoon = (title: string) => (
+    <View style={styles.comingSoon}>
+      <Ionicons name="planet-outline" size={48} color={C.purple} />
+
+      <Text style={styles.comingSoonTitle}>{title}</Text>
+
+      <Text style={styles.comingSoonText}>
+        This learning section is coming soon.
+      </Text>
+
+      <TouchableOpacity
+        style={styles.backDashboard}
+        onPress={() => setActive("Dashboard")}
+      >
+        <Text style={styles.backDashboardText}>
+          Back to dashboard
+        </Text>
+      </TouchableOpacity>
+    </View>
   );
 
   const renderContent = () => {
@@ -637,30 +665,14 @@ export default function Univ_Dashboard() {
           />
         );
 
+      case "Alphabet & Sounds":
+        return renderComingSoon("Alphabet & Sounds");
+
       case "Grammar":
       case "Speaking":
       case "Listening":
       case "Reading":
-        return (
-          <View style={styles.comingSoon}>
-            <Ionicons name="planet-outline" size={48} color={C.purple} />
-
-            <Text style={styles.comingSoonTitle}>{active}</Text>
-
-            <Text style={styles.comingSoonText}>
-              This learning section is coming soon.
-            </Text>
-
-            <TouchableOpacity
-              style={styles.backDashboard}
-              onPress={() => setActive("Dashboard")}
-            >
-              <Text style={styles.backDashboardText}>
-                Back to dashboard
-              </Text>
-            </TouchableOpacity>
-          </View>
-        );
+        return renderComingSoon(active);
 
       default:
         return renderDashboard();
