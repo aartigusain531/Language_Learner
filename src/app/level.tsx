@@ -5,467 +5,689 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
+  SafeAreaView,
+  StatusBar,
+  useWindowDimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
 
 const COLORS = {
-  background: "#ece0f8",
+  background: "#080B2B",
+  card: "#111536",
+  cardLight: "#171B43",
+  purple: "#713CEB",
+  violet: "#A65CFF",
+  cyan: "#55DDF5",
   white: "#FFFFFF",
-  pink: "#D85F9A",
-  softPink: "#f8cfe3",
-  skyBlue: "#b7dff7",
-  lavender: "#d3c8f2",
-  dark: "#29384F",
-  muted: "#77869A",
-  border: "#B9E2FA",
-  light: "#F8F5FC",
+  secondary: "#AEB3D4",
+  muted: "#858BB5",
+  border: "#30365E",
 };
 
-const levels = [
+const LEVELS = [
   {
     id: "beginner",
-    emoji: "🌱",
-    title: "Beginner [A1]",
+    name: "Beginner",
+    code: "A1",
     description: "I'm starting from zero",
+    icon: "leaf-outline",
     access: "FREE",
-    accessColor: "#168A55",
-    accessBackground: "#E7F8EE",
-    color: "#E7F8EE",
   },
   {
     id: "elementary",
-    emoji: "🌼",
-    title: "Elementary [A2]",
+    name: "Elementary",
+    code: "A2",
     description: "I know a few basic words",
+    icon: "book-outline",
     access: "FREE",
-    accessColor: "#168A55",
-    accessBackground: "#E7F8EE",
-    color: "#FFF1DC",
   },
   {
     id: "intermediate",
-    emoji: "🚀",
-    title: "Intermediate [B1–B2]",
+    name: "Intermediate",
+    code: "B1–B2",
     description: "I can chat, but need practice",
+    icon: "rocket-outline",
     access: "FREE + PREMIUM",
-    accessColor: "#8B5BC7",
-    accessBackground: "#F0E9FF",
-    color: "#F0E9FF",
   },
   {
     id: "advanced",
-    emoji: "👑",
-    title: "Advanced [C1–C2]",
+    name: "Advanced",
+    code: "C1–C2",
     description: "I'm ready for fluent conversations",
+    icon: "trophy-outline",
     access: "PREMIUM",
-    accessColor: "#C58A24",
-    accessBackground: "#FFF1D6",
-    color: "#FCE7F3",
   },
 ];
 
 export default function LevelScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams();
+  const { width } = useWindowDimensions();
 
-  const { language } = useLocalSearchParams<{
-    language?: string | string[];
-  }>();
+  const language = params.language || "English";
+  const isDesktop = width >= 900;
+  const isSmall = width < 480;
 
-  const selectedLanguage = Array.isArray(language)
-    ? language[0]
-    : language || "English";
+  const [selectedLevel, setSelectedLevel] = useState("beginner");
 
-  const [selected, setSelected] = useState("beginner");
-
-  // Continue to Goals and pass language + selected level
-  const continueNext = () => {
+  const handleContinue = () => {
     router.push({
       pathname: "/goals",
       params: {
-        language: selectedLanguage,
-        level: selected,
+        language: String(language),
+        level: selectedLevel,
       },
     });
   };
 
   return (
-    <View style={styles.screenFrame}>
-      <SafeAreaView style={styles.safe}>
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.topRow}>
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={COLORS.background}
+      />
+
+      <View pointerEvents="none" style={styles.decorCircleTop} />
+      <View pointerEvents="none" style={styles.decorCircleBottom} />
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.container}>
+
+          {/* HEADER */}
+          <View style={styles.header}>
             <TouchableOpacity
-              style={styles.back}
+              style={styles.backButton}
               onPress={() => router.back()}
-              activeOpacity={0.7}
             >
               <Ionicons
                 name="arrow-back"
-                size={22}
-                color={COLORS.dark}
+                size={21}
+                color={COLORS.white}
               />
             </TouchableOpacity>
 
-            <Text style={styles.step}>STEP 3 OF 3</Text>
+            <View style={styles.brand}>
+              <View style={styles.logo}>
+                <Text style={styles.logoText}>A</Text>
+              </View>
 
-            <View style={styles.placeholder} />
+              <Text style={styles.brandText}>
+                LANGUAGE <Text style={styles.brandAccent}>GALAXY</Text>
+              </Text>
+            </View>
+
+            <View style={styles.stepBadge}>
+              <Text style={styles.stepBadgeText}>02 / 03</Text>
+            </View>
           </View>
 
-          <View style={styles.progressTrack}>
-            <View style={styles.progressFill} />
+          {/* PROGRESS */}
+          <View style={styles.progressSection}>
+            <View style={styles.progressTrack}>
+              <View style={styles.progressFill} />
+            </View>
+
+            <Text style={styles.progressLabel}>STEP 02 OF 03</Text>
           </View>
 
-          <Text style={styles.eyebrow}>
-            YOUR LEARNING JOURNEY
-          </Text>
+          {/* MAIN CONTENT */}
+          <View
+            style={[
+              styles.mainContent,
+              isDesktop && styles.mainContentDesktop,
+            ]}
+          >
+            {/* LEFT INTRO */}
+            <View
+              style={[
+                styles.introSection,
+                isDesktop && styles.introDesktop,
+              ]}
+            >
+              <View style={styles.eyebrow}>
+                <Ionicons
+                  name="sparkles-outline"
+                  size={15}
+                  color={COLORS.cyan}
+                />
+                <Text style={styles.eyebrowText}>
+                  PERSONALIZE YOUR JOURNEY
+                </Text>
+              </View>
 
-          <Text style={styles.title}>
-            What's your{"\n"}current level?
-          </Text>
+              <Text style={styles.mainHeading}>
+                What's your{"\n"}current{"\n"}
+                <Text style={styles.headingAccent}>level?</Text>
+              </Text>
 
-          <Text style={styles.subtitle}>
-            No pressure! Choose the level that feels right for you.
-          </Text>
+              <Text style={styles.description}>
+                Choose the level that best describes your current
+                knowledge. We'll personalize your learning experience.
+              </Text>
 
-          <View style={styles.levelList}>
-            {levels.map((level) => {
-              const active = selected === level.id;
+              <View style={styles.infoRow}>
+                <Ionicons
+                  name="school-outline"
+                  size={19}
+                  color={COLORS.cyan}
+                />
+                <Text style={styles.infoText}>
+                  Learn at your own pace
+                </Text>
+              </View>
 
-              return (
-                <TouchableOpacity
-                  key={level.id}
-                  activeOpacity={0.85}
-                  onPress={() => setSelected(level.id)}
-                  style={[
-                    styles.card,
-                    active && styles.activeCard,
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.emojiBox,
-                      { backgroundColor: level.color },
-                    ]}
-                  >
-                    <Text style={styles.emoji}>
-                      {level.emoji}
-                    </Text>
-                  </View>
+              <View style={styles.infoRow}>
+                <Ionicons
+                  name="trending-up-outline"
+                  size={19}
+                  color={COLORS.violet}
+                />
+                <Text style={styles.infoText}>
+                  Improve step by step
+                </Text>
+              </View>
+            </View>
 
-                  <View style={styles.cardText}>
-                    <Text style={styles.levelTitle}>
-                      {level.title}
-                    </Text>
+            {/* LEVEL SELECTION PANEL */}
+            <View
+              style={[
+                styles.selectionPanel,
+                isDesktop && styles.panelDesktop,
+              ]}
+            >
+              <View style={styles.panelHeader}>
+                <View>
+                  <Text style={styles.panelTitle}>
+                    Select your level
+                  </Text>
 
-                    <Text style={styles.description}>
-                      {level.description}
-                    </Text>
+                  <Text style={styles.panelSubtitle}>
+                    Choose your current language proficiency
+                  </Text>
+                </View>
 
-                    {/* Free / Premium Badge */}
-                    <View
+                <View style={styles.countBadge}>
+                  <Text style={styles.countText}>04 LEVELS</Text>
+                </View>
+              </View>
+
+              {/* LEVEL CARDS */}
+              <View style={styles.levelList}>
+                {LEVELS.map((level) => {
+                  const isSelected = selectedLevel === level.id;
+
+                  return (
+                    <TouchableOpacity
+                      key={level.id}
+                      activeOpacity={0.8}
+                      onPress={() => setSelectedLevel(level.id)}
                       style={[
-                        styles.accessBadge,
-                        {
-                          backgroundColor:
-                            level.accessBackground,
-                        },
+                        styles.levelCard,
+                        isSelected && styles.levelCardSelected,
                       ]}
                     >
-                      <Text
+                      <View
                         style={[
-                          styles.accessBadgeText,
-                          { color: level.accessColor },
+                          styles.levelIcon,
+                          isSelected && styles.levelIconSelected,
                         ]}
                       >
-                        {level.access}
-                      </Text>
-                    </View>
-                  </View>
+                        <Ionicons
+                          name={level.icon as any}
+                          size={23}
+                          color={
+                            isSelected ? COLORS.cyan : COLORS.violet
+                          }
+                        />
+                      </View>
 
-                  <View
-                    style={[
-                      styles.radio,
-                      active && styles.activeRadio,
-                    ]}
-                  >
-                    {active && (
-                      <View style={styles.radioDot} />
-                    )}
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
+                      <View style={styles.levelTextContainer}>
+                        <View style={styles.levelTitleRow}>
+                          <Text
+                            style={[
+                              styles.levelName,
+                              isSelected && styles.levelNameSelected,
+                            ]}
+                          >
+                            {level.name}
+                          </Text>
+
+                          <Text style={styles.levelCode}>
+                            {level.code}
+                          </Text>
+                        </View>
+
+                        <Text style={styles.levelDescription}>
+                          {level.description}
+                        </Text>
+
+                        <Text style={styles.accessText}>
+                          {level.access}
+                        </Text>
+                      </View>
+
+                      <View
+                        style={[
+                          styles.radio,
+                          isSelected && styles.radioSelected,
+                        ]}
+                      >
+                        {isSelected && (
+                          <View style={styles.radioDot} />
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* CONTINUE BUTTON */}
+              <TouchableOpacity
+                style={styles.continueButton}
+                onPress={handleContinue}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.continueText}>Continue</Text>
+
+                <Ionicons
+                  name="arrow-forward"
+                  size={19}
+                  color={COLORS.white}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
 
-          <View style={styles.tip}>
-            <Text style={styles.tipEmoji}>💡</Text>
-
-            <Text style={styles.tipText}>
-              You can change your level anytime as you improve.
-            </Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.continueButton}
-            activeOpacity={0.85}
-            onPress={continueNext}
-          >
-            <Text style={styles.continueText}>
-              Continue to Goals
-            </Text>
-
-            <Text style={styles.arrow}>→</Text>
-          </TouchableOpacity>
-
-          <Text style={styles.footer}>
-            YOUR JOURNEY, YOUR PACE ✨
+          <Text style={styles.footerText}>
+            MADE FOR CURIOUS MINDS · LANGUAGE GALAXY
           </Text>
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screenFrame: {
+  safeArea: {
     flex: 1,
     backgroundColor: COLORS.background,
-    padding: 10,
   },
 
-  safe: {
-    flex: 1,
-    backgroundColor: "#FFF7FA",
-    borderRadius: 30,
-    overflow: "hidden",
-  },
-
-  scroll: {
+  scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 23,
-    paddingTop: 12,
-    paddingBottom: 28,
+    paddingHorizontal: 24,
+    paddingBottom: 35,
   },
 
-  topRow: {
+  container: {
+    width: "100%",
+    maxWidth: 1336,
+    alignSelf: "center",
+  },
+
+  decorCircleTop: {
+    position: "absolute",
+    width: 330,
+    height: 330,
+    borderRadius: 165,
+    backgroundColor: "#21165B",
+    opacity: 0.65,
+    top: -180,
+    right: -80,
+  },
+
+  decorCircleBottom: {
+    position: "absolute",
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: "#17154A",
+    opacity: 0.45,
+    bottom: -130,
+    left: -100,
+  },
+
+  header: {
+    height: 88,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    position: "relative",
   },
 
-  back: {
+  backButton: {
     width: 43,
     height: 43,
-    borderRadius: 15,
-    backgroundColor: COLORS.white,
+    borderRadius: 13,
+    backgroundColor: "#171B43",
     borderWidth: 1,
-    borderColor: COLORS.softPink,
+    borderColor: "#3B416C",
     alignItems: "center",
     justifyContent: "center",
   },
 
-  step: {
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 2,
-    color: COLORS.pink,
+  brand: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 9,
   },
 
-  placeholder: {
-    width: 43,
+  logo: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: COLORS.purple,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  logoText: {
+    color: COLORS.white,
+    fontSize: 18,
+    fontWeight: "900",
+  },
+
+  brandText: {
+    color: COLORS.white,
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+
+  brandAccent: {
+    color: COLORS.cyan,
+  },
+
+  stepBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
+    backgroundColor: "#171B43",
+    borderWidth: 1,
+    borderColor: "#3B416C",
+  },
+
+  stepBadgeText: {
+    color: COLORS.secondary,
+    fontSize: 10,
+    fontWeight: "700",
+  },
+
+  progressSection: {
+    marginTop: 7,
+    marginBottom: 48,
   },
 
   progressTrack: {
-    height: 6,
+    width: "100%",
+    height: 5,
     borderRadius: 10,
-    backgroundColor: COLORS.softPink,
-    marginTop: 20,
-    marginBottom: 35,
+    backgroundColor: "#292D51",
     overflow: "hidden",
   },
 
   progressFill: {
-    width: "100%",
+    width: "66.66%",
     height: "100%",
-    backgroundColor: COLORS.pink,
     borderRadius: 10,
+    backgroundColor: COLORS.violet,
+  },
+
+  progressLabel: {
+    color: COLORS.muted,
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1.7,
+    textAlign: "right",
+    marginTop: 9,
+  },
+
+  mainContent: {
+    width: "100%",
+    gap: 30,
+  },
+
+  mainContentDesktop: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 55,
+  },
+
+  introSection: {
+    paddingTop: 12,
+  },
+
+  introDesktop: {
+    flex: 1,
+    paddingTop: 20,
+    maxWidth: 430,
   },
 
   eyebrow: {
-    fontSize: 11,
-    fontWeight: "900",
-    letterSpacing: 2,
-    color: "#1a76a1",
-    marginBottom: 10,
-  },
-
-  title: {
-    fontSize: 36,
-    lineHeight: 42,
-    fontWeight: "800",
-    color: COLORS.dark,
-    letterSpacing: -1,
-  },
-
-  subtitle: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: COLORS.muted,
-    marginTop: 12,
-    marginBottom: 27,
-  },
-
-  levelList: {
-    gap: 14,
-  },
-
-  card: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.white,
-    borderRadius: 23,
-    borderWidth: 1.5,
-    borderColor: "#E8DDF3",
-    padding: 15,
-    minHeight: 104,
+    gap: 9,
+    marginBottom: 20,
   },
 
-  activeCard: {
-    borderColor: COLORS.pink,
-    borderWidth: 2,
-    backgroundColor: "#FFF9FC",
-    shadowColor: COLORS.pink,
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-
-  emojiBox: {
-    width: 60,
-    height: 60,
-    borderRadius: 19,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  emoji: {
-    fontSize: 31,
-  },
-
-  cardText: {
-    flex: 1,
-    marginLeft: 14,
-  },
-
-  levelTitle: {
-    fontSize: 17,
+  eyebrowText: {
+    color: COLORS.cyan,
+    fontSize: 11,
     fontWeight: "800",
-    color: COLORS.dark,
+    letterSpacing: 1.4,
+  },
+
+  mainHeading: {
+    color: COLORS.white,
+    fontSize: 43,
+    lineHeight: 52,
+    fontWeight: "900",
+    letterSpacing: -1.5,
+  },
+
+  headingAccent: {
+    color: COLORS.violet,
   },
 
   description: {
-    fontSize: 12,
-    lineHeight: 18,
-    color: COLORS.muted,
-    marginTop: 5,
+    color: COLORS.secondary,
+    fontSize: 14,
+    lineHeight: 23,
+    marginTop: 19,
+    maxWidth: 370,
   },
 
-  accessBadge: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginTop: 8,
-  },
-
-  accessBadgeText: {
-    fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 0.8,
-  },
-
-  radio: {
-    width: 23,
-    height: 23,
-    borderRadius: 12,
-    borderWidth: 1.8,
-    borderColor: COLORS.border,
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 8,
-  },
-
-  activeRadio: {
-    borderColor: COLORS.pink,
-  },
-
-  radioDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: COLORS.pink,
-  },
-
-  tip: {
+  infoRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F8EAF2",
-    padding: 14,
-    borderRadius: 16,
+    gap: 11,
     marginTop: 22,
   },
 
-  tipEmoji: {
-    fontSize: 22,
-    marginRight: 10,
+  infoText: {
+    color: COLORS.secondary,
+    fontSize: 12,
   },
 
-  tipText: {
+  selectionPanel: {
+    width: "100%",
+    backgroundColor: COLORS.card,
+    borderRadius: 23,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 23,
+  },
+
+  panelDesktop: {
+    flex: 1.35,
+    maxWidth: 720,
+  },
+
+  panelHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 22,
+    gap: 10,
+  },
+
+  panelTitle: {
+    color: COLORS.white,
+    fontSize: 18,
+    fontWeight: "800",
+  },
+
+  panelSubtitle: {
+    color: COLORS.muted,
+    fontSize: 11,
+    marginTop: 6,
+  },
+
+  countBadge: {
+    backgroundColor: "#211B49",
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+
+  countText: {
+    color: COLORS.violet,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+  },
+
+  levelList: {
+    gap: 12,
+  },
+
+  levelCard: {
+    minHeight: 91,
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#30365E",
+    backgroundColor: COLORS.cardLight,
+    gap: 13,
+  },
+
+  levelCardSelected: {
+    borderColor: COLORS.violet,
+    borderWidth: 1.7,
+    backgroundColor: "#211B49",
+  },
+
+  levelIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 12,
+    backgroundColor: "#25204F",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  levelIconSelected: {
+    backgroundColor: "#30245D",
+  },
+
+  levelTextContainer: {
     flex: 1,
-    fontSize: 12,
-    lineHeight: 18,
-    color: COLORS.dark,
+    minWidth: 0,
+  },
+
+  levelTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    flexWrap: "wrap",
+  },
+
+  levelName: {
+    color: COLORS.white,
+    fontSize: 14,
+    fontWeight: "800",
+  },
+
+  levelNameSelected: {
+    color: COLORS.violet,
+  },
+
+  levelCode: {
+    color: COLORS.cyan,
+    fontSize: 10,
+    fontWeight: "800",
+  },
+
+  levelDescription: {
+    color: COLORS.secondary,
+    fontSize: 11,
+    marginTop: 5,
+  },
+
+  accessText: {
+    color: COLORS.muted,
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+    marginTop: 7,
+  },
+
+  radio: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.5,
+    borderColor: "#646B91",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  radioSelected: {
+    borderColor: COLORS.violet,
+  },
+
+  radioDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.violet,
   },
 
   continueButton: {
+    height: 49,
+    borderRadius: 12,
+    backgroundColor: COLORS.purple,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.pink,
-    borderRadius: 18,
-    paddingVertical: 18,
-    marginTop: 24,
-    shadowColor: COLORS.pink,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.22,
-    shadowRadius: 10,
-    elevation: 4,
+    gap: 12,
+    marginTop: 23,
   },
 
   continueText: {
     color: COLORS.white,
-    fontSize: 16,
+    fontSize: 13,
     fontWeight: "800",
   },
 
-  arrow: {
-    color: COLORS.white,
-    fontSize: 22,
-    marginLeft: 10,
-  },
-
-  footer: {
+  footerText: {
+    color: "#666C96",
+    fontSize: 9,
+    letterSpacing: 1.5,
     textAlign: "center",
-    marginTop: 20,
-    fontSize: 10,
-    letterSpacing: 2,
-    fontWeight: "700",
-    color: COLORS.muted,
+    marginTop: 45,
+    marginBottom: 15,
   },
 });
