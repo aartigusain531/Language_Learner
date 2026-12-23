@@ -38,7 +38,18 @@ function Stars() {
   return (
     <View style={styles.stars} pointerEvents="none">
       {stars.map((star, index) => (
+
         <Text key={index} style={[styles.star, star]}>
+
+      <Text
+  key={index}
+  style={[
+    styles.star,
+    {
+    
+    },
+  ]}
+>
           ✦
         </Text>
       ))}
@@ -373,7 +384,15 @@ const styles = StyleSheet.create({
   },
 
   stars: {
+<<<<<<< HEAD
     ...StyleSheet.absoluteFillObject,
+=======
+   position: "absolute",
+top: 0,
+right: 0,
+bottom: 0,
+left: 0,
+>>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
     zIndex: 0,
   },
 

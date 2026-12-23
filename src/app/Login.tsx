@@ -296,6 +296,25 @@ const styles = StyleSheet.create({
     left: -130,
   },
 
+    position: "absolute",
+top: 0,
+right: 0,
+bottom: 0,
+left: 0,
+  },
+
+  glowTop: {
+    position: "absolute",
+    width: 320,
+    height: 320,
+    borderRadius: 160,
+    backgroundColor: COLORS.purple,
+    opacity: 0.18,
+    top: -180,
+    left: -130,
+  },
+
+>>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
   glowRight: {
     position: "absolute",
     width: 260,

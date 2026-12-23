@@ -112,6 +112,7 @@ export interface VocabularyWord {
   englishMeaning: string;
   imageUri: string;
   categoryId: string;
+  subcategoryId?: string;
   level: CEFRLevel | null;
   accessTier: AccessTier;
   localization: VocabularyLocalization | null;
@@ -122,6 +123,7 @@ export interface VocabularyFilters {
   languageCode: string;
   level?: CEFRLevel | "ALL";
   categoryId?: string;
+  subcategoryId?: string;
   accessTier?: AccessTier | "ALL";
   search?: string;
 }

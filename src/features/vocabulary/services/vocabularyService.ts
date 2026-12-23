@@ -26,6 +26,42 @@ const CATEGORY_ICONS: Record<string, string> = {
   general: "book-open",
 };
 
+export interface VocabularyTopic {
+  id: string;
+  name: string;
+  description: string;
+  sortOrder: number;
+  subcategoryCount: number;
+  wordCount: number;
+}
+
+export interface VocabularySubcategory {
+  id: string;
+  topicId: string;
+  name: string;
+  description: string;
+  sortOrder: number;
+  wordCount: number;
+}
+
+interface ApiTopic {
+  id: string;
+  name: string;
+  description?: string;
+  sort_order: number;
+  subcategory_count: number;
+  word_count: number;
+}
+
+interface ApiSubcategory {
+  id: string;
+  topic_id: string;
+  name: string;
+  description?: string;
+  sort_order: number;
+  word_count: number;
+}
+
 interface ApiCategory {
   id: string;
   name: string;
@@ -56,6 +92,7 @@ interface ApiVocabularyWord {
   englishMeaning?: string;
   imageUri?: string;
   categoryId: string;
+  subcategoryId?: string;
   level: VocabularyWord["level"];
   accessTier: "free" | "premium";
   localization: ApiLocalization | null;
@@ -80,6 +117,49 @@ async function request<T>(url: string): Promise<T> {
 
   return response.json() as Promise<T>;
 }
+
+export const getVocabularyTopics = async (
+  languageCode: string
+): Promise<VocabularyTopic[]> => {
+  const data = await request<ApiTopic[]>(
+    `${API_BASE_URL}/vocabulary-concepts/topics?language_code=${encodeURIComponent(languageCode)}`
+  );
+
+  return data.map((item) => ({
+    id: item.id,
+    name: item.name,
+    description: item.description || "",
+    sortOrder: item.sort_order,
+    subcategoryCount: item.subcategory_count,
+    wordCount: item.word_count,
+  }));
+};
+
+export const getVocabularySubcategories = async (
+  languageCode: string,
+  topicId?: string
+): Promise<VocabularySubcategory[]> => {
+  const params = new URLSearchParams({
+    language_code: languageCode,
+  });
+
+  if (topicId) {
+    params.append("topic_id", topicId);
+  }
+
+  const data = await request<ApiSubcategory[]>(
+    `${API_BASE_URL}/vocabulary-concepts/subcategories?${params.toString()}`
+  );
+
+  return data.map((item) => ({
+    id: item.id,
+    topicId: item.topic_id,
+    name: item.name,
+    description: item.description || "",
+    sortOrder: item.sort_order,
+    wordCount: item.word_count,
+  }));
+};
 
 export const getVocabularyCategories = async (
   languageCode: string
@@ -112,6 +192,10 @@ export const getVocabulary = async (
     params.append("category_id", filters.categoryId);
   }
 
+  if (filters.subcategoryId) {
+    params.append("subcategory_id", filters.subcategoryId);
+  }
+
   if (filters.accessTier && filters.accessTier !== "ALL") {
     params.append("access_tier", filters.accessTier);
   }
@@ -134,6 +218,7 @@ export const getVocabulary = async (
     englishMeaning: item.englishMeaning || "",
     imageUri: item.imageUri || "",
     categoryId: item.categoryId,
+    subcategoryId: item.subcategoryId,
     level: item.level,
     accessTier: item.accessTier,
     localization: item.localization
@@ -154,7 +239,7 @@ export const getVocabulary = async (
   }));
 };
 
-// Fetch complete details, including localizations for all supported languages.
+
 export const getVocabularyDetails = async (
   conceptId: number
 ): Promise<VocabularyDetails> => {
@@ -170,6 +255,7 @@ export const getVocabularyDetails = async (
     englishMeaning: item.englishMeaning || "",
     imageUri: item.imageUri || "",
     categoryId: item.categoryId,
+    subcategoryId: item.subcategoryId,
     level: item.level,
     accessTier: item.accessTier,
     localization: null,
