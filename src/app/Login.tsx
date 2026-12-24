@@ -11,8 +11,10 @@ import {
   Platform,
   StatusBar,
   useWindowDimensions,
+  Alert,
 } from "react-native";
 import { router } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const COLORS = {
   background: "#080B2B",
@@ -41,15 +43,31 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  // TEMPORARY LOGIN
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      alert("Please enter your email and password.");
+      Alert.alert("Missing details", "Please enter your email and password.");
       return;
     }
 
-    router.replace("/language");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      Alert.alert("Invalid email", "Please enter a valid email address.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      await AsyncStorage.setItem("userEmail", email.trim());
+      await AsyncStorage.setItem("userName", "Language Learner");
+
+      router.replace("/language");
+    } catch (error) {
+      Alert.alert("Error", "Unable to save your login details.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -58,8 +76,6 @@ export default function Login() {
         barStyle="light-content"
         backgroundColor={COLORS.background}
       />
-
-      {/* BACKGROUND DECORATIONS */}
 
       <View style={styles.background} pointerEvents="none">
         <View style={styles.glowTop} />
@@ -89,8 +105,6 @@ export default function Login() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* TOP NAVIGATION */}
-
           <View
             style={[
               styles.topBar,
@@ -108,30 +122,16 @@ export default function Login() {
 
             <View style={styles.brand}>
               <Text style={styles.brandIcon}>✦</Text>
-              <Text style={styles.brandName}>
-                Language Galaxy
-              </Text>
+              <Text style={styles.brandName}>Language Galaxy</Text>
             </View>
           </View>
 
-          {/* LOGIN CARD */}
-
-          <View
-            style={[
-              styles.outerCard,
-              { width: cardWidth },
-            ]}
-          >
+          <View style={[styles.outerCard, { width: cardWidth }]}>
             <View style={styles.innerCard}>
-
-              {/* LOGO */}
-
               <View style={styles.logo}>
                 <Text style={styles.logoText}>A</Text>
                 <Text style={styles.logoStar}>✦</Text>
               </View>
-
-              {/* HEADING */}
 
               <Text
                 style={[
@@ -146,20 +146,14 @@ export default function Login() {
                 Your language adventure continues here.
               </Text>
 
-              {/* DECORATIVE DIVIDER */}
-
               <View style={styles.divider}>
                 <View style={styles.dividerLine} />
                 <Text style={styles.dividerIcon}>✦</Text>
                 <View style={styles.dividerLine} />
               </View>
 
-              {/* EMAIL */}
-
               <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>
-                  Email address
-                </Text>
+                <Text style={styles.inputLabel}>Email address</Text>
 
                 <View style={styles.inputBox}>
                   <Text style={styles.inputIcon}>✉</Text>
@@ -177,12 +171,8 @@ export default function Login() {
                 </View>
               </View>
 
-              {/* PASSWORD */}
-
               <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>
-                  Password
-                </Text>
+                <Text style={styles.inputLabel}>Password</Text>
 
                 <View style={styles.inputBox}>
                   <Text style={styles.inputIcon}>♙</Text>
@@ -194,12 +184,11 @@ export default function Login() {
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry={!showPassword}
+                    autoCapitalize="none"
                   />
 
                   <TouchableOpacity
-                    onPress={() =>
-                      setShowPassword(!showPassword)
-                    }
+                    onPress={() => setShowPassword(!showPassword)}
                   >
                     <Text style={styles.showPassword}>
                       {showPassword ? "Hide" : "Show"}
@@ -208,29 +197,28 @@ export default function Login() {
                 </View>
               </View>
 
-              {/* LOGIN BUTTON */}
-
               <TouchableOpacity
-                style={styles.loginButton}
+                style={[
+                  styles.loginButton,
+                  loading && { opacity: 0.7 },
+                ]}
                 activeOpacity={0.85}
                 onPress={handleLogin}
+                disabled={loading}
               >
                 <Text style={styles.loginText}>
-                  Log in
+                  {loading ? "Logging in..." : "Log in"}
                 </Text>
-
-                <Text style={styles.loginArrow}>→</Text>
+                {!loading && (
+                  <Text style={styles.loginArrow}>→</Text>
+                )}
               </TouchableOpacity>
-
-              {/* DIVIDER */}
 
               <View style={styles.bottomDivider}>
                 <View style={styles.dividerLine} />
                 <Text style={styles.orText}>NEW HERE?</Text>
                 <View style={styles.dividerLine} />
               </View>
-
-              {/* SIGNUP */}
 
               <TouchableOpacity
                 style={styles.signupButton}
@@ -248,8 +236,6 @@ export default function Login() {
               </Text>
             </View>
           </View>
-
-          {/* BOTTOM TEXT */}
 
           <Text style={styles.bottomText}>
             Your universe of languages. ✦
@@ -279,8 +265,6 @@ const styles = StyleSheet.create({
     paddingBottom: 25,
   },
 
-  /* BACKGROUND */
-
   background: {
     ...StyleSheet.absoluteFillObject,
   },
@@ -296,25 +280,6 @@ const styles = StyleSheet.create({
     left: -130,
   },
 
-    position: "absolute",
-top: 0,
-right: 0,
-bottom: 0,
-left: 0,
-  },
-
-  glowTop: {
-    position: "absolute",
-    width: 320,
-    height: 320,
-    borderRadius: 160,
-    backgroundColor: COLORS.purple,
-    opacity: 0.18,
-    top: -180,
-    left: -130,
-  },
-
->>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
   glowRight: {
     position: "absolute",
     width: 260,
@@ -417,8 +382,6 @@ left: 0,
     fontSize: 19,
   },
 
-  /* TOP BAR */
-
   topBar: {
     width: "100%",
     maxWidth: 1100,
@@ -475,8 +438,6 @@ left: 0,
     fontWeight: "800",
   },
 
-  /* CARD */
-
   outerCard: {
     backgroundColor: COLORS.card,
     borderWidth: 2,
@@ -503,8 +464,6 @@ left: 0,
     alignItems: "center",
     overflow: "visible",
   },
-
-  /* LOGO */
 
   logo: {
     width: 65,
@@ -534,8 +493,6 @@ left: 0,
     fontSize: 12,
     marginTop: -15,
   },
-
-  /* HEADING */
 
   heading: {
     color: COLORS.white,
@@ -571,8 +528,6 @@ left: 0,
     fontSize: 19,
     color: COLORS.cyan,
   },
-
-  /* INPUTS */
 
   inputGroup: {
     width: "100%",
@@ -610,8 +565,7 @@ left: 0,
     fontSize: 14,
     color: COLORS.white,
     paddingVertical: 8,
-    outlineStyle: "none",
-  } as any,
+  },
 
   showPassword: {
     color: COLORS.cyan,
@@ -619,8 +573,6 @@ left: 0,
     fontWeight: "700",
     paddingLeft: 5,
   },
-
-  /* LOGIN BUTTON */
 
   loginButton: {
     width: "100%",
@@ -650,8 +602,6 @@ left: 0,
     fontSize: 25,
     color: COLORS.white,
   },
-
-  /* SIGNUP */
 
   bottomDivider: {
     flexDirection: "row",

@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   ScrollView,
   useWindowDimensions,
+  ViewStyle,
 } from "react-native";
 import Svg, { Circle, Ellipse } from "react-native-svg";
 import { router } from "expo-router";
@@ -38,18 +39,15 @@ function Stars() {
   return (
     <View style={styles.stars} pointerEvents="none">
       {stars.map((star, index) => (
-
-        <Text key={index} style={[styles.star, star]}>
-
-      <Text
-  key={index}
-  style={[
-    styles.star,
-    {
-    
-    },
-  ]}
->
+        <Text
+          key={index}
+          style={[
+            styles.star,
+            {
+            
+            },
+          ]}
+        >
           ✦
         </Text>
       ))}
@@ -57,7 +55,7 @@ function Stars() {
   );
 }
 
-function Planet({ size = 120 }) {
+function Planet({ size = 120 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 130 130">
       <Ellipse
@@ -70,7 +68,9 @@ function Planet({ size = 120 }) {
         strokeWidth="2"
         transform="rotate(-25 65 65)"
       />
+
       <Circle cx="65" cy="65" r="35" fill={C.purple} />
+
       <Circle
         cx="53"
         cy="51"
@@ -91,11 +91,12 @@ function LanguageCard({
   flag: string;
   title: string;
   language: string;
-  style?: object;
+  style?: ViewStyle;
 }) {
   return (
     <View style={[styles.languageCard, style]}>
       <Text style={styles.flag}>{flag}</Text>
+
       <View>
         <Text style={styles.cardTitle}>{title}</Text>
         <Text style={styles.cardSubtitle}>{language}</Text>
@@ -182,6 +183,7 @@ export default function HomeScreen() {
             >
               <View style={styles.label}>
                 <View style={styles.labelDot} />
+
                 <Text style={styles.labelText}>
                   YOUR LANGUAGE ADVENTURE STARTS HERE
                 </Text>
@@ -196,11 +198,13 @@ export default function HomeScreen() {
                       : isTablet
                       ? 53
                       : 37,
+
                     lineHeight: isDesktop
                       ? 70
                       : isTablet
                       ? 64
                       : 47,
+
                     textAlign: isDesktop ? "left" : "center",
                   },
                 ]}
@@ -216,7 +220,9 @@ export default function HomeScreen() {
                 style={[
                   styles.description,
                   isDesktop && styles.descriptionDesktop,
-                  { textAlign: isDesktop ? "left" : "center" },
+                  {
+                    textAlign: isDesktop ? "left" : "center",
+                  },
                 ]}
               >
                 Learn new languages, explore different
@@ -240,6 +246,7 @@ export default function HomeScreen() {
                   <Text style={styles.primaryText}>
                     Start Your Journey
                   </Text>
+
                   <Text style={styles.arrow}>→</Text>
                 </TouchableOpacity>
 
@@ -285,7 +292,7 @@ export default function HomeScreen() {
                 <Planet size={isMobile ? 120 : 190} />
               </View>
 
-              {/* MASCOT WITHOUT IMAGE */}
+              {/* MASCOT */}
 
               <View
                 style={[
@@ -310,7 +317,7 @@ export default function HomeScreen() {
                 </Text>
               </View>
 
-              {/* FLOATING LANGUAGE CARDS */}
+              {/* LANGUAGE CARDS */}
 
               <LanguageCard
                 flag="🇬🇧"
@@ -383,16 +390,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  /* STARS */
+
   stars: {
-<<<<<<< HEAD
-    ...StyleSheet.absoluteFillObject,
-=======
-   position: "absolute",
-top: 0,
-right: 0,
-bottom: 0,
-left: 0,
->>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     zIndex: 0,
   },
 
@@ -402,6 +407,8 @@ left: 0,
     textShadowColor: C.cyan,
     textShadowRadius: 12,
   },
+
+  /* BACKGROUND GLOWS */
 
   glowOne: {
     position: "absolute",

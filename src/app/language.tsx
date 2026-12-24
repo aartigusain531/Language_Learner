@@ -4,6 +4,7 @@ import {
   View,
   Text,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
   ScrollView,
   SafeAreaView,
@@ -20,61 +21,39 @@ const COLORS = {
   purple: "#713CEB",
   violet: "#A65CFF",
   cyan: "#55DDF5",
+  pink: "#F36BCE",
   white: "#FFFFFF",
   secondary: "#AEB3D4",
   muted: "#858BB5",
   border: "#30365E",
 };
 
-const COLORS = {
-  background: "#080B2B",
-  card: "#15183D",
-  cardLight: "#201B4B",
-  purple: "#713CEB",
-  violet: "#A65CFF",
-  cyan: "#55DDF5",
-  pink: "#F36BCE",
-  white: "#FFFFFF",
-  muted: "#AEB3D4",
-  mutedDark: "#858BB5",
-  border: "#30365F",
-};
-
 const LANGUAGES = [
-  { name: "English", flag: "🇬🇧", subtitle: "Learn the global language" },
-  { name: "Spanish", flag: "🇪🇸", subtitle: "Explore Spanish culture" },
-  { name: "French", flag: "🇫🇷", subtitle: "Discover the French language" },
-  { name: "Japanese", flag: "🇯🇵", subtitle: "Start your Japanese journey" },
-  { name: "German", flag: "🇩🇪", subtitle: "Learn with confidence" },
-  { name: "Korean", flag: "🇰🇷", subtitle: "Explore Korean language" },
-  { name: "Italian", flag: "🇮🇹", subtitle: "Learn the language of Italy" },
-  { name: "Hindi", flag: "🇮🇳", subtitle: "Explore Hindi language" },
-  { name: "Thai", flag: "🇹🇭", subtitle: "Discover something new" },
-  { name: "Dutch", flag: "🇳🇱", subtitle: "Begin learning Dutch" },
+  { name: "English", flag: "🇬🇧", native: "English" },
+  { name: "Spanish", flag: "🇪🇸", native: "Español" },
+  { name: "French", flag: "🇫🇷", native: "Français" },
+  { name: "Japanese", flag: "🇯🇵", native: "日本語" },
+  { name: "German", flag: "🇩🇪", native: "Deutsch" },
+  { name: "Korean", flag: "🇰🇷", native: "한국어" },
+  { name: "Italian", flag: "🇮🇹", native: "Italiano" },
+  { name: "Hindi", flag: "🇮🇳", native: "हिन्दी" },
+  { name: "Thai", flag: "🇹🇭", native: "ไทย" },
+  { name: "Dutch", flag: "🇳🇱", native: "Nederlands" },
 ];
 
 export default function LanguageScreen() {
-  const [selectedLanguage, setSelectedLanguage] = useState("English");
-  const { width } = useWindowDimensions();
-
-  const isDesktop = width >= 900;
-  const isSmall = width < 480;
-
-export default function LanguagesScreen() {
   const [selectedLanguage, setSelectedLanguage] = useState("English");
 
   const { width } = useWindowDimensions();
 
   const isMobile = width < 600;
-  const isTablet = width >= 600 && width < 950;
   const isDesktop = width >= 950;
 
-  const contentWidth = Math.min(width - (isMobile ? 32 : 56), 1120);
-  const columns = isMobile ? 2 : 3;
+  const contentWidth = Math.min(width - (isMobile ? 32 : 56), 1160);
+
   const selected = LANGUAGES.find(
     (item) => item.name === selectedLanguage
   );
-
 
   const handleContinue = () => {
     router.push({
@@ -85,14 +64,13 @@ export default function LanguagesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
-
-      <View pointerEvents="none" style={styles.decorCircleTop} />
-      <View pointerEvents="none" style={styles.decorCircleBottom} />
-      <StatusBar barStyle="light-content" />
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={COLORS.background}
+      />
 
       {/* Galaxy background */}
-      <View style={styles.background} pointerEvents="none">
+      <View pointerEvents="none" style={styles.background}>
         <View style={styles.glowOne} />
         <View style={styles.glowTwo} />
         <View style={styles.glowThree} />
@@ -112,36 +90,21 @@ export default function LanguagesScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.container}>
+        <View style={[styles.content, { maxWidth: contentWidth }]}>
 
-          {/* TOP HEADER */}
-          <View style={styles.header}>
+          {/* Header */}
+          <View style={styles.topBar}>
             <TouchableOpacity
               style={styles.backButton}
               onPress={() => router.back()}
               activeOpacity={0.75}
             >
-              <Ionicons name="arrow-back" size={21} color={COLORS.white} />
+              <Ionicons
+                name="arrow-back"
+                size={19}
+                color={COLORS.white}
+              />
             </TouchableOpacity>
-
-            <View style={styles.brand}>
-              <View style={styles.logo}>
-                <Text style={styles.logoText}>A</Text>
-              </View>
-              <Text style={styles.brandText}>
-
-        contentContainerStyle={styles.scrollContent}
-      >
-        <View style={[styles.content, { maxWidth: contentWidth }]}>
-
-          {/* Header */}
-          <View style={styles.topBar}>
-            <Pressable
-              style={styles.backButton}
-              onPress={() => router.back()}
-            >
-              <Ionicons name="arrow-back" size={19} color="#FFFFFF" />
-            </Pressable>
 
             <View style={styles.brand}>
               <View style={styles.brandIcon}>
@@ -149,50 +112,72 @@ export default function LanguagesScreen() {
               </View>
 
               <Text style={styles.brandName}>
-                LANGUAGE <Text style={styles.brandAccent}>GALAXY</Text>
+                LANGUAGE{" "}
+                <Text style={styles.brandAccent}>GALAXY</Text>
               </Text>
             </View>
 
             <View style={styles.stepBadge}>
-              <Text style={styles.stepBadgeText}>01 / 03</Text>
+              <Text style={styles.stepText}>01 / 03</Text>
             </View>
           </View>
 
-          {/* PROGRESS BAR */}
+          {/* Progress */}
           <View style={styles.progressSection}>
             <View style={styles.progressTrack}>
               <View style={styles.progressFill} />
             </View>
-            <Text style={styles.progressLabel}>STEP 01 OF 03</Text>
+
+            <Text style={styles.progressLabel}>
+              STEP 01 OF 03
+            </Text>
           </View>
 
-          {/* MAIN CONTENT */}
+          {/* Main layout */}
           <View
             style={[
-              styles.mainContent,
-              isDesktop && styles.mainContentDesktop,
+              styles.mainLayout,
+              isDesktop && styles.desktopLayout,
             ]}
           >
-            {/* LEFT INTRODUCTION */}
+
+            {/* Introduction */}
             <View
               style={[
                 styles.introSection,
-                isDesktop && styles.introDesktop,
+                isDesktop && styles.desktopIntro,
               ]}
             >
               <View style={styles.eyebrow}>
-                <Ionicons name="planet-outline" size={15} color={COLORS.cyan} />
-                <Text style={styles.eyebrowText}>START YOUR JOURNEY</Text>
+                <Ionicons
+                  name="planet-outline"
+                  size={16}
+                  color={COLORS.cyan}
+                />
+
+                <Text style={styles.eyebrowText}>
+                  YOUR LEARNING JOURNEY
+                </Text>
               </View>
 
-              <Text style={styles.mainHeading}>
-                Which language{"\n"}do you want to{"\n"}
-                <Text style={styles.headingAccent}>learn?</Text>
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    fontSize: isMobile ? 36 : 46,
+                    lineHeight: isMobile ? 44 : 55,
+                  },
+                ]}
+              >
+                Choose your{"\n"}
+                <Text style={styles.headingAccent}>
+                  universe.
+                </Text>
               </Text>
 
-              <Text style={styles.description}>
-                Every language opens a new world. Choose the one you would
-                love to explore.
+              <Text style={styles.subtitle}>
+                Every language is a new world to explore.
+                Where would you like to begin?
               </Text>
 
               <View style={styles.infoRow}>
@@ -213,73 +198,9 @@ export default function LanguagesScreen() {
                   color={COLORS.violet}
                 />
                 <Text style={styles.infoText}>
-                  Your learning journey starts here
+                  One language. Endless possibilities.
                 </Text>
               </View>
-            </View>
-
-            {/* LANGUAGE SELECTION CARD */}
-            <View
-              style={[
-                styles.selectionPanel,
-                isDesktop && styles.panelDesktop,
-              ]}
-            >
-              <View style={styles.panelHeader}>
-                <View>
-                  <Text style={styles.panelTitle}>Choose your language</Text>
-                  <Text style={styles.panelSubtitle}>
-                    Select the language you want to learn
-=======
-              <Text style={styles.stepText}>01 / 03</Text>
-            </View>
-          </View>
-
-          {/* Main responsive layout */}
-          <View
-            style={[
-              styles.mainLayout,
-              isDesktop && styles.desktopLayout,
-            ]}
-          >
-
-            {/* Introduction */}
-            <View
-              style={[
-                styles.introSection,
-                isDesktop && styles.desktopIntro,
-              ]}
-            >
-              <View style={styles.eyebrow}>
-                <Ionicons
-                  name="planet-outline"
-                  size={15}
-                  color={COLORS.cyan}
-                />
-                <Text style={styles.eyebrowText}>
-                  YOUR LEARNING JOURNEY
-                </Text>
-              </View>
-
-              <Text
-                style={[
-                  styles.heading,
-                  {
-                    fontSize: isMobile ? 34 : isTablet ? 39 : 47,
-                    lineHeight: isMobile ? 41 : isTablet ? 47 : 55,
-                  },
-                ]}
-              >
-                Choose your{"\n"}
-                <Text style={styles.headingAccent}>
-                  universe.
-                </Text>
-              </Text>
-
-              <Text style={styles.subtitle}>
-                Every language is a new world to explore.
-                Where would you like to begin?
-              </Text>
 
               {isDesktop && (
                 <View style={styles.introDecoration}>
@@ -302,10 +223,10 @@ export default function LanguagesScreen() {
               )}
             </View>
 
-            {/* Language selection area */}
+            {/* Language selection panel */}
             <View
               style={[
-                styles.selectionSection,
+                styles.selectionPanel,
                 isDesktop && styles.desktopSelection,
               ]}
             >
@@ -314,62 +235,13 @@ export default function LanguagesScreen() {
                   <Text style={styles.sectionTitle}>
                     Explore languages
                   </Text>
+
                   <Text style={styles.sectionSubtitle}>
                     Select one language to get started
->>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
                   </Text>
                 </View>
 
                 <View style={styles.countBadge}>
-<<<<<<< HEAD
-                  <Text style={styles.countText}>10 LANGUAGES</Text>
-                </View>
-              </View>
-
-              <View style={styles.languageGrid}>
-                {LANGUAGES.map((language) => {
-                  const isSelected = selectedLanguage === language.name;
-
-                  return (
-                    <TouchableOpacity
-                      key={language.name}
-                      activeOpacity={0.8}
-                      onPress={() => setSelectedLanguage(language.name)}
-                      style={[
-                        styles.languageCard,
-                        isSmall && styles.languageCardSmall,
-                        isSelected && styles.languageCardSelected,
-                      ]}
-                    >
-                      <Text style={styles.flag}>{language.flag}</Text>
-
-                      <View style={styles.languageTextContainer}>
-                        <Text
-                          style={[
-                            styles.languageName,
-                            isSelected && styles.selectedLanguageName,
-                          ]}
-                        >
-                          {language.name}
-                        </Text>
-                        <Text
-                          numberOfLines={1}
-                          style={styles.languageSubtitle}
-                        >
-                          {language.subtitle}
-                        </Text>
-                      </View>
-
-                      <View
-                        style={[
-                          styles.radio,
-                          isSelected && styles.radioSelected,
-                        ]}
-                      >
-                        {isSelected && <View style={styles.radioDot} />}
-                      </View>
-                    </TouchableOpacity>
-=======
                   <Text style={styles.countText}>
                     10 LANGUAGES
                   </Text>
@@ -394,7 +266,7 @@ export default function LanguagesScreen() {
                       style={({ pressed }) => [
                         styles.languageCard,
                         {
-                          flexBasis: isMobile ? "48%" : "31.5%",
+                          width: isMobile ? "48%" : "31.5%",
                           minHeight: isMobile ? 112 : 125,
                         },
                         isSelected && styles.selectedCard,
@@ -416,7 +288,7 @@ export default function LanguagesScreen() {
                             <Ionicons
                               name="checkmark"
                               size={13}
-                              color="#FFFFFF"
+                              color={COLORS.white}
                             />
                           )}
                         </View>
@@ -447,58 +319,15 @@ export default function LanguagesScreen() {
                           color={
                             isSelected
                               ? COLORS.cyan
-                              : COLORS.mutedDark
+                              : COLORS.muted
                           }
                         />
                       </View>
                     </Pressable>
->>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
                   );
                 })}
               </View>
 
-<<<<<<< HEAD
-              {/* SELECTED LANGUAGE */}
-              <View style={styles.selectedInfo}>
-                <View style={styles.selectedInfoIcon}>
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={19}
-                    color={COLORS.cyan}
-                  />
-                </View>
-                <Text style={styles.selectedInfoText}>
-                  Selected:{" "}
-                  <Text style={styles.selectedInfoHighlight}>
-                    {selectedLanguage}
-                  </Text>
-                </Text>
-              </View>
-
-              {/* CONTINUE BUTTON */}
-              <TouchableOpacity
-                style={styles.continueButton}
-                onPress={handleContinue}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.continueText}>Continue</Text>
-                <Ionicons
-                  name="arrow-forward"
-                  size={19}
-                  color={COLORS.white}
-                />
-              </TouchableOpacity>
-
-              <Text style={styles.bottomHint}>
-                You can change your learning preferences later.
-              </Text>
-            </View>
-          </View>
-
-          <Text style={styles.footerText}>
-            MADE FOR CURIOUS MINDS · LANGUAGE GALAXY
-          </Text>
-=======
               {/* Selected language */}
               <View style={styles.selectedInfo}>
                 <View style={styles.selectedInfoIcon}>
@@ -526,7 +355,7 @@ export default function LanguagesScreen() {
                 />
               </View>
 
-              {/* Continue button */}
+              {/* Continue */}
               <Pressable
                 onPress={handleContinue}
                 accessibilityRole="button"
@@ -543,26 +372,21 @@ export default function LanguagesScreen() {
                   <Ionicons
                     name="arrow-forward"
                     size={19}
-                    color="#FFFFFF"
+                    color={COLORS.white}
                   />
                 </View>
               </Pressable>
 
-              {!isDesktop && (
-                <Text style={styles.footer}>
-                  ✦ One language. Endless possibilities. ✦
-                </Text>
-              )}
+              <Text style={styles.footer}>
+                ✦ One language. Endless possibilities. ✦
+              </Text>
             </View>
           </View>
 
-          {isDesktop && (
-            <Text style={styles.desktopFooter}>
-              ✦ One language. Endless possibilities. ✦
-            </Text>
-          )}
+          <Text style={styles.desktopFooter}>
+            MADE FOR CURIOUS MINDS · LANGUAGE GALAXY
+          </Text>
 
->>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -575,194 +399,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
 
-<<<<<<< HEAD
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingBottom: 35,
-  },
-
-  container: {
-    width: "100%",
-    maxWidth: 1336,
-    alignSelf: "center",
-  },
-
-  decorCircleTop: {
-    position: "absolute",
-    width: 330,
-    height: 330,
-    borderRadius: 165,
-    backgroundColor: "#21165B",
-    opacity: 0.65,
-    top: -180,
-    right: -80,
-  },
-
-  decorCircleBottom: {
-    position: "absolute",
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: "#17154A",
-    opacity: 0.45,
-    bottom: -130,
-    left: -100,
-  },
-
-  /* HEADER */
-
-  header: {
-    height: 88,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    position: "relative",
-  },
-
-  backButton: {
-    width: 43,
-    height: 43,
-    borderRadius: 13,
-    backgroundColor: "#171B43",
-    borderWidth: 1,
-    borderColor: "#3B416C",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  brand: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 9,
-  },
-
-  logo: {
-    width: 30,
-    height: 30,
-    borderRadius: 10,
-    backgroundColor: COLORS.purple,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  logoText: {
-    color: COLORS.white,
-    fontSize: 18,
-    fontWeight: "900",
-  },
-
-  brandText: {
-    color: COLORS.white,
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-
-  brandAccent: {
-    color: COLORS.cyan,
-  },
-
-  stepBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
-    backgroundColor: "#171B43",
-    borderWidth: 1,
-    borderColor: "#3B416C",
-  },
-
-  stepBadgeText: {
-    color: COLORS.secondary,
-    fontSize: 10,
-    fontWeight: "700",
-  },
-
-  /* PROGRESS */
-
-  progressSection: {
-    marginTop: 7,
-    marginBottom: 48,
-  },
-
-  progressTrack: {
-    width: "100%",
-    height: 5,
-    borderRadius: 10,
-    backgroundColor: "#292D51",
-    overflow: "hidden",
-  },
-
-  progressFill: {
-    width: "33.33%",
-    height: "100%",
-    borderRadius: 10,
-    backgroundColor: COLORS.violet,
-  },
-
-  progressLabel: {
-    color: COLORS.muted,
-    fontSize: 9,
-    fontWeight: "700",
-    letterSpacing: 1.7,
-    textAlign: "right",
-    marginTop: 9,
-  },
-
-  /* MAIN LAYOUT */
-
-  mainContent: {
-    width: "100%",
-    gap: 30,
-  },
-
-  mainContentDesktop: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: 55,
-  },
-
-  introSection: {
-    paddingTop: 12,
-  },
-
-  introDesktop: {
-    flex: 1,
-    paddingTop: 20,
-    maxWidth: 430,
-  },
-
-  eyebrow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    marginBottom: 20,
-  },
-
-  eyebrowText: {
-    color: COLORS.cyan,
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1.4,
-  },
-
-  mainHeading: {
-    color: COLORS.white,
-    fontSize: 43,
-    lineHeight: 52,
-    fontWeight: "900",
-=======
   background: {
-    position: "absolute",
-top: 0,
-right: 0,
-bottom: 0,
-left: 0,
+    ...StyleSheet.absoluteFillObject,
     overflow: "hidden",
   },
 
@@ -887,7 +525,7 @@ left: 0,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 35,
+    marginBottom: 30,
   },
 
   backButton: {
@@ -943,9 +581,37 @@ left: 0,
   },
 
   stepText: {
-    color: COLORS.muted,
+    color: COLORS.secondary,
     fontSize: 10,
     fontWeight: "800",
+  },
+
+  progressSection: {
+    marginBottom: 35,
+  },
+
+  progressTrack: {
+    width: "100%",
+    height: 5,
+    borderRadius: 10,
+    backgroundColor: "#292D51",
+    overflow: "hidden",
+  },
+
+  progressFill: {
+    width: "33.33%",
+    height: "100%",
+    borderRadius: 10,
+    backgroundColor: COLORS.violet,
+  },
+
+  progressLabel: {
+    color: COLORS.muted,
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1.5,
+    textAlign: "right",
+    marginTop: 9,
   },
 
   mainLayout: {
@@ -959,7 +625,7 @@ left: 0,
   },
 
   introSection: {
-    marginBottom: 32,
+    marginBottom: 30,
   },
 
   desktopIntro: {
@@ -968,71 +634,52 @@ left: 0,
     paddingTop: 18,
   },
 
-  selectionSection: {
-    width: "100%",
-  },
-
-  desktopSelection: {
-    flex: 1.5,
-    backgroundColor: "rgba(21, 24, 61, 0.78)",
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: "#30365F",
-    padding: 22,
-  },
-
   eyebrow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginBottom: 15,
+    marginBottom: 17,
   },
 
   eyebrowText: {
     color: COLORS.cyan,
     fontSize: 10,
     fontWeight: "800",
-    letterSpacing: 1.6,
+    letterSpacing: 1.5,
   },
 
   heading: {
     color: COLORS.white,
     fontWeight: "900",
->>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
     letterSpacing: -1.5,
   },
 
   headingAccent: {
     color: COLORS.violet,
-<<<<<<< HEAD
   },
 
-  description: {
+  subtitle: {
     color: COLORS.secondary,
     fontSize: 14,
     lineHeight: 23,
-    marginTop: 19,
-    maxWidth: 370,
+    marginTop: 15,
+    maxWidth: 350,
   },
 
   infoRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 11,
-    marginTop: 22,
-=======
+    marginTop: 20,
   },
 
-  subtitle: {
-    color: COLORS.muted,
-    fontSize: 14,
-    lineHeight: 23,
-    marginTop: 15,
-    maxWidth: 340,
+  infoText: {
+    color: COLORS.secondary,
+    fontSize: 12,
   },
 
   introDecoration: {
-    marginTop: 45,
+    marginTop: 42,
     alignItems: "flex-start",
   },
 
@@ -1099,11 +746,26 @@ left: 0,
     bottom: 0,
   },
 
+  selectionPanel: {
+    width: "100%",
+    backgroundColor: "rgba(17, 21, 54, 0.92)",
+    borderRadius: 23,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 18,
+  },
+
+  desktopSelection: {
+    flex: 1.5,
+    padding: 24,
+  },
+
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 18,
+    marginBottom: 20,
+    gap: 8,
   },
 
   sectionTitle: {
@@ -1113,7 +775,7 @@ left: 0,
   },
 
   sectionSubtitle: {
-    color: COLORS.mutedDark,
+    color: COLORS.muted,
     fontSize: 11,
     marginTop: 5,
   },
@@ -1130,103 +792,17 @@ left: 0,
     fontSize: 9,
     fontWeight: "900",
     letterSpacing: 0.5,
->>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
   },
-
-  infoText: {
-    color: COLORS.secondary,
-    fontSize: 12,
-  },
-
-  /* SELECTION PANEL */
-
-  selectionPanel: {
-    width: "100%",
-    backgroundColor: COLORS.card,
-    borderRadius: 23,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: 23,
-  },
-
-  panelDesktop: {
-    flex: 1.35,
-    maxWidth: 720,
-  },
-
-  panelHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 22,
-    gap: 10,
-  },
-
-  panelTitle: {
-    color: COLORS.white,
-    fontSize: 18,
-    fontWeight: "800",
-  },
-
-  panelSubtitle: {
-    color: COLORS.muted,
-    fontSize: 11,
-    marginTop: 6,
-  },
-
-  countBadge: {
-    backgroundColor: "#211B49",
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-
-  countText: {
-    color: COLORS.violet,
-    fontSize: 9,
-    fontWeight: "800",
-    letterSpacing: 0.5,
-  },
-
-  /* LANGUAGE CARDS */
 
   languageGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-<<<<<<< HEAD
-    gap: 12,
-  },
-
-  languageCard: {
-    width: "48.5%",
-    minHeight: 75,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: "#30365E",
-    backgroundColor: COLORS.cardLight,
-    gap: 10,
-  },
-
-  languageCardSmall: {
-    width: "100%",
-  },
-
-  languageCardSelected: {
-    borderColor: COLORS.violet,
-    borderWidth: 1.7,
-    backgroundColor: "#211B49",
-=======
-    columnGap: "2%",
     rowGap: 12,
   },
 
   languageCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: COLORS.cardLight,
     borderRadius: 16,
     borderWidth: 1.2,
     borderColor: COLORS.border,
@@ -1247,7 +823,6 @@ left: 0,
   pressedCard: {
     transform: [{ scale: 0.97 }],
     opacity: 0.85,
->>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
   },
 
   cardTop: {
@@ -1258,39 +833,6 @@ left: 0,
 
   flag: {
     fontSize: 27,
-<<<<<<< HEAD
-  },
-
-  languageTextContainer: {
-    flex: 1,
-    minWidth: 0,
-  },
-
-  languageName: {
-    color: COLORS.white,
-    fontSize: 13,
-    fontWeight: "700",
-  },
-
-  selectedLanguageName: {
-    color: COLORS.violet,
-  },
-
-  languageSubtitle: {
-    color: COLORS.muted,
-    fontSize: 9,
-    marginTop: 5,
-  },
-
-  radio: {
-    width: 17,
-    height: 17,
-    borderRadius: 9,
-    borderWidth: 1.5,
-    borderColor: "#646B91",
-    alignItems: "center",
-    justifyContent: "center",
-=======
   },
 
   checkCircle: {
@@ -1316,7 +858,7 @@ left: 0,
   },
 
   selectedLanguageName: {
-    color: COLORS.white,
+    color: COLORS.cyan,
   },
 
   cardBottom: {
@@ -1327,7 +869,7 @@ left: 0,
   },
 
   nativeName: {
-    color: COLORS.mutedDark,
+    color: COLORS.muted,
     fontSize: 10,
   },
 
@@ -1338,7 +880,7 @@ left: 0,
   selectedInfo: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.card,
+    backgroundColor: "#171B43",
     borderWidth: 1,
     borderColor: "#454975",
     borderRadius: 15,
@@ -1361,7 +903,7 @@ left: 0,
   },
 
   selectedLabel: {
-    color: COLORS.mutedDark,
+    color: COLORS.muted,
     fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1,
@@ -1388,79 +930,13 @@ left: 0,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 5 },
     elevation: 6,
->>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
   },
 
-  radioSelected: {
-    borderColor: COLORS.violet,
+  continuePressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
 
-<<<<<<< HEAD
-  radioDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: COLORS.violet,
-  },
-
-  /* SELECTED LANGUAGE */
-
-  selectedInfo: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 23,
-    gap: 9,
-  },
-
-  selectedInfoIcon: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  selectedInfoText: {
-    color: COLORS.secondary,
-    fontSize: 11,
-  },
-
-  selectedInfoHighlight: {
-    color: COLORS.cyan,
-    fontWeight: "800",
-  },
-
-  /* BUTTON */
-
-  continueButton: {
-    height: 49,
-    borderRadius: 12,
-    backgroundColor: COLORS.purple,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    marginTop: 21,
-  },
-
-  continueText: {
-    color: COLORS.white,
-    fontSize: 13,
-    fontWeight: "800",
-  },
-
-  bottomHint: {
-    color: COLORS.muted,
-    textAlign: "center",
-    fontSize: 10,
-    marginTop: 13,
-  },
-
-  footerText: {
-    color: "#666C96",
-    fontSize: 9,
-    letterSpacing: 1.5,
-    textAlign: "center",
-    marginTop: 45,
-    marginBottom: 15,
-=======
   continueText: {
     color: COLORS.white,
     fontSize: 14,
@@ -1486,8 +962,9 @@ left: 0,
   desktopFooter: {
     color: "#777DAA",
     textAlign: "center",
-    fontSize: 10,
+    fontSize: 9,
+    letterSpacing: 1.5,
     marginTop: 35,
->>>>>>> 2ebee382acab317d060cc2b26a48d8006a11c34b
+    marginBottom: 15,
   },
 });

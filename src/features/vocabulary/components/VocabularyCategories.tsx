@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   ActivityIndicator,
@@ -5,9 +6,8 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-
   View,
-
+  useWindowDimensions,
 } from "react-native";
 
 import {
@@ -23,7 +23,6 @@ interface VocabularyCategoriesProps {
   onSelectSubcategory: (subcategoryId: string) => void;
 }
 
-<<<<<<< HEAD
 const CARD_COLORS = [
   "#F5E8F5",
   "#E8EEF9",
@@ -33,69 +32,6 @@ const CARD_COLORS = [
   "#E8F2F7",
 ];
 
-export default function VocabularyCategories({
-  topics,
-  subcategories,
-  loading,
-  error,
-  onSelectSubcategory,
-}: VocabularyCategoriesProps) {
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#D85F9A" />
-        <Text style={styles.message}>Loading vocabulary topics...</Text>
-      </View>
-    );
-  }
-
-  if (error) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.error}>{error}</Text>
-      </View>
-    );
-  }
-
-  return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      {topics.map((topic) => {
-        const topicSubcategories = subcategories
-          .filter((item) => item.topicId === topic.id)
-          .sort((a, b) => a.sortOrder - b.sortOrder);
-
-        return (
-          <View key={topic.id} style={styles.topicSection}>
-            <Text style={styles.topicTitle}>{topic.name}</Text>
-
-            <View style={styles.grid}>
-              {topicSubcategories.map((subcategory, index) => (
-                <Pressable
-                  key={subcategory.id}
-                  style={[
-                    styles.card,
-                    {
-                      backgroundColor:
-                        CARD_COLORS[index % CARD_COLORS.length],
-                    },
-                  ]}
-                  onPress={() => onSelectSubcategory(subcategory.id)}
-                >
-                  <Text style={styles.cardText}>
-                    {subcategory.name}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        );
-      })}
-    </ScrollView>
-=======
 const sections = [
   {
     title: "Basic Vocabulary",
@@ -218,26 +154,61 @@ const sections = [
   },
 ];
 
-const VocabularyCategories: React.FC<VocabularyCategoriesProps> = ({
-  categories,
-  selectedCategory,
-  onSelectCategory,
-}) => {
+export default function VocabularyCategories({
+  topics,
+  subcategories,
+  loading,
+  error,
+  onSelectSubcategory,
+}: VocabularyCategoriesProps) {
   const { width } = useWindowDimensions();
 
   const columns = width >= 1100 ? 4 : width >= 650 ? 3 : 2;
-  const cardWidth = `${100 / columns - 2}%` as `${number}%`;
 
-  const getCategory = (topic: string) =>
-    categories.find(
-      (category) =>
-        category.name.trim().toLowerCase() === topic.toLowerCase()
+  const getSubcategory = (topicName: string) =>
+    subcategories.find(
+      (item) =>
+        item.name.trim().toLowerCase() ===
+          topicName.trim().toLowerCase()
     );
 
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#B52F79" />
+        <Text style={styles.message}>
+          Loading vocabulary topics...
+        </Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.error}>{error}</Text>
+      </View>
+    );
+  }
+
+  if (!topics.length || !subcategories.length) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.message}>
+          No vocabulary topics available yet.
+        </Text>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.headingRow}>
-        <View>
+        <View style={styles.headingContainer}>
           <Text style={styles.heading}>Explore Categories</Text>
           <Text style={styles.subheading}>
             Discover words through different topics.
@@ -245,114 +216,136 @@ const VocabularyCategories: React.FC<VocabularyCategoriesProps> = ({
         </View>
 
         <View style={styles.countBadge}>
-          <Text style={styles.countText}>8 Sections · 65 Topics</Text>
+          <Text style={styles.countText}>
+            {sections.length} Sections
+          </Text>
         </View>
       </View>
 
-      {sections.map((section, sectionIndex) => (
-        <View key={section.title} style={styles.section}>
-          <View style={styles.sectionHeading}>
-            <View
-              style={[
-                styles.sectionIconContainer,
-                { backgroundColor: section.color },
-              ]}
-            >
-              <Text style={styles.sectionIcon}>{section.icon}</Text>
+      {sections.map((section, sectionIndex) => {
+        const availableTopics = section.topics.filter(
+          (topic) => !!getSubcategory(topic)
+        );
+
+        return (
+          <View key={section.title} style={styles.section}>
+            <View style={styles.sectionHeading}>
+              <View
+                style={[
+                  styles.sectionIconContainer,
+                  { backgroundColor: section.color },
+                ]}
+              >
+                <Text style={styles.sectionIcon}>
+                  {section.icon}
+                </Text>
+              </View>
+
+              <View style={styles.sectionTitleContainer}>
+                <Text style={styles.sectionTitle}>
+                  {sectionIndex + 1}. {section.title}
+                </Text>
+
+                <Text style={styles.sectionSubtitle}>
+                  {availableTopics.length} available topics
+                </Text>
+              </View>
             </View>
 
-            <View style={styles.sectionTitleContainer}>
-              <Text style={styles.sectionTitle}>
-                {sectionIndex + 1}. {section.title}
-              </Text>
-              <Text style={styles.sectionSubtitle}>
-                {section.topics.length} learning topics
-              </Text>
+            <View style={styles.grid}>
+              {section.topics.map((topic, index) => {
+                const subcategory = getSubcategory(topic);
+
+                const isSelected =
+                  subcategory &&
+                  subcategories.some(
+                    (item) =>
+                      item.id === subcategory.id &&
+                      item.id === subcategory.id
+                  );
+
+                return (
+                  <Pressable
+                    key={topic}
+                    disabled={!subcategory}
+                    onPress={() => {
+                      if (subcategory) {
+                        onSelectSubcategory(subcategory.id);
+                      }
+                    }}
+                    style={({ pressed }) => [
+                      styles.card,
+                      {
+                        width: `${100 / columns - 2}%`,
+                        backgroundColor:
+                          CARD_COLORS[index % CARD_COLORS.length],
+                      },
+                      isSelected && styles.selectedCard,
+                      !subcategory && styles.disabledCard,
+                      pressed && subcategory && styles.pressedCard,
+                    ]}
+                  >
+                    <View style={styles.cardTop}>
+                      <Text style={styles.topicNumber}>
+                        {String(index + 1).padStart(2, "0")}
+                      </Text>
+
+                      <Text style={styles.topicArrow}>
+                        {subcategory ? "›" : "•"}
+                      </Text>
+                    </View>
+
+                    <Text style={styles.categoryName}>
+                      {topic}
+                    </Text>
+
+                    <Text style={styles.wordCount}>
+                      {subcategory
+                        ? "Explore words"
+                        : "Coming soon"}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
-
-          <View style={styles.grid}>
-            {section.topics.map((topic, index) => {
-              const category = getCategory(topic);
-              const isSelected = category?.id === selectedCategory;
-
-              return (
-                <TouchableOpacity
-                  key={topic}
-                  activeOpacity={0.8}
-                  disabled={!category}
-                  onPress={() =>
-                    category && onSelectCategory(category.id)
-                  }
-                  style={[
-                    styles.card,
-                    {
-                      width: cardWidth,
-                      backgroundColor: section.color,
-                    },
-                    isSelected && styles.selectedCard,
-                    !category && styles.disabledCard,
-                  ]}
-                >
-                  <View style={styles.cardTop}>
-                    <Text style={styles.topicNumber}>
-                      {String(index + 1).padStart(2, "0")}
-                    </Text>
-
-                    <Text style={styles.topicArrow}>
-                      {category ? "›" : "•"}
-                    </Text>
-                  </View>
-
-                  <Text style={styles.categoryName}>
-                    {topic}
-                  </Text>
-
-                  <Text style={styles.wordCount}>
-                    {category
-                      ? `${category.wordCount ?? 0} words`
-                      : "Coming soon"}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-      ))}
-    </View>
->>>>>>> 55669edd0197af65ce5b572a6772dd6c25fa7862
+        );
+      })}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-<<<<<<< HEAD
     flex: 1,
   },
+
   content: {
     paddingHorizontal: 18,
     paddingTop: 16,
     paddingBottom: 40,
   },
-  topicSection: {
-    marginBottom: 34,
+
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
   },
-  topicTitle: {
-    fontSize: 22,
-    fontWeight: "900",
-    color: "#2D3A50",
-    textAlign: "center",
-    marginBottom: 19,
-    letterSpacing: 0.3,
-  },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 14,
-=======
+
+  message: {
     marginTop: 12,
-    marginBottom: 30,
+    color: "#51405F",
+    fontSize: 14,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+
+  error: {
+    color: "#C0392B",
+    fontSize: 14,
+    fontWeight: "700",
+    textAlign: "center",
   },
 
   headingRow: {
@@ -362,6 +355,11 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 12,
     marginBottom: 28,
+  },
+
+  headingContainer: {
+    flex: 1,
+    minWidth: 180,
   },
 
   heading: {
@@ -409,7 +407,6 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F0E3FA",
   },
 
   sectionIcon: {
@@ -436,60 +433,17 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 14,
->>>>>>> 55669edd0197af65ce5b572a6772dd6c25fa7862
+    justifyContent: "flex-start",
+    gap: 12,
   },
 
   card: {
-<<<<<<< HEAD
-    width: "31.5%",
-    minHeight: 118,
-    borderRadius: 18,
-    paddingHorizontal: 9,
-    paddingVertical: 14,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#FFFFFF",
-    elevation: 3,
-  },
-  cardText: {
-    fontSize: 15,
-    fontWeight: "800",
-    color: "#2D3A50",
-    textAlign: "center",
-    lineHeight: 21,
-    letterSpacing: 0.1,
-  },
-  center: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-  },
-  message: {
-    marginTop: 12,
-    color: "#2D3A50",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  error: {
-    color: "#C0392B",
-    textAlign: "center",
-=======
     minHeight: 135,
-    borderRadius: 20,
-    padding: 16,
+    borderRadius: 18,
+    padding: 14,
     justifyContent: "space-between",
     borderWidth: 1.5,
-    borderColor: "#E7D4EA",
-    shadowColor: "#51405F",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.09,
-    shadowRadius: 7,
+    borderColor: "#FFFFFF",
     elevation: 3,
   },
 
@@ -499,7 +453,12 @@ const styles = StyleSheet.create({
   },
 
   disabledCard: {
+    opacity: 0.65,
+  },
+
+  pressedCard: {
     opacity: 0.8,
+    transform: [{ scale: 0.98 }],
   },
 
   cardTop: {
@@ -522,16 +481,15 @@ const styles = StyleSheet.create({
 
   categoryName: {
     color: "#29213F",
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "900",
-    lineHeight: 23,
+    lineHeight: 22,
     marginVertical: 10,
   },
 
   wordCount: {
     color: "#A52D70",
-    fontSize: 12,
-    fontWeight: "900",
->>>>>>> 55669edd0197af65ce5b572a6772dd6c25fa7862
+    fontSize: 11,
+    fontWeight: "800",
   },
 });

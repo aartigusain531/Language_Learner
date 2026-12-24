@@ -1,735 +1,737 @@
+
 import React, { useEffect, useState } from "react";
 import {
-  Alert,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
   View,
+  Text,
+  StyleSheet,
+  SafeAreaView,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  StatusBar,
+  ActivityIndicator,
+  Alert,
+  useWindowDimensions,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as ImagePicker from "expo-image-picker";
-import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
-const PROFILE_KEY = "tragoProfile";
-
-type ProfileData = {
-  name: string;
-  email: string;
-  language: string;
-  level: string;
-  goal: string;
-  photo: string | null;
-  notifications: boolean;
+const C = {
+  bg: "#080B20",
+  panel: "#111831",
+  card: "#171F3D",
+  purple: "#9272FF",
+  cyan: "#55DDF5",
+  pink: "#F18CCB",
+  green: "#5ED6AD",
+  white: "#FFFFFF",
+  text: "#AEB8D6",
+  muted: "#7885AA",
+  border: "#293456",
 };
-
-const defaultProfile: ProfileData = {
-  name: "Alex",
-  email: "",
-  language: "Korean",
-  level: "A1 Beginner",
-  goal: "15 minutes",
-  photo: null,
-  notifications: true,
-};
-
-const languages = [
-  "Korean",
-  "Japanese",
-  "Spanish",
-  "French",
-  "German",
-  "Chinese",
-];
-
-const levels = [
-  "A1 Beginner",
-  "A2 Elementary",
-  "B1 Intermediate",
-  "B2 Upper Intermediate",
-  "C1 Advanced",
-  "C2 Proficient",
-];
-
-const goals = ["5 minutes", "15 minutes", "30 minutes", "60 minutes"];
 
 export default function ProfileScreen() {
-  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isWide = width >= 850;
 
-  const [profile, setProfile] = useState<ProfileData>(defaultProfile);
-  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [language, setLanguage] = useState("English");
+  const [level, setLevel] = useState("Beginner");
+  const [goals, setGoals] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    async function loadProfile() {
-      try {
-        const saved = await AsyncStorage.getItem(PROFILE_KEY);
-
-        // Also import details saved by the earlier dashboard login.
-        const oldName = await AsyncStorage.getItem("userName");
-        const oldEmail = await AsyncStorage.getItem("userEmail");
-        const oldAvatar = await AsyncStorage.getItem("userAvatar");
-
-        if (saved) {
-          setProfile({
-            ...defaultProfile,
-            ...JSON.parse(saved),
-          });
-        } else {
-          setProfile({
-            ...defaultProfile,
-            name: oldName || defaultProfile.name,
-            email: oldEmail || defaultProfile.email,
-            photo: null,
-          });
-        }
-
-        // Use the older avatar initial only when there is no saved name.
-        if (!saved && !oldName && oldAvatar) {
-          setProfile((previous) => ({
-            ...previous,
-            name: oldAvatar,
-          }));
-        }
-      } catch {
-        Alert.alert("Notice", "Could not load your saved profile.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
     loadProfile();
   }, []);
 
-  function updateField<K extends keyof ProfileData>(
-    key: K,
-    value: ProfileData[K],
-  ) {
-    setProfile((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-  }
-
-  async function choosePhoto() {
+  const loadProfile = async () => {
     try {
-      const permission =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      const values = await AsyncStorage.multiGet([
+        "userName",
+        "userEmail",
+        "selectedLanguage",
+        "selectedLevel",
+        "selectedGoals",
+      ]);
 
-      if (!permission.granted) {
-        Alert.alert(
-          "Photo permission",
-          "Allow photo library access to choose a profile picture.",
-        );
-        return;
-      }
+      const data = Object.fromEntries(values);
 
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.8,
-      });
+      setName(data.userName || "Language Learner");
+      setEmail(data.userEmail || "Add your email");
+      setLanguage(data.selectedLanguage || "English");
+      setLevel(data.selectedLevel || "Beginner");
 
-      if (!result.canceled && result.assets[0]?.uri) {
-        updateField("photo", result.assets[0].uri);
+      if (data.selectedGoals) {
+        const parsed = JSON.parse(data.selectedGoals);
+        setGoals(Array.isArray(parsed) ? parsed : []);
       }
     } catch {
-      Alert.alert("Error", "Could not open your photo library.");
+      Alert.alert("Error", "Unable to load your profile.");
+    } finally {
+      setLoading(false);
     }
-  }
+  };
 
-  async function saveProfile() {
-    if (!profile.name.trim()) {
-      Alert.alert("Name required", "Please enter your name.");
+  const saveProfile = async () => {
+    if (!name.trim() || !email.trim()) {
+      Alert.alert("Missing details", "Please enter your name and email.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      Alert.alert("Invalid email", "Please enter a valid email.");
       return;
     }
 
     try {
-      const cleanedProfile = {
-        ...profile,
-        name: profile.name.trim(),
-        email: profile.email.trim(),
-      };
+      await AsyncStorage.multiSet([
+        ["userName", name.trim()],
+        ["userEmail", email.trim()],
+      ]);
 
-      await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(cleanedProfile));
-
-      // Keep the dashboard profile in sync with the profile screen.
-      await AsyncStorage.setItem("userName", cleanedProfile.name);
-      await AsyncStorage.setItem("userEmail", cleanedProfile.email);
-      await AsyncStorage.setItem(
-        "userAvatar",
-        cleanedProfile.name.charAt(0).toUpperCase(),
-      );
-
-      setProfile(cleanedProfile);
       setEditing(false);
-
-      Alert.alert("Success", "Your profile has been updated! ✨");
+      Alert.alert("Success", "Your profile has been updated.");
     } catch {
-      Alert.alert("Error", "Your profile could not be saved.");
+      Alert.alert("Error", "Unable to save your profile.");
     }
-  }
+  };
 
-  function changeLanguage() {
-    Alert.alert(
-      "Choose a language",
-      "Select your preferred learning language.",
-      [
-        ...languages.map((language) => ({
-          text: language,
-          onPress: () => updateField("language", language),
-        })),
-        { text: "Cancel", style: "cancel" },
-      ] as Array<{
-        text: string;
-        onPress?: () => void;
-        style?: "default" | "cancel" | "destructive";
-      }>,
-    );
-  }
-
-  function changeLevel() {
-    Alert.alert("Choose your level", "Select your current language level.", [
-      ...levels.map((level) => ({
-        text: level,
-        onPress: () => updateField("level", level),
-      })),
-      { text: "Cancel", style: "cancel" },
-    ] as Array<{
-      text: string;
-      onPress?: () => void;
-      style?: "default" | "cancel" | "destructive";
-    }>);
-  }
-
-  function changeGoal() {
-    Alert.alert(
-      "Daily learning goal",
-      "How long would you like to study each day?",
-      [
-        ...goals.map((goal) => ({
-          text: goal,
-          onPress: () => updateField("goal", goal),
-        })),
-        { text: "Cancel", style: "cancel" },
-      ] as Array<{
-        text: string;
-        onPress?: () => void;
-        style?: "default" | "cancel" | "destructive";
-      }>,
-    );
-  }
-
-  function changePassword() {
-    Alert.alert(
-      "Change password",
-      "Password changing will be available when account authentication is connected.",
-    );
-  }
-
-  function logout() {
+  const handleLogout = () => {
     Alert.alert("Log out", "Are you sure you want to log out?", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Log out",
         style: "destructive",
         onPress: async () => {
-          // Remove session information, not the saved profile.
-          await AsyncStorage.removeItem("userEmail");
-          await AsyncStorage.removeItem("userName");
-          await AsyncStorage.removeItem("userAvatar");
-
-          router.replace("/");
+          await AsyncStorage.multiRemove([
+            "userName",
+            "userEmail",
+          ]);
+          router.replace("/Login");
         },
       },
     ]);
-  }
+  };
 
   if (loading) {
     return (
-      <View style={styles.loading}>
-        <Text style={styles.loadingText}>Loading your profile...</Text>
-      </View>
+      <SafeAreaView style={styles.loading}>
+        <ActivityIndicator size="large" color={C.cyan} />
+        <Text style={styles.loadingText}>Loading profile...</Text>
+      </SafeAreaView>
     );
   }
 
-  const initial = profile.name.trim().charAt(0).toUpperCase() || "A";
+  const initial = name.trim().charAt(0).toUpperCase() || "L";
 
   return (
-    <LinearGradient
-      colors={["#FFF3F8", "#F6EDFF", "#FFEAF3"]}
-      locations={[0, 0.55, 1]}
-      style={styles.background}
-    >
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="light-content" backgroundColor={C.bg} />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.container,
+          { paddingHorizontal: isWide ? 38 : 18 },
+        ]}
       >
-        <ScrollView
-          contentContainerStyle={styles.page}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Header */}
-          <View style={styles.header}>
-            <Pressable
-              onPress={() => router.back()}
-              style={styles.backButton}
-              accessibilityLabel="Go back"
-            >
-              <Text style={styles.backText}>‹</Text>
-            </Pressable>
+        {/* HEADER */}
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <Ionicons name="arrow-back" size={20} color={C.white} />
+          </TouchableOpacity>
 
-            <Text style={styles.headerTitle}>My Profile</Text>
-
-            <View style={styles.headerSpace} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.pageTitle}>My Profile</Text>
+            <Text style={styles.pageSubtitle}>
+              Manage your personal information and learning preferences.
+            </Text>
           </View>
+        </View>
 
-          {/* Profile card */}
-          <View style={styles.profileCard}>
-            <Pressable
-              onPress={choosePhoto}
-              style={styles.photoContainer}
-              accessibilityLabel="Change profile photo"
-            >
-              {profile.photo ? (
-                <Image source={{ uri: profile.photo }} style={styles.photo} />
-              ) : (
-                <LinearGradient
-                  colors={["#F4A8CA", "#C9A5EF"]}
-                  style={styles.photo}
-                >
-                  <Text style={styles.photoInitial}>{initial}</Text>
-                </LinearGradient>
-              )}
+        {/* PROFILE BANNER */}
+        <View style={styles.profileBanner}>
+          <View style={styles.profileMain}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{initial}</Text>
+            </View>
 
-              <View style={styles.cameraButton}>
-                <Text style={styles.cameraText}>✎</Text>
+            <View style={styles.profileIdentity}>
+              <Text style={styles.profileLabel}>MY ACCOUNT</Text>
+
+              <Text style={styles.profileName}>{name}</Text>
+
+              <Text style={styles.profileEmail}>{email}</Text>
+
+              <View style={styles.memberTag}>
+                <View style={styles.onlineDot} />
+                <Text style={styles.memberText}>Language Galaxy Learner</Text>
               </View>
-            </Pressable>
-
-            <Text style={styles.profileName}>
-              {profile.name || "Your name"}
-            </Text>
-
-            <Text style={styles.profileEmail}>
-              {profile.email || "Add your email address"}
-            </Text>
-
-            <View style={styles.languageBadge}>
-              <Text style={styles.languageBadgeText}>
-                🌸 Learning {profile.language}
-              </Text>
-            </View>
-
-            <Pressable
-              style={styles.editButton}
-              onPress={() => setEditing(!editing)}
-            >
-              <Text style={styles.editButtonText}>
-                {editing ? "Cancel editing" : "✎  Edit profile"}
-              </Text>
-            </Pressable>
-          </View>
-
-          {/* Personal information */}
-          <Text style={styles.sectionTitle}>Personal information</Text>
-
-          <View style={styles.settingCard}>
-            <Text style={styles.settingIcon}>👤</Text>
-            <View style={styles.settingContent}>
-              <Text style={styles.fieldLabel}>Full name</Text>
-              <TextInput
-                value={profile.name}
-                onChangeText={(value) => updateField("name", value)}
-                editable={editing}
-                placeholder="Enter your name"
-                placeholderTextColor="#B7A5B9"
-                style={[styles.input, !editing && styles.readOnlyInput]}
-              />
             </View>
           </View>
 
-          <View style={styles.settingCard}>
-            <Text style={styles.settingIcon}>✉️</Text>
-            <View style={styles.settingContent}>
-              <Text style={styles.fieldLabel}>Email address</Text>
-              <TextInput
-                value={profile.email}
-                onChangeText={(value) => updateField("email", value)}
-                editable={editing}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                placeholder="Enter your email"
-                placeholderTextColor="#B7A5B9"
-                style={[styles.input, !editing && styles.readOnlyInput]}
-              />
-            </View>
-          </View>
-
-          {/* Learning preferences */}
-          <Text style={styles.sectionTitle}>Learning preferences</Text>
-
-          <SettingRow
-            icon="🌍"
-            label="Learning language"
-            value={profile.language}
-            onPress={changeLanguage}
-            editable={editing}
-          />
-
-          <SettingRow
-            icon="🎯"
-            label="Current level"
-            value={profile.level}
-            onPress={changeLevel}
-            editable={editing}
-          />
-
-          <SettingRow
-            icon="⏰"
-            label="Daily learning goal"
-            value={profile.goal}
-            onPress={changeGoal}
-            editable={editing}
-          />
-
-          {/* Notifications */}
-          <Text style={styles.sectionTitle}>Notifications</Text>
-
-          <View style={styles.settingCard}>
-            <Text style={styles.settingIcon}>🔔</Text>
-            <View style={styles.settingContent}>
-              <Text style={styles.rowTitle}>Learning reminders</Text>
-              <Text style={styles.rowDescription}>
-                Get reminders to practise every day.
-              </Text>
-            </View>
-
-            <Switch
-              value={profile.notifications}
-              onValueChange={(value) => updateField("notifications", value)}
-              trackColor={{ false: "#DDD3DF", true: "#E58AB8" }}
-              thumbColor={profile.notifications ? "#FFFFFF" : "#F5F0F5"}
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={() => {
+              if (editing) {
+                saveProfile();
+              } else {
+                setEditing(true);
+              }
+            }}
+          >
+            <Ionicons
+              name={editing ? "checkmark-outline" : "create-outline"}
+              size={17}
+              color={C.white}
             />
-          </View>
+            <Text style={styles.editButtonText}>
+              {editing ? "Save changes" : "Edit profile"}
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-          {/* Account actions */}
-          <Text style={styles.sectionTitle}>Account</Text>
+        {/* MAIN CONTENT */}
+        <View style={[styles.mainGrid, isWide && styles.wideGrid]}>
 
-          <View style={styles.actionCard}>
-            <ActionRow title="🔐  Change password" onPress={changePassword} />
-            <ActionRow
-              title="🌐  Change learning language"
-              onPress={changeLanguage}
-            />
-            <ActionRow title="🚪  Log out" onPress={logout} danger last />
-          </View>
+          {/* LEFT COLUMN */}
+          <View style={styles.column}>
 
-          {editing && (
-            <Pressable style={styles.saveButton} onPress={saveProfile}>
-              <LinearGradient
-                colors={["#E85D9E", "#A66EE8"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.saveGradient}
+            {/* PERSONAL INFORMATION */}
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>
+                  Personal information
+                </Text>
+                <Text style={styles.sectionSubtitle}>
+                  Your basic account details
+                </Text>
+              </View>
+              <Ionicons name="person-outline" size={21} color={C.cyan} />
+            </View>
+
+            <View style={styles.panel}>
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>FULL NAME</Text>
+                <View style={styles.inputContainer}>
+                  <Ionicons
+                    name="person-outline"
+                    size={18}
+                    color={C.muted}
+                  />
+                  <TextInput
+                    style={styles.input}
+                    value={name}
+                    onChangeText={setName}
+                    editable={editing}
+                    placeholder="Your full name"
+                    placeholderTextColor={C.muted}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>EMAIL ADDRESS</Text>
+                <View style={styles.inputContainer}>
+                  <Ionicons
+                    name="mail-outline"
+                    size={18}
+                    color={C.muted}
+                  />
+                  <TextInput
+                    style={styles.input}
+                    value={email}
+                    onChangeText={setEmail}
+                    editable={editing}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    placeholder="Your email"
+                    placeholderTextColor={C.muted}
+                  />
+                </View>
+              </View>
+
+              {editing && (
+                <Text style={styles.editHint}>
+                  You can update your name and email here.
+                </Text>
+              )}
+            </View>
+
+            {/* ACCOUNT */}
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>Account</Text>
+                <Text style={styles.sectionSubtitle}>
+                  Manage your account
+                </Text>
+              </View>
+              <Ionicons name="shield-checkmark-outline" size={21} color={C.purple} />
+            </View>
+
+            <View style={styles.panel}>
+              <TouchableOpacity style={styles.accountRow}>
+                <View style={styles.accountIcon}>
+                  <Ionicons name="lock-closed-outline" size={19} color={C.purple} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.accountTitle}>Password & security</Text>
+                  <Text style={styles.accountSubtitle}>
+                    Account security options
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={C.muted} />
+              </TouchableOpacity>
+
+              <View style={styles.divider} />
+
+              <TouchableOpacity
+                style={styles.accountRow}
+                onPress={handleLogout}
               >
-                <Text style={styles.saveButtonText}>Save profile ✨</Text>
-              </LinearGradient>
-            </Pressable>
-          )}
+                <View style={[styles.accountIcon, { backgroundColor: "#352039" }]}>
+                  <Ionicons name="log-out-outline" size={19} color={C.pink} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.accountTitle, { color: C.pink }]}>
+                    Log out
+                  </Text>
+                  <Text style={styles.accountSubtitle}>
+                    Sign out of your account
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={C.muted} />
+              </TouchableOpacity>
+            </View>
+          </View>
 
-          <Text style={styles.footer}>Made with 🌸 by Trago</Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </LinearGradient>
-  );
-}
+          {/* RIGHT COLUMN */}
+          <View style={styles.column}>
 
-function SettingRow({
-  icon,
-  label,
-  value,
-  onPress,
-  editable,
-}: {
-  icon: string;
-  label: string;
-  value: string;
-  onPress: () => void;
-  editable: boolean;
-}) {
-  return (
-    <Pressable
-      style={styles.settingCard}
-      onPress={onPress}
-      disabled={!editable}
-    >
-      <Text style={styles.settingIcon}>{icon}</Text>
-      <View style={styles.settingContent}>
-        <Text style={styles.fieldLabel}>{label}</Text>
-        <Text style={styles.rowTitle}>{value}</Text>
-      </View>
-      {editable && <Text style={styles.chevron}>›</Text>}
-    </Pressable>
-  );
-}
+            {/* LEARNING PROFILE */}
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>Learning profile</Text>
+                <Text style={styles.sectionSubtitle}>
+                  Your language learning journey
+                </Text>
+              </View>
+              <Ionicons name="school-outline" size={21} color={C.green} />
+            </View>
 
-function ActionRow({
-  title,
-  onPress,
-  danger = false,
-  last = false,
-}: {
-  title: string;
-  onPress: () => void;
-  danger?: boolean;
-  last?: boolean;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.actionRow, !last && styles.actionBorder]}
-    >
-      <Text style={[styles.actionText, danger && styles.dangerText]}>
-        {title}
-      </Text>
-      <Text style={styles.chevron}>›</Text>
-    </Pressable>
+            <View style={styles.learningCard}>
+              <View style={styles.learningTop}>
+                <View style={styles.learningIcon}>
+                  <Ionicons name="globe-outline" size={23} color={C.cyan} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.learningLabel}>LEARNING LANGUAGE</Text>
+                  <Text style={styles.learningValue}>{language}</Text>
+                </View>
+                <Ionicons name="checkmark-circle" size={20} color={C.green} />
+              </View>
+              <View style={styles.divider} />
+              <View style={styles.learningTop}>
+                <View style={[styles.learningIcon, { backgroundColor: "#30244F" }]}>
+                  <Ionicons name="school-outline" size={23} color={C.purple} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.learningLabel}>CURRENT LEVEL</Text>
+                  <Text style={styles.learningValue}>{level}</Text>
+                </View>
+                <Ionicons name="checkmark-circle" size={20} color={C.green} />
+              </View>
+            </View>
+
+            {/* GOALS */}
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>Learning goals</Text>
+                <Text style={styles.sectionSubtitle}>
+                  What you want to achieve
+                </Text>
+              </View>
+              <Ionicons name="rocket-outline" size={21} color={C.pink} />
+            </View>
+
+            <View style={styles.panel}>
+              {goals.length > 0 ? (
+                <View style={styles.goalsGrid}>
+                  {goals.map((goal) => (
+                    <View key={goal} style={styles.goalChip}>
+                      <Ionicons
+                        name="checkmark-circle-outline"
+                        size={15}
+                        color={C.cyan}
+                      />
+                      <Text style={styles.goalText}>{goal}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <Text style={styles.emptyText}>
+                  You haven't selected any learning goals yet.
+                </Text>
+              )}
+            </View>
+
+            {/* INFO CARD */}
+            <View style={styles.noteCard}>
+              <View style={styles.noteIcon}>
+                <Ionicons name="sparkles-outline" size={21} color={C.yellow || "#FFD27A"} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.noteTitle}>Your journey, your pace.</Text>
+                <Text style={styles.noteText}>
+                  Keep learning, exploring and discovering new languages.
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        <Text style={styles.footer}>
+          LANGUAGE GALAXY  •  YOUR UNIVERSE OF LANGUAGES
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  background: { flex: 1 },
+  safeArea: {
+    flex: 1,
+    backgroundColor: C.bg,
+  },
   loading: {
     flex: 1,
+    backgroundColor: C.bg,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFF3F8",
   },
   loadingText: {
-    color: "#9C4C91",
-    fontSize: 15,
-    fontWeight: "600",
+    color: C.text,
+    marginTop: 12,
   },
-  page: {
+  container: {
+    paddingTop: 28,
+    paddingBottom: 35,
     width: "100%",
-    maxWidth: 850,
+    maxWidth: 1450,
     alignSelf: "center",
-    paddingHorizontal: 20,
-    paddingTop: 25,
-    paddingBottom: 50,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 25,
+    gap: 15,
+    marginBottom: 26,
   },
   backButton: {
-    width: 45,
-    height: 45,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 14,
-    backgroundColor: "#FFFFFF",
-    elevation: 3,
-  },
-  backText: {
-    fontSize: 34,
-    lineHeight: 38,
-    color: "#9C4C91",
-  },
-  headerTitle: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: "#38233F",
-  },
-  headerSpace: { width: 45 },
-  profileCard: {
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.94)",
-    borderRadius: 28,
-    padding: 30,
-    marginBottom: 28,
-    elevation: 4,
-  },
-  photoContainer: {
-    width: 110,
-    height: 110,
-    marginBottom: 15,
-    position: "relative",
-  },
-  photo: {
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    borderWidth: 5,
-    borderColor: "#FFFFFF",
+    width: 43,
+    height: 43,
+    borderRadius: 12,
+    backgroundColor: C.panel,
+    borderWidth: 1,
+    borderColor: C.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  photoInitial: {
-    fontSize: 43,
+  pageTitle: {
+    color: C.white,
+    fontSize: 25,
     fontWeight: "800",
-    color: "#FFFFFF",
   },
-  cameraButton: {
-    position: "absolute",
-    right: 0,
-    bottom: 0,
-    width: 35,
-    height: 35,
-    borderRadius: 18,
-    backgroundColor: "#D95F9D",
+  pageSubtitle: {
+    color: C.muted,
+    fontSize: 11,
+    marginTop: 5,
+  },
+  profileBanner: {
+    backgroundColor: "#151D43",
+    borderWidth: 1,
+    borderColor: "#34366B",
+    borderRadius: 20,
+    padding: 23,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 18,
+    marginBottom: 30,
+  },
+  profileMain: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 18,
+    flex: 1,
+    minWidth: 220,
+  },
+  avatar: {
+    width: 78,
+    height: 78,
+    borderRadius: 25,
+    backgroundColor: "#30265E",
     borderWidth: 2,
-    borderColor: "#FFFFFF",
+    borderColor: C.purple,
     alignItems: "center",
     justifyContent: "center",
   },
-  cameraText: { color: "#FFFFFF", fontSize: 17 },
-  profileName: {
-    color: "#38233F",
-    fontSize: 24,
+  avatarText: {
+    color: C.white,
+    fontSize: 31,
+    fontWeight: "900",
+  },
+  profileIdentity: {
+    flex: 1,
+  },
+  profileLabel: {
+    color: C.cyan,
+    fontSize: 9,
     fontWeight: "800",
-    marginBottom: 5,
+    letterSpacing: 1.5,
+    marginBottom: 7,
+  },
+  profileName: {
+    color: C.white,
+    fontSize: 22,
+    fontWeight: "900",
   },
   profileEmail: {
-    color: "#8A718D",
-    fontSize: 13,
-    marginBottom: 14,
-  },
-  languageBadge: {
-    backgroundColor: "#FFF0F7",
-    borderRadius: 20,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    marginBottom: 17,
-  },
-  languageBadgeText: {
-    color: "#B34D89",
+    color: C.text,
     fontSize: 12,
+    marginTop: 5,
+  },
+  memberTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 7,
+    backgroundColor: "#202747",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginTop: 10,
+  },
+  onlineDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 5,
+    backgroundColor: C.green,
+  },
+  memberText: {
+    color: C.text,
+    fontSize: 9,
     fontWeight: "700",
   },
   editButton: {
-    paddingVertical: 11,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    backgroundColor: "#F9E1EE",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: C.purple,
+    borderRadius: 11,
+    paddingHorizontal: 17,
+    paddingVertical: 12,
   },
   editButtonText: {
-    color: "#B34D89",
-    fontSize: 13,
-    fontWeight: "700",
+    color: C.white,
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  mainGrid: {
+    gap: 27,
+  },
+  wideGrid: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  column: {
+    flex: 1,
+    minWidth: 0,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 13,
+    marginTop: 5,
   },
   sectionTitle: {
-    fontSize: 19,
+    color: C.white,
+    fontSize: 17,
     fontWeight: "800",
-    color: "#4A2B4F",
-    marginBottom: 12,
-    marginTop: 2,
   },
-  settingCard: {
+  sectionSubtitle: {
+    color: C.muted,
+    fontSize: 10,
+    marginTop: 5,
+  },
+  panel: {
+    backgroundColor: C.panel,
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 16,
+    padding: 19,
+    marginBottom: 27,
+  },
+  field: {
+    marginBottom: 20,
+  },
+  fieldLabel: {
+    color: C.muted,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1.1,
+    marginBottom: 9,
+  },
+  inputContainer: {
+    minHeight: 47,
+    backgroundColor: C.card,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: C.border,
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
-    backgroundColor: "#FFFFFF",
-    padding: 16,
-    borderRadius: 18,
-    marginBottom: 11,
-    elevation: 2,
-  },
-  settingIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 13,
-    backgroundColor: "#F9E8F2",
-    textAlign: "center",
-    textAlignVertical: "center",
-    overflow: "hidden",
-    fontSize: 20,
-  },
-  settingContent: { flex: 1, minWidth: 0 },
-  fieldLabel: {
-    fontSize: 12,
-    color: "#8B718E",
-    marginBottom: 5,
+    paddingHorizontal: 13,
+    gap: 11,
   },
   input: {
-    color: "#38233F",
-    fontSize: 15,
-    fontWeight: "600",
-    paddingVertical: 2,
-  },
-  readOnlyInput: { opacity: 1 },
-  rowTitle: {
-    color: "#38233F",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  rowDescription: {
-    color: "#9A869C",
+    flex: 1,
+    color: C.white,
     fontSize: 12,
-    marginTop: 4,
-    lineHeight: 17,
+    paddingVertical: 11,
   },
-  chevron: {
-    fontSize: 25,
-    color: "#B69AB7",
+  editHint: {
+    color: C.cyan,
+    fontSize: 10,
+    marginTop: -5,
   },
-  actionCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
-    overflow: "hidden",
-    marginBottom: 18,
-    elevation: 2,
-  },
-  actionRow: {
-    minHeight: 57,
-    paddingHorizontal: 17,
-    paddingVertical: 16,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  actionBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: "#F3E7F0",
-  },
-  actionText: {
-    color: "#4B304F",
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  dangerText: { color: "#C94F75" },
-  saveButton: {
+  learningCard: {
+    backgroundColor: C.panel,
+    borderWidth: 1,
+    borderColor: C.border,
     borderRadius: 16,
-    overflow: "hidden",
-    marginTop: 4,
-    elevation: 4,
+    paddingHorizontal: 18,
+    marginBottom: 27,
   },
-  saveGradient: {
-    padding: 16,
+  learningTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+    paddingVertical: 17,
+  },
+  learningIcon: {
+    width: 45,
+    height: 45,
+    borderRadius: 13,
+    backgroundColor: "#202D4B",
     alignItems: "center",
     justifyContent: "center",
   },
-  saveButtonText: {
-    color: "#FFFFFF",
+  learningLabel: {
+    color: C.muted,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+  },
+  learningValue: {
+    color: C.white,
     fontSize: 16,
     fontWeight: "800",
+    marginTop: 5,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: C.border,
+  },
+  goalsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 9,
+  },
+  goalChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: "#202747",
+    borderRadius: 9,
+    paddingHorizontal: 11,
+    paddingVertical: 10,
+  },
+  goalText: {
+    color: C.text,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  emptyText: {
+    color: C.muted,
+    fontSize: 11,
+    lineHeight: 18,
+  },
+  accountRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+  },
+  accountIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#29264C",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  accountTitle: {
+    color: C.white,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  accountSubtitle: {
+    color: C.muted,
+    fontSize: 10,
+    marginTop: 4,
+  },
+  noteCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+    backgroundColor: "#171D3D",
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 15,
+    padding: 17,
+  },
+  noteIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#30264B",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  noteTitle: {
+    color: C.white,
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  noteText: {
+    color: C.muted,
+    fontSize: 10,
+    lineHeight: 16,
+    marginTop: 5,
   },
   footer: {
+    color: C.muted,
     textAlign: "center",
-    color: "#A28CA5",
-    fontSize: 12,
-    marginTop: 25,
+    fontSize: 9,
+    letterSpacing: 1,
+    marginTop: 35,
   },
 });
