@@ -27,6 +27,7 @@ const C = {
 
 const logo = require("../../assets/images/splash.png");
 
+// STAR BACKGROUND
 function Stars() {
   const stars = [
     { top: "8%", left: "12%", size: 15 },
@@ -47,14 +48,10 @@ function Stars() {
           style={[
             styles.star,
             {
-<<<<<<< HEAD
-            
-=======
               top: star.top as any,
               left: star.left as any,
               right: star.right as any,
               fontSize: star.size,
->>>>>>> 20ffd4cd2654fd35cd9f7eb2cbd9ee0fc53f393b
             },
           ]}
         >
@@ -65,6 +62,7 @@ function Stars() {
   );
 }
 
+// PLANET
 function Planet({ size = 120 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 130 130">
@@ -92,6 +90,7 @@ function Planet({ size = 120 }: { size?: number }) {
   );
 }
 
+// LANGUAGE CARD
 function LanguageCard({
   flag,
   title,
@@ -115,6 +114,7 @@ function LanguageCard({
   );
 }
 
+// HOME SCREEN
 export default function HomeScreen() {
   const { width } = useWindowDimensions();
 
@@ -293,9 +293,7 @@ export default function HomeScreen() {
                 <Planet size={isMobile ? 120 : 190} />
               </View>
 
-<<<<<<< HEAD
               {/* MASCOT */}
-=======
               <Image
                 source={logo}
                 resizeMode="contain"
@@ -305,17 +303,12 @@ export default function HomeScreen() {
                   zIndex: 3,
                 }}
               />
->>>>>>> 20ffd4cd2654fd35cd9f7eb2cbd9ee0fc53f393b
 
               <View style={styles.smallPlanet}>
                 <Planet size={isMobile ? 65 : 95} />
               </View>
 
-<<<<<<< HEAD
               {/* LANGUAGE CARDS */}
-
-=======
->>>>>>> 20ffd4cd2654fd35cd9f7eb2cbd9ee0fc53f393b
               <LanguageCard
                 flag="🇬🇧"
                 title="Hello!"
@@ -359,6 +352,7 @@ export default function HomeScreen() {
   );
 }
 
+// STYLES
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
@@ -382,8 +376,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  /* STARS */
-
+  // STARS
   stars: {
     position: "absolute",
     top: 0,
@@ -400,8 +393,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 12,
   },
 
-  /* BACKGROUND GLOWS */
-
+  // BACKGROUND GLOWS
   glowOne: {
     position: "absolute",
     width: 320,
@@ -435,6 +427,7 @@ const styles = StyleSheet.create({
     left: "20%",
   },
 
+  // HEADER
   header: {
     width: "100%",
     minHeight: 78,
@@ -485,6 +478,7 @@ const styles = StyleSheet.create({
     color: C.white,
   },
 
+  // HERO
   hero: {
     width: "100%",
     maxWidth: 1240,
@@ -570,6 +564,7 @@ const styles = StyleSheet.create({
     maxWidth: 470,
   },
 
+  // ILLUSTRATION
   illustration: {
     maxWidth: 650,
     alignSelf: "center",
@@ -593,6 +588,7 @@ const styles = StyleSheet.create({
     opacity: 0.65,
   },
 
+  // LANGUAGE CARDS
   languageCard: {
     position: "absolute",
     zIndex: 5,
@@ -642,6 +638,7 @@ const styles = StyleSheet.create({
     bottom: "0%",
   },
 
+  // ACTION BUTTONS
   actions: {
     width: "100%",
     maxWidth: 440,
@@ -698,6 +695,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+  // TAGLINE
   tagline: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -726,6 +724,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
 
+  // FOOTER
   footer: {
     width: "100%",
     backgroundColor: "#11113B",
