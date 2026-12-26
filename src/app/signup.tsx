@@ -258,6 +258,9 @@ const styles = StyleSheet.create({
   },
 
   background: {
+
+    ...StyleSheet.absoluteFillObject,
+
    position: "absolute",
 top: 0,
 right: 0,

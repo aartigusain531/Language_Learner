@@ -1,30 +1,31 @@
 
 import React, { useState } from "react";
 import {
-  SafeAreaView,
-  ScrollView,
   View,
   Text,
+  TouchableOpacity,
   Pressable,
   StyleSheet,
+  ScrollView,
+  SafeAreaView,
   StatusBar,
   useWindowDimensions,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
 const COLORS = {
   background: "#080B2B",
-  card: "#15183D",
-  cardLight: "#201B4B",
+  card: "#111536",
+  cardLight: "#171B43",
   purple: "#713CEB",
   violet: "#A65CFF",
   cyan: "#55DDF5",
   pink: "#F36BCE",
   white: "#FFFFFF",
-  muted: "#AEB3D4",
-  mutedDark: "#858BB5",
-  border: "#30365F",
+  secondary: "#AEB3D4",
+  muted: "#858BB5",
+  border: "#30365E",
 };
 
 const LANGUAGES = [
@@ -36,21 +37,20 @@ const LANGUAGES = [
   { name: "Korean", flag: "🇰🇷", native: "한국어" },
   { name: "Italian", flag: "🇮🇹", native: "Italiano" },
   { name: "Hindi", flag: "🇮🇳", native: "हिन्दी" },
-  { name: "Thai", flag: "🇹🇭", native: "ภาษาไทย" },
+  { name: "Thai", flag: "🇹🇭", native: "ไทย" },
   { name: "Dutch", flag: "🇳🇱", native: "Nederlands" },
 ];
 
-export default function LanguagesScreen() {
+export default function LanguageScreen() {
   const [selectedLanguage, setSelectedLanguage] = useState("English");
 
   const { width } = useWindowDimensions();
 
   const isMobile = width < 600;
-  const isTablet = width >= 600 && width < 950;
   const isDesktop = width >= 950;
 
-  const contentWidth = Math.min(width - (isMobile ? 32 : 56), 1120);
-  const columns = isMobile ? 2 : 3;
+  const contentWidth = Math.min(width - (isMobile ? 32 : 56), 1160);
+
   const selected = LANGUAGES.find(
     (item) => item.name === selectedLanguage
   );
@@ -64,10 +64,13 @@ export default function LanguagesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={COLORS.background}
+      />
 
       {/* Galaxy background */}
-      <View style={styles.background} pointerEvents="none">
+      <View pointerEvents="none" style={styles.background}>
         <View style={styles.glowOne} />
         <View style={styles.glowTwo} />
         <View style={styles.glowThree} />
@@ -84,19 +87,24 @@ export default function LanguagesScreen() {
       </View>
 
       <ScrollView
-        showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
       >
         <View style={[styles.content, { maxWidth: contentWidth }]}>
 
           {/* Header */}
           <View style={styles.topBar}>
-            <Pressable
+            <TouchableOpacity
               style={styles.backButton}
               onPress={() => router.back()}
+              activeOpacity={0.75}
             >
-              <Ionicons name="arrow-back" size={19} color="#FFFFFF" />
-            </Pressable>
+              <Ionicons
+                name="arrow-back"
+                size={19}
+                color={COLORS.white}
+              />
+            </TouchableOpacity>
 
             <View style={styles.brand}>
               <View style={styles.brandIcon}>
@@ -104,7 +112,8 @@ export default function LanguagesScreen() {
               </View>
 
               <Text style={styles.brandName}>
-                LANGUAGE <Text style={styles.brandAccent}>GALAXY</Text>
+                LANGUAGE{" "}
+                <Text style={styles.brandAccent}>GALAXY</Text>
               </Text>
             </View>
 
@@ -113,7 +122,18 @@ export default function LanguagesScreen() {
             </View>
           </View>
 
-          {/* Main responsive layout */}
+          {/* Progress */}
+          <View style={styles.progressSection}>
+            <View style={styles.progressTrack}>
+              <View style={styles.progressFill} />
+            </View>
+
+            <Text style={styles.progressLabel}>
+              STEP 01 OF 03
+            </Text>
+          </View>
+
+          {/* Main layout */}
           <View
             style={[
               styles.mainLayout,
@@ -131,9 +151,10 @@ export default function LanguagesScreen() {
               <View style={styles.eyebrow}>
                 <Ionicons
                   name="planet-outline"
-                  size={15}
+                  size={16}
                   color={COLORS.cyan}
                 />
+
                 <Text style={styles.eyebrowText}>
                   YOUR LEARNING JOURNEY
                 </Text>
@@ -143,8 +164,8 @@ export default function LanguagesScreen() {
                 style={[
                   styles.heading,
                   {
-                    fontSize: isMobile ? 34 : isTablet ? 39 : 47,
-                    lineHeight: isMobile ? 41 : isTablet ? 47 : 55,
+                    fontSize: isMobile ? 36 : 46,
+                    lineHeight: isMobile ? 44 : 55,
                   },
                 ]}
               >
@@ -158,6 +179,28 @@ export default function LanguagesScreen() {
                 Every language is a new world to explore.
                 Where would you like to begin?
               </Text>
+
+              <View style={styles.infoRow}>
+                <Ionicons
+                  name="globe-outline"
+                  size={19}
+                  color={COLORS.cyan}
+                />
+                <Text style={styles.infoText}>
+                  10 languages available
+                </Text>
+              </View>
+
+              <View style={styles.infoRow}>
+                <Ionicons
+                  name="sparkles-outline"
+                  size={19}
+                  color={COLORS.violet}
+                />
+                <Text style={styles.infoText}>
+                  One language. Endless possibilities.
+                </Text>
+              </View>
 
               {isDesktop && (
                 <View style={styles.introDecoration}>
@@ -180,10 +223,10 @@ export default function LanguagesScreen() {
               )}
             </View>
 
-            {/* Language selection area */}
+            {/* Language selection panel */}
             <View
               style={[
-                styles.selectionSection,
+                styles.selectionPanel,
                 isDesktop && styles.desktopSelection,
               ]}
             >
@@ -192,6 +235,7 @@ export default function LanguagesScreen() {
                   <Text style={styles.sectionTitle}>
                     Explore languages
                   </Text>
+
                   <Text style={styles.sectionSubtitle}>
                     Select one language to get started
                   </Text>
@@ -222,7 +266,7 @@ export default function LanguagesScreen() {
                       style={({ pressed }) => [
                         styles.languageCard,
                         {
-                          flexBasis: isMobile ? "48%" : "31.5%",
+                          width: isMobile ? "48%" : "31.5%",
                           minHeight: isMobile ? 112 : 125,
                         },
                         isSelected && styles.selectedCard,
@@ -244,7 +288,7 @@ export default function LanguagesScreen() {
                             <Ionicons
                               name="checkmark"
                               size={13}
-                              color="#FFFFFF"
+                              color={COLORS.white}
                             />
                           )}
                         </View>
@@ -275,7 +319,7 @@ export default function LanguagesScreen() {
                           color={
                             isSelected
                               ? COLORS.cyan
-                              : COLORS.mutedDark
+                              : COLORS.muted
                           }
                         />
                       </View>
@@ -311,7 +355,7 @@ export default function LanguagesScreen() {
                 />
               </View>
 
-              {/* Continue button */}
+              {/* Continue */}
               <Pressable
                 onPress={handleContinue}
                 accessibilityRole="button"
@@ -328,24 +372,20 @@ export default function LanguagesScreen() {
                   <Ionicons
                     name="arrow-forward"
                     size={19}
-                    color="#FFFFFF"
+                    color={COLORS.white}
                   />
                 </View>
               </Pressable>
 
-              {!isDesktop && (
-                <Text style={styles.footer}>
-                  ✦ One language. Endless possibilities. ✦
-                </Text>
-              )}
+              <Text style={styles.footer}>
+                ✦ One language. Endless possibilities. ✦
+              </Text>
             </View>
           </View>
 
-          {isDesktop && (
-            <Text style={styles.desktopFooter}>
-              ✦ One language. Endless possibilities. ✦
-            </Text>
-          )}
+          <Text style={styles.desktopFooter}>
+            MADE FOR CURIOUS MINDS · LANGUAGE GALAXY
+          </Text>
 
         </View>
       </ScrollView>
@@ -360,11 +400,7 @@ const styles = StyleSheet.create({
   },
 
   background: {
-    position: "absolute",
-top: 0,
-right: 0,
-bottom: 0,
-left: 0,
+    ...StyleSheet.absoluteFillObject,
     overflow: "hidden",
   },
 
@@ -489,7 +525,7 @@ left: 0,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 35,
+    marginBottom: 30,
   },
 
   backButton: {
@@ -545,9 +581,37 @@ left: 0,
   },
 
   stepText: {
-    color: COLORS.muted,
+    color: COLORS.secondary,
     fontSize: 10,
     fontWeight: "800",
+  },
+
+  progressSection: {
+    marginBottom: 35,
+  },
+
+  progressTrack: {
+    width: "100%",
+    height: 5,
+    borderRadius: 10,
+    backgroundColor: "#292D51",
+    overflow: "hidden",
+  },
+
+  progressFill: {
+    width: "33.33%",
+    height: "100%",
+    borderRadius: 10,
+    backgroundColor: COLORS.violet,
+  },
+
+  progressLabel: {
+    color: COLORS.muted,
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1.5,
+    textAlign: "right",
+    marginTop: 9,
   },
 
   mainLayout: {
@@ -561,7 +625,7 @@ left: 0,
   },
 
   introSection: {
-    marginBottom: 32,
+    marginBottom: 30,
   },
 
   desktopIntro: {
@@ -570,31 +634,18 @@ left: 0,
     paddingTop: 18,
   },
 
-  selectionSection: {
-    width: "100%",
-  },
-
-  desktopSelection: {
-    flex: 1.5,
-    backgroundColor: "rgba(21, 24, 61, 0.78)",
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: "#30365F",
-    padding: 22,
-  },
-
   eyebrow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginBottom: 15,
+    marginBottom: 17,
   },
 
   eyebrowText: {
     color: COLORS.cyan,
     fontSize: 10,
     fontWeight: "800",
-    letterSpacing: 1.6,
+    letterSpacing: 1.5,
   },
 
   heading: {
@@ -608,15 +659,27 @@ left: 0,
   },
 
   subtitle: {
-    color: COLORS.muted,
+    color: COLORS.secondary,
     fontSize: 14,
     lineHeight: 23,
     marginTop: 15,
-    maxWidth: 340,
+    maxWidth: 350,
+  },
+
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+    marginTop: 20,
+  },
+
+  infoText: {
+    color: COLORS.secondary,
+    fontSize: 12,
   },
 
   introDecoration: {
-    marginTop: 45,
+    marginTop: 42,
     alignItems: "flex-start",
   },
 
@@ -683,11 +746,26 @@ left: 0,
     bottom: 0,
   },
 
+  selectionPanel: {
+    width: "100%",
+    backgroundColor: "rgba(17, 21, 54, 0.92)",
+    borderRadius: 23,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 18,
+  },
+
+  desktopSelection: {
+    flex: 1.5,
+    padding: 24,
+  },
+
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 18,
+    marginBottom: 20,
+    gap: 8,
   },
 
   sectionTitle: {
@@ -697,7 +775,7 @@ left: 0,
   },
 
   sectionSubtitle: {
-    color: COLORS.mutedDark,
+    color: COLORS.muted,
     fontSize: 11,
     marginTop: 5,
   },
@@ -720,12 +798,11 @@ left: 0,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    columnGap: "2%",
     rowGap: 12,
   },
 
   languageCard: {
-    backgroundColor: COLORS.card,
+    backgroundColor: COLORS.cardLight,
     borderRadius: 16,
     borderWidth: 1.2,
     borderColor: COLORS.border,
@@ -781,7 +858,7 @@ left: 0,
   },
 
   selectedLanguageName: {
-    color: COLORS.white,
+    color: COLORS.cyan,
   },
 
   cardBottom: {
@@ -792,7 +869,7 @@ left: 0,
   },
 
   nativeName: {
-    color: COLORS.mutedDark,
+    color: COLORS.muted,
     fontSize: 10,
   },
 
@@ -803,7 +880,7 @@ left: 0,
   selectedInfo: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.card,
+    backgroundColor: "#171B43",
     borderWidth: 1,
     borderColor: "#454975",
     borderRadius: 15,
@@ -826,7 +903,7 @@ left: 0,
   },
 
   selectedLabel: {
-    color: COLORS.mutedDark,
+    color: COLORS.muted,
     fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1,
@@ -857,7 +934,7 @@ left: 0,
 
   continuePressed: {
     opacity: 0.85,
-    transform: [{ scale: 0.99 }],
+    transform: [{ scale: 0.98 }],
   },
 
   continueText: {
@@ -885,7 +962,9 @@ left: 0,
   desktopFooter: {
     color: "#777DAA",
     textAlign: "center",
-    fontSize: 10,
+    fontSize: 9,
+    letterSpacing: 1.5,
     marginTop: 35,
+    marginBottom: 15,
   },
 });

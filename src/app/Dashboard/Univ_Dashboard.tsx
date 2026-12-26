@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -8,8 +8,11 @@ import {
   StyleSheet,
   SafeAreaView,
   useWindowDimensions,
+  StatusBar,
+  Switch,
 } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+
+import { useLocalSearchParams, router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
 import VocabularyScreen from "../../features/vocabulary/components/VocabularyScreen";
@@ -18,1152 +21,1452 @@ import SpeakingScreen from "../../features/speaking/SpeakingScreen";
 import ListeningScreen from "../../features/listening/ListeningScreen";
 import ReadingScreen from "../../features/reading/ReadingScreen";
 
-const COLORS = {
-  background: "#F8F3FC",
+const C = {
+  bg: "#080B20",
+  sidebar: "#0D1230",
+  panel: "#111831",
+  card: "#151E3D",
+  purple: "#9272FF",
+  cyan: "#55DDF5",
+  pink: "#F18CCB",
+  green: "#5ED6AD",
+  yellow: "#FFD27A",
   white: "#FFFFFF",
-  pink: "#D85F9A",
-  pinkDark: "#BD477F",
-  pinkLight: "#FCE5F1",
-  lavender: "#EDE3F8",
-  lavenderLight: "#F7F1FC",
-  navy: "#352F48",
-  text: "#2D3A50",
-  muted: "#8790A3",
-  border: "#EFE5F2",
-  green: "#69A895",
-  blue: "#8FAEDB",
-  gold: "#D9B36A",
+  text: "#AEB8D6",
+  muted: "#7885AA",
+  border: "#293456",
 };
+
+const menuGroups = [
+  {
+    title: "LEARN",
+    items: [
+      { name: "Dashboard", icon: "grid-outline" },
+      { name: "Alphabet & Sounds", icon: "text-outline" },
+      { name: "Vocabulary", icon: "book-outline" },
+      { name: "Grammar", icon: "create-outline" },
+      { name: "Speaking", icon: "mic-outline" },
+      { name: "Listening", icon: "headset-outline" },
+      { name: "Reading", icon: "library-outline" },
+    ],
+  },
+  {
+    title: "YOUR JOURNEY",
+    items: [
+      { name: "Progress", icon: "stats-chart-outline" },
+      { name: "Settings", icon: "settings-outline" },
+    ],
+  },
+];
+
+const weekData = [
+  { day: "Mon", value: 35 },
+  { day: "Tue", value: 65 },
+  { day: "Wed", value: 45 },
+  { day: "Thu", value: 85 },
+  { day: "Fri", value: 55 },
+  { day: "Sat", value: 95 },
+  { day: "Sun", value: 40 },
+];
+
+const learningItems = [
+  {
+    title: "Alphabet & Sounds",
+    subtitle: "Learn letters, characters and pronunciation",
+    icon: "text-outline",
+    color: C.purple,
+  },
+  {
+    title: "Vocabulary",
+    subtitle: "Build your word power",
+    icon: "book-outline",
+    color: C.cyan,
+  },
+  {
+    title: "Grammar",
+    subtitle: "Understand sentence structure",
+    icon: "create-outline",
+    color: C.pink,
+  },
+  {
+    title: "Speaking",
+    subtitle: "Improve your communication",
+    icon: "mic-outline",
+    color: C.green,
+  },
+  {
+    title: "Listening",
+    subtitle: "Train your listening skills",
+    icon: "headset-outline",
+    color: C.yellow,
+  },
+];
 
 const languageCodeMap: Record<string, string> = {
   English: "en",
-  Japanese: "ja",
-  French: "fr",
   Spanish: "es",
-  Korean: "ko",
+  French: "fr",
+  Japanese: "ja",
   German: "de",
+  Korean: "ko",
   Italian: "it",
   Hindi: "hi",
-  Thai: "th",
-  Dutch: "nl",
 };
 
-const languageInfo: Record<
-  string,
-  { native: string; flag: string; greeting: string }
-> = {
-  English: { native: "English", flag: "🇬🇧", greeting: "Hello!" },
-  Japanese: { native: "日本語", flag: "🇯🇵", greeting: "こんにちは!" },
-  French: { native: "Français", flag: "🇫🇷", greeting: "Bonjour!" },
-  Spanish: { native: "Español", flag: "🇪🇸", greeting: "¡Hola!" },
-  Korean: { native: "한국어", flag: "🇰🇷", greeting: "안녕하세요!" },
-  German: { native: "Deutsch", flag: "🇩🇪", greeting: "Hallo!" },
-  Italian: { native: "Italiano", flag: "🇮🇹", greeting: "Ciao!" },
-  Hindi: { native: "हिन्दी", flag: "🇮🇳", greeting: "नमस्ते!" },
-  Thai: { native: "ภาษาไทย", flag: "🇹🇭", greeting: "สวัสดี!" },
-  Dutch: { native: "Nederlands", flag: "🇳🇱", greeting: "Hallo!" },
-};
-
-const goalLabels: Record<string, string> = {
-  career: "Career",
-  university: "University",
-  test: "Test preparation",
-  travel: "Travel",
-  fun: "For fun",
-  other: "Other",
-};
-
-type MenuItem = {
-  id: string;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-};
-
-const menuItems: MenuItem[] = [
-  { id: "dashboard", label: "Dashboard", icon: "grid-outline" },
-  { id: "vocabulary", label: "Vocabulary", icon: "book-outline" },
-  { id: "grammar", label: "Grammar", icon: "create-outline" },
-  { id: "speaking", label: "Speaking", icon: "chatbubble-outline" },
-  { id: "listening", label: "Listening", icon: "headset-outline" },
-  { id: "reading", label: "Reading", icon: "reader-outline" },
-];
-
-const modules = [
-  {
-    id: "vocabulary",
-    title: "Vocabulary",
-    subtitle: "Build your word bank",
-    icon: "book-outline" as const,
-    color: "#FCE5F1",
-  },
-  {
-    id: "grammar",
-    title: "Grammar",
-    subtitle: "Master sentence structure",
-    icon: "create-outline" as const,
-    color: "#EDE3F8",
-  },
-  {
-    id: "speaking",
-    title: "Speaking",
-    subtitle: "Build speaking confidence",
-    icon: "chatbubble-outline" as const,
-    color: "#FBE9E9",
-  },
-  {
-    id: "listening",
-    title: "Listening",
-    subtitle: "Train your listening skills",
-    icon: "headset-outline" as const,
-    color: "#E4F1EB",
-  },
-  {
-    id: "reading",
-    title: "Reading",
-    subtitle: "Explore stories and articles",
-    icon: "reader-outline" as const,
-    color: "#E7EDFA",
-  },
-];
-
-function getParam(value?: string | string[]) {
-  return Array.isArray(value) ? value[0] : value;
+function getParam(
+  value: string | string[] | undefined,
+  fallback: string
+) {
+  if (Array.isArray(value)) return value[0] || fallback;
+  return value || fallback;
 }
 
-export default function UniversalDashboard() {
-  const params = useLocalSearchParams<{
-    language?: string | string[];
-    level?: string | string[];
-    goals?: string | string[];
-  }>();
-
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= 900;
-  const isCompact = width < 600;
-
-  const [activeMenu, setActiveMenu] = useState("dashboard");
-  const [drawerOpen, setDrawerOpen] = useState(false);
-
-  const selectedLanguage = getParam(params.language) || "Korean";
-  const selectedLevel = getParam(params.level) || "Beginner";
-
-  let selectedGoals: string[] = [];
-
-  try {
-    const parsed = JSON.parse(getParam(params.goals) || "[]");
-    if (Array.isArray(parsed)) selectedGoals = parsed;
-  } catch {
-    selectedGoals = [];
-  }
-
-  const lang = languageInfo[selectedLanguage] || languageInfo.English;
-
-  const displayGoals = selectedGoals.map(
-    (goal) => goalLabels[goal] || goal
-  );
-
-  const activeLabel =
-    menuItems.find((item) => item.id === activeMenu)?.label ||
-    (activeMenu === "progress" ? "My Progress" : "Settings");
-
-  const chooseMenu = (id: string) => {
-    setActiveMenu(id);
-    setDrawerOpen(false);
-  };
-
-  const Sidebar = () => (
-    <View style={styles.sidebar}>
-      <View style={styles.brand}>
+function Sidebar({
+  active,
+  onSelect,
+  collapsed,
+  onClose,
+}: {
+  active: string;
+  onSelect: (name: string) => void;
+  collapsed?: boolean;
+  onClose?: () => void;
+}) {
+  return (
+    <View style={[styles.sidebar, collapsed && styles.mobileSidebar]}>
+      <View style={styles.brandRow}>
         <View style={styles.brandIcon}>
-          <Ionicons name="leaf-outline" size={25} color={COLORS.white} />
-        </View>
-        <Text style={styles.brandName}>LearnBee</Text>
-      </View>
-
-      <Text style={styles.menuCaption}>MAIN MENU</Text>
-
-      {menuItems.map((item) => {
-        const active = activeMenu === item.id;
-
-        return (
-          <TouchableOpacity
-            key={item.id}
-            activeOpacity={0.8}
-            style={[styles.menuItem, active && styles.menuItemActive]}
-            onPress={() => chooseMenu(item.id)}
-          >
-            <Ionicons
-              name={item.icon}
-              size={20}
-              color={active ? COLORS.pinkDark : COLORS.muted}
-            />
-
-            <Text
-              style={[
-                styles.menuLabel,
-                active && styles.menuLabelActive,
-              ]}
-            >
-              {item.label}
-            </Text>
-
-            {active && <View style={styles.activeMark} />}
-          </TouchableOpacity>
-        );
-      })}
-
-      <Text style={[styles.menuCaption, styles.personalCaption]}>
-        PERSONAL
-      </Text>
-
-      <TouchableOpacity
-        style={[
-          styles.menuItem,
-          activeMenu === "progress" && styles.menuItemActive,
-        ]}
-        onPress={() => chooseMenu("progress")}
-      >
-        <Ionicons
-          name="stats-chart-outline"
-          size={20}
-          color={activeMenu === "progress" ? COLORS.pinkDark : COLORS.muted}
-        />
-        <Text
-          style={[
-            styles.menuLabel,
-            activeMenu === "progress" && styles.menuLabelActive,
-          ]}
-        >
-          My Progress
-        </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={[
-          styles.menuItem,
-          activeMenu === "settings" && styles.menuItemActive,
-        ]}
-        onPress={() => chooseMenu("settings")}
-      >
-        <Ionicons
-          name="settings-outline"
-          size={20}
-          color={activeMenu === "settings" ? COLORS.pinkDark : COLORS.muted}
-        />
-        <Text
-          style={[
-            styles.menuLabel,
-            activeMenu === "settings" && styles.menuLabelActive,
-          ]}
-        >
-          Settings
-        </Text>
-      </TouchableOpacity>
-
-      <View style={styles.sidebarBottom}>
-        <View style={styles.sidebarAvatar}>
-          <Ionicons name="person-outline" size={21} color={COLORS.pink} />
+          <Text style={styles.brandEmoji}>👽</Text>
         </View>
 
         <View style={{ flex: 1 }}>
-          <Text style={styles.profileName}>Learner</Text>
-          <Text style={styles.profileSub}>Personal account</Text>
+          <Text style={styles.brandName}>Language Galaxy</Text>
+          <Text style={styles.brandCaption}>
+            YOUR LEARNING UNIVERSE
+          </Text>
         </View>
 
-        <Ionicons
-          name="ellipsis-horizontal"
-          size={20}
-          color={COLORS.muted}
-        />
+        {collapsed && (
+          <TouchableOpacity onPress={onClose}>
+            <Ionicons name="close" size={24} color={C.white} />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {menuGroups.map((group) => (
+          <View key={group.title} style={styles.menuGroup}>
+            <Text style={styles.menuHeading}>{group.title}</Text>
+
+            {group.items.map((item) => {
+              const selected = active === item.name;
+
+              return (
+                <TouchableOpacity
+                  key={item.name}
+                  onPress={() => onSelect(item.name)}
+                  style={[
+                    styles.menuItem,
+                    selected && styles.menuItemActive,
+                  ]}
+                >
+                  <Ionicons
+                    name={item.icon as any}
+                    size={19}
+                    color={selected ? C.cyan : C.text}
+                  />
+
+                  <Text
+                    style={[
+                      styles.menuText,
+                      selected && styles.menuTextActive,
+                    ]}
+                  >
+                    {item.name}
+                  </Text>
+
+                  {selected && <View style={styles.activeDot} />}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ))}
+      </ScrollView>
+
+      <View style={styles.sidebarBottom}>
+        <Text style={styles.sidebarBottomTitle}>
+          Keep exploring ✨
+        </Text>
+        <Text style={styles.sidebarBottomText}>
+          Every new word takes you somewhere.
+        </Text>
       </View>
     </View>
   );
+}
 
-  const SectionCard = ({
-    title,
-    subtitle,
-    icon,
-    id,
-    accent,
-  }: {
-    title: string;
-    subtitle: string;
-    icon: keyof typeof Ionicons.glyphMap;
-    id: string;
-    accent: string;
-  }) => (
+function SectionTitle({
+  title,
+  subtitle,
+}: {
+  title: string;
+  subtitle: string;
+}) {
+  return (
+    <View style={styles.sectionTitle}>
+      <Text style={styles.sectionHeading}>{title}</Text>
+      <Text style={styles.sectionSubtitle}>{subtitle}</Text>
+    </View>
+  );
+}
+
+function ActivityGraph() {
+  return (
+    <View style={styles.panel}>
+      <View style={styles.panelHeader}>
+        <View>
+          <Text style={styles.panelTitle}>Learning activity</Text>
+          <Text style={styles.panelSubtitle}>
+            Your activity this week
+          </Text>
+        </View>
+
+        <View style={styles.weekBadge}>
+          <Text style={styles.weekBadgeText}>THIS WEEK</Text>
+        </View>
+      </View>
+
+      <View style={styles.graph}>
+        {weekData.map((item) => (
+          <View key={item.day} style={styles.graphColumn}>
+            <View style={styles.barArea}>
+              <View
+                style={[
+                  styles.graphBar,
+                  {
+                    height: `${item.value}%`,
+                    backgroundColor:
+                      item.day === "Sat" ? C.cyan : C.purple,
+                  },
+                ]}
+              />
+            </View>
+
+            <Text style={styles.graphDay}>{item.day}</Text>
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.graphFooter}>
+        <View style={styles.graphLegend}>
+          <View style={styles.legendDot} />
+          <Text style={styles.graphFooterText}>
+            Learning activity
+          </Text>
+        </View>
+
+        <Text style={styles.graphFooterText}>
+          Demo activity data
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function SkillProgress() {
+  const skills = [
+    { name: "Vocabulary", value: 65, color: C.cyan },
+    { name: "Grammar", value: 40, color: C.pink },
+    { name: "Speaking", value: 30, color: C.green },
+    { name: "Listening", value: 55, color: C.yellow },
+  ];
+
+  return (
+    <View style={styles.panel}>
+      <Text style={styles.panelTitle}>Your skills</Text>
+      <Text style={styles.panelSubtitle}>
+        Keep growing every day
+      </Text>
+
+      {skills.map((skill) => (
+        <View key={skill.name} style={styles.skillRow}>
+          <View style={styles.skillInfo}>
+            <Text style={styles.skillName}>{skill.name}</Text>
+            <Text style={styles.skillValue}>{skill.value}%</Text>
+          </View>
+
+          <View style={styles.progressTrack}>
+            <View
+              style={[
+                styles.progressFill,
+                {
+                  width: `${skill.value}%`,
+                  backgroundColor: skill.color,
+                },
+              ]}
+            />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function LearningCard({
+  item,
+  onPress,
+}: {
+  item: (typeof learningItems)[number];
+  onPress: () => void;
+}) {
+  return (
     <TouchableOpacity
-      activeOpacity={0.85}
-      style={styles.skillCard}
-      onPress={() => chooseMenu(id)}
+      style={styles.learningCard}
+      onPress={onPress}
+      activeOpacity={0.8}
     >
-      <View style={[styles.skillIcon, { backgroundColor: accent }]}>
-        <Ionicons name={icon} size={23} color={COLORS.pinkDark} />
+      <View
+        style={[
+          styles.learningIcon,
+          { backgroundColor: `${item.color}20` },
+        ]}
+      >
+        <Ionicons name={item.icon as any} size={24} color={item.color} />
       </View>
 
-      <View style={styles.skillInfo}>
-        <Text style={styles.skillTitle}>{title}</Text>
-        <Text style={styles.skillSubtitle}>{subtitle}</Text>
-      </View>
+      <Text style={styles.learningTitle}>{item.title}</Text>
+      <Text style={styles.learningSubtitle}>{item.subtitle}</Text>
 
-      <Ionicons
-        name="arrow-forward-circle-outline"
-        size={23}
-        color={COLORS.pink}
-      />
+      <View style={styles.learningBottom}>
+        <Text style={styles.openText}>Explore</Text>
+        <Ionicons name="arrow-forward" size={17} color={C.cyan} />
+      </View>
     </TouchableOpacity>
   );
+}
+
+export default function Univ_Dashboard() {
+  const { width } = useWindowDimensions();
+  const params = useLocalSearchParams();
+
+  const isDesktop = width >= 1000;
+  const isTablet = width >= 650 && width < 1000;
+
+  const [active, setActive] = useState("Dashboard");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [notifications, setNotifications] = useState(true);
+  const [reminders, setReminders] = useState(true);
+
+  const language = getParam(params.language, "English");
+  const level = getParam(params.level, "Beginner");
+  const name = getParam(params.name, "Language Learner");
+  const email = getParam(params.email, "Add your email");
+
+  const goals = useMemo(() => {
+    try {
+      const value = getParam(params.goals, "[]");
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }, [params.goals]);
+
+  const languageCode = languageCodeMap[language] || "en";
+
+  const selectMenu = (item: string) => {
+    setActive(item);
+    setDrawerOpen(false);
+  };
 
   const renderDashboard = () => (
     <>
-      <View style={styles.welcomeRow}>
-        <View style={styles.welcomeTextWrap}>
-          <Text style={styles.welcomeOverline}>YOUR LEARNING SPACE</Text>
-          <Text style={styles.welcomeTitle}>Welcome back!</Text>
-          <Text style={styles.welcomeSubtitle}>
-            Every little step brings you closer to fluency.
+      <View style={styles.hero}>
+        <View style={styles.heroTextArea}>
+          <Text style={styles.heroEyebrow}>
+            YOUR LEARNING JOURNEY
           </Text>
-        </View>
 
-        <View style={styles.levelBadge}>
-          <Ionicons
-            name="ribbon-outline"
-            size={17}
-            color={COLORS.pinkDark}
-          />
-          <Text style={styles.levelText}>{selectedLevel}</Text>
-        </View>
-      </View>
-
-      <View style={styles.heroCard}>
-        <View style={styles.heroContent}>
-          <View style={styles.courseBadge}>
-            <View style={styles.courseDot} />
-            <Text style={styles.heroEyebrow}>YOUR CURRENT COURSE</Text>
-          </View>
-
-          <Text style={styles.heroTitle}>{selectedLanguage}</Text>
-          <Text style={styles.heroNative}>
-            {lang.native}  ·  {lang.greeting}
+          <Text style={styles.heroTitle}>
+            Hello, {name.split(" ")[0]}! 👋
           </Text>
 
           <Text style={styles.heroDescription}>
-            Learn new words, understand grammar and become more confident
-            with your {selectedLanguage} journey.
+            Ready to explore something new today?
           </Text>
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-            style={styles.heroButton}
-            onPress={() => chooseMenu("vocabulary")}
-          >
-            <Text style={styles.heroButtonText}>Start learning</Text>
-            <Ionicons
-              name="arrow-forward"
-              size={17}
-              color={COLORS.white}
-            />
-          </TouchableOpacity>
-        </View>
+          <View style={styles.heroTags}>
+            <View style={styles.heroTag}>
+              <Ionicons name="globe-outline" size={14} color={C.cyan} />
+              <Text style={styles.heroTagText}>{language}</Text>
+            </View>
 
-        <View style={styles.heroArtwork}>
-          <View style={styles.heroCircleOuter} />
-          <View style={styles.heroCircleInner} />
-          <Text style={styles.heroFlag}>{lang.flag}</Text>
-          <View style={styles.heroSparkle}>
-            <Ionicons name="sparkles" size={20} color={COLORS.gold} />
+            <View style={styles.heroTag}>
+              <Ionicons name="school-outline" size={14} color={C.pink} />
+              <Text style={styles.heroTagText}>{level}</Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      <View style={styles.sectionHeading}>
-        <View>
-          <Text style={styles.sectionTitle}>Your learning overview</Text>
-          <Text style={styles.sectionSub}>
-            Your activity will appear here as you learn.
-          </Text>
+        <View style={styles.heroPlanet}>
+          <Text style={styles.heroAlien}>👽</Text>
+          <View style={styles.heroOrbit} />
+          <Text style={styles.heroStarOne}>✦</Text>
+          <Text style={styles.heroStarTwo}>✧</Text>
         </View>
       </View>
 
-      <View style={styles.statsRow}>
-        <View style={styles.statCard}>
-          <View style={styles.statTopRow}>
-            <View style={styles.statIconPink}>
+      <View style={styles.statsGrid}>
+        {[
+          {
+            title: "Day streak",
+            value: "0",
+            icon: "flame-outline",
+            color: C.pink,
+          },
+          {
+            title: "Words learned",
+            value: "0",
+            icon: "book-outline",
+            color: C.cyan,
+          },
+          {
+            title: "Study time",
+            value: "0h",
+            icon: "time-outline",
+            color: C.yellow,
+          },
+        ].map((item) => (
+          <View key={item.title} style={styles.statCard}>
+            <View
+              style={[
+                styles.statIcon,
+                { backgroundColor: `${item.color}20` },
+              ]}
+            >
               <Ionicons
-                name="book-outline"
-                size={21}
-                color={COLORS.pinkDark}
+                name={item.icon as any}
+                size={20}
+                color={item.color}
               />
             </View>
-            <Text style={styles.statTag}>VOCABULARY</Text>
-          </View>
-          <Text style={styles.statValue}>0</Text>
-          <Text style={styles.statLabel}>Words learned</Text>
-        </View>
 
-        <View style={styles.statCard}>
-          <View style={styles.statTopRow}>
-            <View style={styles.statIconBlue}>
-              <Ionicons
-                name="time-outline"
-                size={21}
-                color="#6888B7"
-              />
-            </View>
-            <Text style={styles.statTag}>ACTIVITY</Text>
+            <Text style={styles.statValue}>{item.value}</Text>
+            <Text style={styles.statTitle}>{item.title}</Text>
           </View>
-          <Text style={styles.statValue}>0 min</Text>
-          <Text style={styles.statLabel}>Study time</Text>
-        </View>
-
-        <View style={styles.statCard}>
-          <View style={styles.statTopRow}>
-            <View style={styles.statIconGold}>
-              <Ionicons
-                name="flame-outline"
-                size={21}
-                color="#B98937"
-              />
-            </View>
-            <Text style={styles.statTag}>CONSISTENCY</Text>
-          </View>
-          <Text style={styles.statValue}>0 days</Text>
-          <Text style={styles.statLabel}>Learning streak</Text>
-        </View>
+        ))}
       </View>
 
-      <View style={styles.sectionHeading}>
-        <View>
-          <Text style={styles.sectionTitle}>Explore your modules</Text>
-          <Text style={styles.sectionSub}>
-            Choose a skill and keep learning.
-          </Text>
-        </View>
+      <SectionTitle
+        title="Explore your universe"
+        subtitle="Choose a skill and start learning."
+      />
 
-        <View style={styles.moduleCountBadge}>
-          <Text style={styles.moduleCount}>05 MODULES</Text>
-        </View>
-      </View>
-
-      <View style={styles.skillsGrid}>
-        {modules.map((module) => (
-          <SectionCard
-            key={module.id}
-            id={module.id}
-            title={module.title}
-            subtitle={module.subtitle}
-            icon={module.icon}
-            accent={module.color}
+      <View style={styles.learningGrid}>
+        {learningItems.map((item) => (
+          <LearningCard
+            key={item.title}
+            item={item}
+            onPress={() => selectMenu(item.title)}
           />
         ))}
       </View>
 
-      {displayGoals.length > 0 && (
-        <View style={styles.goalsPanel}>
-          <View style={styles.goalHeader}>
-            <View>
-              <Text style={styles.sectionTitle}>Your learning goals</Text>
-              <Text style={styles.sectionSub}>
-                What you're working towards.
-              </Text>
-            </View>
-
-            <View style={styles.goalHeaderIcon}>
-              <Ionicons
-                name="flag-outline"
-                size={22}
-                color={COLORS.pink}
-              />
-            </View>
-          </View>
-
-          <View style={styles.goalWrap}>
-            {displayGoals.map((goal, index) => (
-              <View key={`${goal}-${index}`} style={styles.goalChip}>
-                <Ionicons
-                  name="checkmark-circle"
-                  size={16}
-                  color={COLORS.pinkDark}
-                />
-                <Text style={styles.goalText}>{goal}</Text>
-              </View>
-            ))}
-          </View>
+      <View style={styles.twoColumn}>
+        <View style={{ flex: 1.2, minWidth: 280 }}>
+          <ActivityGraph />
         </View>
-      )}
+
+        <View style={{ flex: 1, minWidth: 260 }}>
+          <SkillProgress />
+        </View>
+      </View>
+
+      <View style={styles.goalPanel}>
+        <View style={styles.goalIcon}>
+          <Ionicons name="rocket-outline" size={23} color={C.purple} />
+        </View>
+
+        <View style={{ flex: 1 }}>
+          <Text style={styles.panelTitle}>Your learning goals</Text>
+          <Text style={styles.panelSubtitle}>
+            {goals.length
+              ? goals.join(" • ")
+              : "Keep exploring and discover your goals."}
+          </Text>
+        </View>
+      </View>
     </>
   );
 
-  const renderPlaceholder = () => (
-    <View style={styles.modulePanel}>
-      <View style={styles.moduleIcon}>
-        <Ionicons
-          name={
-            activeMenu === "progress"
-              ? "stats-chart-outline"
-              : "settings-outline"
-          }
-          size={31}
-          color={COLORS.pink}
-        />
+  const renderProgress = () => (
+    <>
+      <SectionTitle
+        title="Your progress"
+        subtitle="See how your language journey is developing."
+      />
+
+      <View style={styles.statsGrid}>
+        {[
+          { value: "0", title: "Words learned" },
+          { value: "0", title: "Lessons completed" },
+          { value: "0h", title: "Time spent" },
+        ].map((item) => (
+          <View key={item.title} style={styles.statCard}>
+            <Text style={styles.statValue}>{item.value}</Text>
+            <Text style={styles.statTitle}>{item.title}</Text>
+          </View>
+        ))}
       </View>
 
-      <Text style={styles.moduleTitle}>{activeLabel}</Text>
+      <ActivityGraph />
+      <View style={{ height: 18 }} />
+      <SkillProgress />
+    </>
+  );
 
-      <Text style={styles.moduleSubtitle}>
-        This section is ready for its next development stage.
-        Your selected language is {selectedLanguage}.
+  const renderSettings = () => (
+    <>
+      <SectionTitle
+        title="Settings"
+        subtitle="Manage your profile and preferences."
+      />
+
+      <View style={styles.panel}>
+        <Text style={styles.panelTitle}>Your profile</Text>
+
+        <View style={styles.profileRow}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>
+              {name.charAt(0).toUpperCase()}
+            </Text>
+          </View>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.profileName}>{name}</Text>
+            <Text style={styles.profileEmail}>{email}</Text>
+          </View>
+
+          <Ionicons
+            name="person-circle-outline"
+            size={25}
+            color={C.cyan}
+          />
+        </View>
+
+        <View style={styles.profileDivider} />
+
+        <View style={styles.profileDetail}>
+          <Text style={styles.detailLabel}>Learning language</Text>
+          <Text style={styles.detailValue}>{language}</Text>
+        </View>
+
+        <View style={styles.profileDetail}>
+          <Text style={styles.detailLabel}>Current level</Text>
+          <Text style={styles.detailValue}>{level}</Text>
+        </View>
+      </View>
+
+      <View style={[styles.panel, { marginTop: 16 }]}>
+        <Text style={styles.panelTitle}>Preferences</Text>
+
+        <View style={styles.settingRow}>
+          <View style={styles.settingIcon}>
+            <Ionicons
+              name="notifications-outline"
+              size={20}
+              color={C.cyan}
+            />
+          </View>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.settingTitle}>Notifications</Text>
+            <Text style={styles.settingSubtitle}>
+              Receive learning updates
+            </Text>
+          </View>
+
+          <Switch
+            value={notifications}
+            onValueChange={setNotifications}
+            trackColor={{ false: C.border, true: C.purple }}
+            thumbColor={C.white}
+          />
+        </View>
+
+        <View style={styles.settingRow}>
+          <View style={styles.settingIcon}>
+            <Ionicons
+              name="alarm-outline"
+              size={20}
+              color={C.pink}
+            />
+          </View>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.settingTitle}>Daily reminders</Text>
+            <Text style={styles.settingSubtitle}>
+              Remember your daily practice
+            </Text>
+          </View>
+
+          <Switch
+            value={reminders}
+            onValueChange={setReminders}
+            trackColor={{ false: C.border, true: C.purple }}
+            thumbColor={C.white}
+          />
+        </View>
+      </View>
+
+      <TouchableOpacity
+        style={styles.logoutButton}
+        onPress={() => router.replace("/Login" as any)}
+      >
+        <Ionicons name="log-out-outline" size={19} color={C.pink} />
+        <Text style={styles.logoutText}>Log out</Text>
+      </TouchableOpacity>
+    </>
+  );
+
+  const renderComingSoon = (title: string) => (
+    <View style={styles.comingSoon}>
+      <Ionicons name="planet-outline" size={48} color={C.purple} />
+
+      <Text style={styles.comingSoonTitle}>{title}</Text>
+
+      <Text style={styles.comingSoonText}>
+        This learning section is coming soon.
       </Text>
 
       <TouchableOpacity
         style={styles.backDashboard}
-        onPress={() => chooseMenu("dashboard")}
+        onPress={() => setActive("Dashboard")}
       >
-        <Ionicons name="arrow-back" size={18} color={COLORS.white} />
-        <Text style={styles.backDashboardText}>Back to dashboard</Text>
+        <Text style={styles.backDashboardText}>
+          Back to dashboard
+        </Text>
       </TouchableOpacity>
     </View>
   );
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.appLayout}>
-        {isDesktop && <Sidebar />}
+  const renderContent = () => {
+    switch (active) {
+      case "Dashboard":
+        return renderDashboard();
 
-        {!isDesktop && drawerOpen && (
-          <View style={styles.mobileDrawer}>
-            <Sidebar />
-          </View>
+      case "Progress":
+        return renderProgress();
+
+      case "Settings":
+        return renderSettings();
+
+      case "Vocabulary":
+        return (
+          <VocabularyScreen
+            languageCode={languageCode}
+            languageName={language}
+          />
+        );
+
+      case "Alphabet & Sounds":
+        return renderComingSoon("Alphabet & Sounds");
+
+      case "Grammar":
+        return <GrammarScreen languageName={language} />;
+
+      case "Speaking":
+        return <SpeakingScreen languageName={language} />;
+
+      case "Listening":
+        return <ListeningScreen languageName={language} />;
+
+      case "Reading":
+        return <ReadingScreen languageName={language} />;
+
+      default:
+        return renderDashboard();
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="light-content" backgroundColor={C.bg} />
+
+      <View style={styles.app}>
+        {isDesktop && (
+          <Sidebar active={active} onSelect={selectMenu} />
         )}
 
         <View style={styles.main}>
-          <View style={styles.topbar}>
-            <View style={styles.topLeft}>
-              {!isDesktop && (
-                <TouchableOpacity
-                  style={styles.mobileMenuButton}
-                  onPress={() => setDrawerOpen(!drawerOpen)}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons name="menu" size={24} color={COLORS.text} />
-                </TouchableOpacity>
-              )}
+          {!isDesktop && (
+            <View style={styles.mobileHeader}>
+              <TouchableOpacity
+                onPress={() => setDrawerOpen(true)}
+                style={styles.headerIcon}
+              >
+                <Ionicons name="menu" size={25} color={C.white} />
+              </TouchableOpacity>
 
-              <View>
-                <Text style={styles.topTitle}>{activeLabel}</Text>
-                <Text style={styles.topSubtitle}>
-                  LearnBee  /  {activeLabel}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.topActions}>
-              <View style={styles.languagePill}>
-                <Text style={styles.languagePillText}>
-                  {lang.flag}  {selectedLanguage}
+              <View style={styles.mobileBrand}>
+                <Text style={styles.mobileBrandEmoji}>👽</Text>
+                <Text style={styles.mobileBrandText}>
+                  Language Galaxy
                 </Text>
               </View>
 
-              <View style={styles.notificationButton}>
+              <TouchableOpacity
+                onPress={() => selectMenu("Settings")}
+                style={styles.headerIcon}
+              >
                 <Ionicons
-                  name="notifications-outline"
-                  size={21}
-                  color={COLORS.pinkDark}
+                  name="person-circle-outline"
+                  size={25}
+                  color={C.cyan}
                 />
-              </View>
+              </TouchableOpacity>
             </View>
-          </View>
+          )}
 
           <ScrollView
-            showsVerticalScrollIndicator={false}
+            style={styles.content}
             contentContainerStyle={[
-              styles.content,
-              isCompact && styles.compactContent,
+              styles.contentContainer,
+              {
+                paddingHorizontal: isDesktop ? 34 : isTablet ? 25 : 17,
+              },
             ]}
+            showsVerticalScrollIndicator={false}
           >
-            {activeMenu === "dashboard" ? (
-              renderDashboard()
-            ) : activeMenu === "vocabulary" ? (
-              <VocabularyScreen
-                languageCode={languageCodeMap[selectedLanguage] || "en"}
-                languageName={selectedLanguage}
-              />
-            ) : activeMenu === "grammar" ? (
-              <GrammarScreen languageName={selectedLanguage} />
-            ) : activeMenu === "speaking" ? (
-              <SpeakingScreen languageName={selectedLanguage} />
-            ) : activeMenu === "listening" ? (
-              <ListeningScreen languageName={selectedLanguage} />
-            ) : activeMenu === "reading" ? (
-              <ReadingScreen languageName={selectedLanguage} />
-            ) : (
-              renderPlaceholder()
-            )}
+            <View style={styles.topbar}>
+              <View>
+                <Text style={styles.topbarTitle}>{active}</Text>
+                <Text style={styles.topbarSubtitle}>
+                  Welcome to your learning universe.
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={styles.topProfile}
+                onPress={() => selectMenu("Settings")}
+              >
+                <View style={styles.smallAvatar}>
+                  <Text style={styles.smallAvatarText}>
+                    {name.charAt(0).toUpperCase()}
+                  </Text>
+                </View>
+
+                {isDesktop && (
+                  <View>
+                    <Text style={styles.topProfileName}>{name}</Text>
+                    <Text style={styles.topProfileEmail}>{email}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            </View>
+
+            {renderContent()}
+
+            <View style={styles.footer}>
+              <Text style={styles.footerText}>
+                LANGUAGE GALAXY • YOUR UNIVERSE OF LANGUAGES ✨
+              </Text>
+            </View>
           </ScrollView>
         </View>
+
+        {drawerOpen && !isDesktop && (
+          <View style={styles.drawerOverlay}>
+            <TouchableOpacity
+              style={styles.drawerBackdrop}
+              onPress={() => setDrawerOpen(false)}
+            />
+
+            <Sidebar
+              active={active}
+              onSelect={selectMenu}
+              collapsed
+              onClose={() => setDrawerOpen(false)}
+            />
+          </View>
+        )}
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
+  safeArea: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: C.bg,
   },
-  appLayout: {
+  app: {
     flex: 1,
     flexDirection: "row",
+    backgroundColor: C.bg,
   },
   sidebar: {
-    width: 250,
-    backgroundColor: COLORS.white,
-    paddingHorizontal: 19,
-    paddingTop: 28,
-    paddingBottom: 20,
+    width: 245,
+    backgroundColor: C.sidebar,
     borderRightWidth: 1,
-    borderRightColor: COLORS.border,
+    borderRightColor: C.border,
+    paddingHorizontal: 17,
+    paddingTop: 25,
+    paddingBottom: 18,
   },
-  brand: {
+  mobileSidebar: {
+    width: 280,
+    height: "100%",
+    paddingTop: 25,
+    zIndex: 10,
+    elevation: 10,
+  },
+  brandRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 11,
-    paddingHorizontal: 6,
-    marginBottom: 43,
+    marginBottom: 38,
+    gap: 10,
   },
   brandIcon: {
     width: 43,
     height: 43,
-    borderRadius: 14,
-    backgroundColor: COLORS.pink,
+    borderRadius: 15,
+    backgroundColor: "#27204F",
     alignItems: "center",
     justifyContent: "center",
+  },
+  brandEmoji: {
+    fontSize: 25,
   },
   brandName: {
-    fontSize: 24,
-    fontWeight: "900",
-    color: COLORS.navy,
-    letterSpacing: -0.8,
+    color: C.white,
+    fontWeight: "800",
+    fontSize: 15,
   },
-  menuCaption: {
-    color: "#A18CA8",
+  brandCaption: {
+    color: C.muted,
+    fontSize: 8,
+    letterSpacing: 1.2,
+    marginTop: 4,
+  },
+  menuGroup: {
+    marginBottom: 28,
+  },
+  menuHeading: {
+    color: C.muted,
     fontSize: 10,
     fontWeight: "800",
-    letterSpacing: 1.6,
-    marginLeft: 11,
-    marginBottom: 13,
-  },
-  personalCaption: {
-    marginTop: 31,
+    letterSpacing: 1.5,
+    marginBottom: 12,
+    marginLeft: 9,
   },
   menuItem: {
-    height: 49,
-    borderRadius: 13,
+    height: 45,
+    borderRadius: 11,
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 13,
-    gap: 13,
-    marginBottom: 6,
-    position: "relative",
+    paddingHorizontal: 12,
+    marginBottom: 5,
+    gap: 12,
   },
   menuItemActive: {
-    backgroundColor: COLORS.pinkLight,
+    backgroundColor: "#20274A",
+    borderWidth: 1,
+    borderColor: "#353C6A",
   },
-  menuLabel: {
+  menuText: {
+    color: C.text,
     fontSize: 13,
     fontWeight: "600",
-    color: COLORS.muted,
+    flex: 1,
   },
-  menuLabelActive: {
-    color: COLORS.pinkDark,
-    fontWeight: "800",
+  menuTextActive: {
+    color: C.cyan,
   },
-  activeMark: {
-    position: "absolute",
-    right: 0,
-    width: 4,
-    height: 25,
-    backgroundColor: COLORS.pink,
-    borderRadius: 5,
+  activeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: C.cyan,
   },
   sidebarBottom: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginTop: "auto",
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-    paddingTop: 18,
-  },
-  sidebarAvatar: {
-    width: 41,
-    height: 41,
+    backgroundColor: "#171D3D",
     borderRadius: 14,
-    backgroundColor: COLORS.pinkLight,
-    alignItems: "center",
-    justifyContent: "center",
+    padding: 14,
+    borderWidth: 1,
+    borderColor: C.border,
   },
-  profileName: {
-    color: COLORS.text,
-    fontWeight: "800",
-    fontSize: 13,
+  sidebarBottomTitle: {
+    color: C.white,
+    fontSize: 12,
+    fontWeight: "700",
   },
-  profileSub: {
-    color: COLORS.muted,
-    fontSize: 11,
-    marginTop: 3,
+  sidebarBottomText: {
+    color: C.muted,
+    fontSize: 10,
+    marginTop: 6,
+    lineHeight: 16,
   },
   main: {
     flex: 1,
     minWidth: 0,
   },
-  topbar: {
-    minHeight: 82,
-    backgroundColor: COLORS.white,
+  mobileHeader: {
+    height: 65,
+    backgroundColor: C.sidebar,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-    paddingHorizontal: 25,
+    borderBottomColor: C.border,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingHorizontal: 16,
   },
-  topLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  topTitle: {
-    color: COLORS.text,
-    fontSize: 19,
-    fontWeight: "800",
-  },
-  topSubtitle: {
-    color: COLORS.muted,
-    fontSize: 11,
-    marginTop: 4,
-  },
-  topActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 11,
-  },
-  languagePill: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: COLORS.pinkLight,
-  },
-  languagePillText: {
-    fontSize: 12,
-    color: COLORS.pinkDark,
-    fontWeight: "800",
-  },
-  notificationButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    backgroundColor: COLORS.lavenderLight,
+  headerIcon: {
+    width: 38,
+    height: 38,
     alignItems: "center",
     justifyContent: "center",
   },
-  mobileMenuButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: COLORS.pinkLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  mobileDrawer: {
-    position: "absolute",
-    zIndex: 20,
-    left: 0,
-    top: 0,
-    bottom: 0,
-    elevation: 10,
-    shadowColor: "#000",
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-  },
-  content: {
-    padding: 29,
-    paddingBottom: 55,
-    width: "100%",
-    maxWidth: 1300,
-    alignSelf: "center",
-  },
-  compactContent: {
-    padding: 16,
-    paddingBottom: 35,
-  },
-  welcomeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    gap: 14,
-    marginBottom: 23,
-  },
-  welcomeTextWrap: {
-    flex: 1,
-    minWidth: 220,
-  },
-  welcomeOverline: {
-    color: COLORS.pinkDark,
-    fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 1.8,
-  },
-  welcomeTitle: {
-    color: COLORS.text,
-    fontSize: 30,
-    fontWeight: "900",
-    marginTop: 7,
-    letterSpacing: -0.7,
-  },
-  welcomeSubtitle: {
-    color: COLORS.muted,
-    fontSize: 13,
-    marginTop: 6,
-    lineHeight: 20,
-  },
-  levelBadge: {
+  mobileBrand: {
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
-    backgroundColor: COLORS.pinkLight,
-    borderRadius: 13,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
   },
-  levelText: {
-    color: COLORS.pinkDark,
+  mobileBrandEmoji: {
+    fontSize: 22,
+  },
+  mobileBrandText: {
+    color: C.white,
     fontWeight: "800",
-    fontSize: 12,
+    fontSize: 14,
   },
-  heroCard: {
+  content: {
+    flex: 1,
+  },
+  contentContainer: {
+    paddingTop: 25,
+    paddingBottom: 35,
+    maxWidth: 1450,
+    width: "100%",
+    alignSelf: "center",
+  },
+  topbar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.white,
-    borderRadius: 25,
-    padding: 27,
-    marginBottom: 31,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    minHeight: 245,
-    overflow: "hidden",
+    justifyContent: "space-between",
+    marginBottom: 27,
   },
-  heroContent: {
+  topbarTitle: {
+    color: C.white,
+    fontSize: 25,
+    fontWeight: "800",
+  },
+  topbarSubtitle: {
+    color: C.muted,
+    fontSize: 12,
+    marginTop: 5,
+  },
+  topProfile: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  smallAvatar: {
+    width: 39,
+    height: 39,
+    borderRadius: 14,
+    backgroundColor: "#30265E",
+    borderWidth: 1,
+    borderColor: C.purple,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  smallAvatarText: {
+    color: C.white,
+    fontWeight: "800",
+    fontSize: 16,
+  },
+  topProfileName: {
+    color: C.white,
+    fontWeight: "700",
+    fontSize: 12,
+  },
+  topProfileEmail: {
+    color: C.muted,
+    fontSize: 10,
+    marginTop: 3,
+  },
+  hero: {
+    minHeight: 205,
+    backgroundColor: "#151D43",
+    borderRadius: 22,
+    padding: 24,
+    overflow: "hidden",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderWidth: 1,
+    borderColor: "#34366B",
+    marginBottom: 20,
+  },
+  heroTextArea: {
     flex: 1,
     zIndex: 2,
   },
-  courseBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  courseDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: COLORS.green,
-  },
   heroEyebrow: {
-    color: COLORS.muted,
+    color: C.cyan,
     fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 1.5,
+    letterSpacing: 1.7,
+    fontWeight: "800",
+    marginBottom: 12,
   },
   heroTitle: {
-    color: COLORS.text,
-    fontSize: 34,
+    color: C.white,
+    fontSize: 29,
     fontWeight: "900",
-    marginTop: 12,
-  },
-  heroNative: {
-    color: COLORS.pink,
-    fontSize: 16,
-    fontWeight: "700",
-    marginTop: 4,
   },
   heroDescription: {
-    color: COLORS.muted,
+    color: C.text,
     fontSize: 13,
-    lineHeight: 21,
-    marginTop: 12,
-    maxWidth: 410,
+    marginTop: 9,
   },
-  heroButton: {
-    backgroundColor: COLORS.pink,
-    borderRadius: 13,
-    paddingHorizontal: 18,
-    paddingVertical: 13,
+  heroTags: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 11,
-    alignSelf: "flex-start",
+    flexWrap: "wrap",
+    gap: 8,
     marginTop: 19,
   },
-  heroButtonText: {
-    color: COLORS.white,
-    fontSize: 13,
-    fontWeight: "800",
+  heroTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#252C53",
+    paddingVertical: 8,
+    paddingHorizontal: 11,
+    borderRadius: 9,
   },
-  heroArtwork: {
-    width: 190,
-    height: 190,
+  heroTagText: {
+    color: C.white,
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  heroPlanet: {
+    width: 155,
+    height: 155,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 10,
   },
-  heroCircleOuter: {
-    position: "absolute",
-    width: 165,
-    height: 165,
-    borderRadius: 83,
-    backgroundColor: COLORS.lavender,
-  },
-  heroCircleInner: {
-    position: "absolute",
-    width: 125,
-    height: 125,
-    borderRadius: 63,
-    backgroundColor: "#F8EAF4",
-  },
-  heroFlag: {
-    fontSize: 77,
+  heroAlien: {
+    fontSize: 76,
     zIndex: 2,
   },
-  heroSparkle: {
+  heroOrbit: {
     position: "absolute",
-    top: 12,
-    right: 12,
-    width: 38,
-    height: 38,
-    borderRadius: 13,
-    backgroundColor: COLORS.white,
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 3,
+    width: 145,
+    height: 65,
+    borderRadius: 100,
+    borderWidth: 2,
+    borderColor: C.cyan,
+    transform: [{ rotate: "-25deg" }],
   },
-  sectionHeading: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 17,
-    gap: 10,
+  heroStarOne: {
+    position: "absolute",
+    right: 5,
+    top: 5,
+    color: C.yellow,
+    fontSize: 20,
   },
-  sectionTitle: {
-    color: COLORS.text,
-    fontSize: 19,
-    fontWeight: "900",
+  heroStarTwo: {
+    position: "absolute",
+    left: 5,
+    bottom: 10,
+    color: C.pink,
+    fontSize: 20,
   },
-  sectionSub: {
-    color: COLORS.muted,
-    fontSize: 12,
-    marginTop: 5,
-    lineHeight: 18,
-  },
-  statsRow: {
+  statsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 14,
-    marginBottom: 32,
+    gap: 12,
+    marginBottom: 28,
   },
   statCard: {
     flex: 1,
-    minWidth: 150,
-    backgroundColor: COLORS.white,
-    borderRadius: 19,
-    padding: 18,
+    minWidth: 100,
+    backgroundColor: C.panel,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: C.border,
+    borderRadius: 16,
+    padding: 15,
   },
-  statTopRow: {
+  statIcon: {
+    width: 35,
+    height: 35,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  statValue: {
+    color: C.white,
+    fontSize: 24,
+    fontWeight: "900",
+  },
+  statTitle: {
+    color: C.muted,
+    fontSize: 11,
+    marginTop: 5,
+  },
+  sectionTitle: {
+    marginBottom: 15,
+    marginTop: 4,
+  },
+  sectionHeading: {
+    color: C.white,
+    fontSize: 20,
+    fontWeight: "800",
+  },
+  sectionSubtitle: {
+    color: C.muted,
+    fontSize: 12,
+    marginTop: 5,
+  },
+  learningGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 13,
+    marginBottom: 25,
+  },
+  learningCard: {
+    flexGrow: 1,
+    flexBasis: 190,
+    minWidth: 145,
+    backgroundColor: C.panel,
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: C.border,
+  },
+  learningIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 15,
+  },
+  learningTitle: {
+    color: C.white,
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  learningSubtitle: {
+    color: C.muted,
+    fontSize: 11,
+    marginTop: 6,
+    lineHeight: 16,
+  },
+  learningBottom: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 7,
+    marginTop: 19,
   },
-  statIconPink: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    backgroundColor: COLORS.pinkLight,
-    alignItems: "center",
-    justifyContent: "center",
+  openText: {
+    color: C.cyan,
+    fontSize: 11,
+    fontWeight: "700",
   },
-  statIconBlue: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    backgroundColor: "#E8EFFA",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  statIconGold: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    backgroundColor: "#F8EEDD",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  statTag: {
-    color: COLORS.muted,
-    fontSize: 8,
-    fontWeight: "900",
-    letterSpacing: 0.8,
-  },
-  statValue: {
-    color: COLORS.text,
-    fontSize: 25,
-    fontWeight: "900",
-    marginTop: 17,
-  },
-  statLabel: {
-    color: COLORS.muted,
-    fontSize: 12,
-    marginTop: 4,
-  },
-  moduleCountBadge: {
-    backgroundColor: COLORS.pinkLight,
-    borderRadius: 9,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-  },
-  moduleCount: {
-    color: COLORS.pinkDark,
-    fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 0.7,
-  },
-  skillsGrid: {
+  twoColumn: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 14,
+    gap: 15,
+    marginBottom: 17,
   },
-  skillCard: {
-    width: "48%",
-    flexGrow: 1,
-    minWidth: 230,
-    minHeight: 105,
-    backgroundColor: COLORS.white,
-    borderRadius: 19,
+  panel: {
+    flex: 1,
+    minWidth: 0,
+    backgroundColor: C.panel,
+    borderRadius: 17,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: C.border,
+    padding: 19,
+  },
+  panelHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  panelTitle: {
+    color: C.white,
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  panelSubtitle: {
+    color: C.muted,
+    fontSize: 11,
+    marginTop: 5,
+    lineHeight: 17,
+  },
+  weekBadge: {
+    backgroundColor: "#222B4D",
+    borderRadius: 7,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+  },
+  weekBadgeText: {
+    color: C.cyan,
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 0.7,
+  },
+  graph: {
+    height: 150,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-around",
+    marginTop: 19,
+  },
+  graphColumn: {
+    flex: 1,
+    alignItems: "center",
+    height: "100%",
+  },
+  barArea: {
+    flex: 1,
+    width: "65%",
+    justifyContent: "flex-end",
+    alignItems: "center",
+  },
+  graphBar: {
+    width: "100%",
+    minHeight: 5,
+    borderRadius: 7,
+  },
+  graphDay: {
+    color: C.muted,
+    fontSize: 10,
+    marginTop: 9,
+  },
+  graphFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 15,
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  graphLegend: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  legendDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: C.purple,
+  },
+  graphFooterText: {
+    color: C.muted,
+    fontSize: 9,
+  },
+  skillRow: {
+    marginTop: 19,
+  },
+  skillInfo: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  skillName: {
+    color: C.text,
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  skillValue: {
+    color: C.white,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  progressTrack: {
+    height: 7,
+    borderRadius: 10,
+    backgroundColor: "#252D4C",
+    overflow: "hidden",
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 10,
+  },
+  goalPanel: {
+    backgroundColor: C.panel,
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 16,
     padding: 17,
     flexDirection: "row",
     alignItems: "center",
     gap: 13,
   },
-  skillIcon: {
-    width: 49,
-    height: 49,
-    borderRadius: 15,
+  goalIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 13,
+    backgroundColor: "#29224D",
     alignItems: "center",
     justifyContent: "center",
   },
-  skillInfo: {
-    flex: 1,
+  profileRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+    marginTop: 20,
   },
-  skillTitle: {
-    color: COLORS.text,
-    fontSize: 14,
+  avatar: {
+    width: 54,
+    height: 54,
+    borderRadius: 18,
+    backgroundColor: "#30265E",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: {
+    color: C.white,
+    fontSize: 22,
     fontWeight: "900",
   },
-  skillSubtitle: {
-    color: COLORS.muted,
+  profileName: {
+    color: C.white,
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  profileEmail: {
+    color: C.muted,
     fontSize: 11,
-    lineHeight: 16,
     marginTop: 5,
   },
-  goalsPanel: {
-    backgroundColor: COLORS.white,
-    borderRadius: 21,
-    padding: 22,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    marginTop: 29,
+  profileDivider: {
+    height: 1,
+    backgroundColor: C.border,
+    marginVertical: 19,
   },
-  goalHeader: {
+  profileDetail: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
+    marginBottom: 14,
+    gap: 10,
   },
-  goalHeaderIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    backgroundColor: COLORS.pinkLight,
-    alignItems: "center",
-    justifyContent: "center",
+  detailLabel: {
+    color: C.muted,
+    fontSize: 12,
   },
-  goalWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 9,
-    marginTop: 17,
-  },
-  goalChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    backgroundColor: COLORS.pinkLight,
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    borderRadius: 12,
-  },
-  goalText: {
-    color: COLORS.pinkDark,
+  detailValue: {
+    color: C.white,
     fontSize: 12,
     fontWeight: "700",
   },
-  modulePanel: {
-    backgroundColor: COLORS.white,
-    borderRadius: 23,
-    padding: 35,
+  settingRow: {
+    flexDirection: "row",
     alignItems: "center",
-    marginTop: 25,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    gap: 12,
+    marginTop: 20,
   },
-  moduleIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 22,
-    backgroundColor: COLORS.pinkLight,
+  settingIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    backgroundColor: "#222B4D",
     alignItems: "center",
     justifyContent: "center",
   },
-  moduleTitle: {
-    fontSize: 26,
-    fontWeight: "900",
-    color: COLORS.text,
-    marginTop: 20,
+  settingTitle: {
+    color: C.white,
+    fontSize: 12,
+    fontWeight: "700",
   },
-  moduleSubtitle: {
-    fontSize: 13,
-    color: COLORS.muted,
+  settingSubtitle: {
+    color: C.muted,
+    fontSize: 10,
+    marginTop: 4,
+  },
+  logoutButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: "#59304D",
+    backgroundColor: "#24182E",
+    borderRadius: 12,
+    marginTop: 17,
+  },
+  logoutText: {
+    color: C.pink,
+    fontWeight: "700",
+    fontSize: 12,
+  },
+  comingSoon: {
+    minHeight: 350,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: C.panel,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: C.border,
+    padding: 25,
+  },
+  comingSoonTitle: {
+    color: C.white,
+    fontSize: 23,
+    fontWeight: "800",
+    marginTop: 15,
+  },
+  comingSoonText: {
+    color: C.muted,
+    fontSize: 12,
+    marginTop: 8,
     textAlign: "center",
-    lineHeight: 22,
-    marginTop: 10,
-    maxWidth: 420,
   },
   backDashboard: {
-    backgroundColor: COLORS.pink,
-    borderRadius: 13,
+    marginTop: 22,
+    backgroundColor: "#29224D",
     paddingHorizontal: 18,
-    paddingVertical: 13,
-    flexDirection: "row",
-    gap: 9,
-    alignItems: "center",
-    marginTop: 23,
+    paddingVertical: 12,
+    borderRadius: 10,
   },
   backDashboardText: {
-    color: COLORS.white,
-    fontWeight: "800",
-    fontSize: 13,
+    color: C.cyan,
+    fontWeight: "700",
+    fontSize: 12,
+  },
+  footer: {
+    alignItems: "center",
+    paddingTop: 30,
+  },
+  footerText: {
+    color: C.muted,
+    fontSize: 9,
+    letterSpacing: 1,
+    textAlign: "center",
+  },
+  drawerOverlay: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    flexDirection: "row",
+    zIndex: 20,
+    elevation: 20,
+  },
+  drawerBackdrop: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.65)",
   },
 });

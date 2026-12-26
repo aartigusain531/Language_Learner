@@ -3,12 +3,14 @@ import React from "react";
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   SafeAreaView,
   StatusBar,
   TouchableOpacity,
   ScrollView,
   useWindowDimensions,
+  ViewStyle,
 } from "react-native";
 import Svg, { Circle, Ellipse } from "react-native-svg";
 import { router } from "expo-router";
@@ -22,6 +24,8 @@ const C = {
   white: "#FFFFFF",
   muted: "#C4C8E9",
 };
+
+const logo = require("../../assets/images/splash.png");
 
 function Stars() {
   const stars = [
@@ -38,15 +42,18 @@ function Stars() {
   return (
     <View style={styles.stars} pointerEvents="none">
       {stars.map((star, index) => (
-      <Text
-  key={index}
-  style={[
-    styles.star,
-    {
-    
-    },
-  ]}
->
+        <Text
+          key={index}
+          style={[
+            styles.star,
+            {
+              top: star.top as any,
+              left: star.left as any,
+              right: star.right as any,
+              fontSize: star.size,
+            },
+          ]}
+        >
           ✦
         </Text>
       ))}
@@ -54,7 +61,7 @@ function Stars() {
   );
 }
 
-function Planet({ size = 120 }) {
+function Planet({ size = 120 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 130 130">
       <Ellipse
@@ -88,7 +95,7 @@ function LanguageCard({
   flag: string;
   title: string;
   language: string;
-  style?: object;
+  style?: ViewStyle;
 }) {
   return (
     <View style={[styles.languageCard, style]}>
@@ -108,14 +115,9 @@ export default function HomeScreen() {
   const isTablet = width >= 600 && width < 1024;
   const isDesktop = width >= 1024;
 
-  const mascotSize = isMobile ? 165 : isTablet ? 205 : 245;
-
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor={C.navy}
-      />
+      <StatusBar barStyle="light-content" backgroundColor={C.navy} />
 
       <View style={styles.screen}>
         <Stars />
@@ -130,7 +132,6 @@ export default function HomeScreen() {
           showsVerticalScrollIndicator={false}
         >
           {/* HEADER */}
-
           <View
             style={[
               styles.header,
@@ -138,14 +139,16 @@ export default function HomeScreen() {
             ]}
           >
             <View style={styles.brand}>
-              <View style={styles.brandIcon}>
-                <Text style={styles.brandAlien}>👽</Text>
-              </View>
+              <Image
+                source={logo}
+                style={styles.brandLogo}
+                resizeMode="contain"
+              />
 
               <Text
                 style={[
                   styles.brandName,
-                  { fontSize: isMobile ? 20 : 27 },
+                  { fontSize: isMobile ? 19 : 25 },
                 ]}
               >
                 Language Galaxy
@@ -162,7 +165,6 @@ export default function HomeScreen() {
           </View>
 
           {/* HERO SECTION */}
-
           <View
             style={[
               styles.hero,
@@ -170,7 +172,6 @@ export default function HomeScreen() {
             ]}
           >
             {/* LEFT CONTENT */}
-
             <View
               style={[
                 styles.heroContent,
@@ -213,7 +214,9 @@ export default function HomeScreen() {
                 style={[
                   styles.description,
                   isDesktop && styles.descriptionDesktop,
-                  { textAlign: isDesktop ? "left" : "center" },
+                  {
+                    textAlign: isDesktop ? "left" : "center",
+                  },
                 ]}
               >
                 Learn new languages, explore different
@@ -222,7 +225,6 @@ export default function HomeScreen() {
               </Text>
 
               {/* BUTTONS */}
-
               <View
                 style={[
                   styles.actions,
@@ -252,7 +254,6 @@ export default function HomeScreen() {
               </View>
 
               {/* TAGLINE */}
-
               <View
                 style={[
                   styles.tagline,
@@ -268,12 +269,11 @@ export default function HomeScreen() {
             </View>
 
             {/* RIGHT ILLUSTRATION */}
-
             <View
               style={[
                 styles.illustration,
                 {
-                  height: isMobile ? 310 : isTablet ? 390 : 480,
+                  height: isMobile ? 340 : isTablet ? 420 : 490,
                   width: isDesktop ? "52%" : "100%",
                 },
               ]}
@@ -282,32 +282,19 @@ export default function HomeScreen() {
                 <Planet size={isMobile ? 120 : 190} />
               </View>
 
-              {/* MASCOT WITHOUT IMAGE */}
+              <Image
+                source={logo}
+                resizeMode="contain"
+                style={{
+                  width: isMobile ? 270 : isTablet ? 350 : 430,
+                  height: isMobile ? 270 : isTablet ? 350 : 430,
+                  zIndex: 3,
+                }}
+              />
 
-              <View
-                style={[
-                  styles.mascot,
-                  {
-                    width: mascotSize,
-                    height: mascotSize,
-                    borderRadius: mascotSize / 2,
-                  },
-                ]}
-              >
-                <Text
-                  style={{
-                    fontSize: isMobile ? 82 : isTablet ? 105 : 125,
-                  }}
-                >
-                  👽
-                </Text>
-
-                <Text style={styles.mascotText}>
-                  Let's Explore!
-                </Text>
+              <View style={styles.smallPlanet}>
+                <Planet size={isMobile ? 65 : 95} />
               </View>
-
-              {/* FLOATING LANGUAGE CARDS */}
 
               <LanguageCard
                 flag="🇬🇧"
@@ -329,15 +316,10 @@ export default function HomeScreen() {
                 language="Japanese"
                 style={styles.japanese}
               />
-
-              <View style={styles.smallPlanet}>
-                <Planet size={95} />
-              </View>
             </View>
           </View>
 
           {/* FOOTER */}
-
           <View style={styles.footer}>
             <View style={styles.footerContent}>
               <Text style={styles.footerBrand}>
@@ -381,11 +363,11 @@ const styles = StyleSheet.create({
   },
 
   stars: {
-   position: "absolute",
-top: 0,
-right: 0,
-bottom: 0,
-left: 0,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     zIndex: 0,
   },
 
@@ -429,8 +411,6 @@ left: 0,
     left: "20%",
   },
 
-  /* HEADER */
-
   header: {
     width: "100%",
     minHeight: 78,
@@ -454,19 +434,10 @@ left: 0,
     gap: 10,
   },
 
-  brandIcon: {
+  brandLogo: {
     width: 43,
     height: 43,
-    borderRadius: 14,
-    backgroundColor: "#29235F",
-    borderWidth: 1,
-    borderColor: C.violet,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  brandAlien: {
-    fontSize: 25,
+    borderRadius: 12,
   },
 
   brandName: {
@@ -489,8 +460,6 @@ left: 0,
     fontWeight: "700",
     color: C.white,
   },
-
-  /* HERO */
 
   hero: {
     width: "100%",
@@ -523,8 +492,6 @@ left: 0,
     paddingRight: 15,
   },
 
-  /* LABEL */
-
   label: {
     flexDirection: "row",
     alignItems: "center",
@@ -550,8 +517,6 @@ left: 0,
     letterSpacing: 1,
     color: "#DCD5FF",
   },
-
-  /* HEADING */
 
   heading: {
     fontWeight: "900",
@@ -581,8 +546,6 @@ left: 0,
     maxWidth: 470,
   },
 
-  /* ILLUSTRATION */
-
   illustration: {
     maxWidth: 650,
     alignSelf: "center",
@@ -605,30 +568,6 @@ left: 0,
     bottom: 0,
     opacity: 0.65,
   },
-
-  /* MASCOT */
-
-  mascot: {
-    backgroundColor: "#211B52",
-    borderWidth: 2,
-    borderColor: C.violet,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: C.violet,
-    shadowOpacity: 0.65,
-    shadowRadius: 25,
-    elevation: 10,
-    zIndex: 2,
-  },
-
-  mascotText: {
-    color: C.cyan,
-    fontSize: 13,
-    fontWeight: "800",
-    marginTop: 5,
-  },
-
-  /* LANGUAGE CARDS */
 
   languageCard: {
     position: "absolute",
@@ -678,8 +617,6 @@ left: 0,
     right: "12%",
     bottom: "0%",
   },
-
-  /* BUTTONS */
 
   actions: {
     width: "100%",
@@ -737,8 +674,6 @@ left: 0,
     fontWeight: "700",
   },
 
-  /* TAGLINE */
-
   tagline: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -766,8 +701,6 @@ left: 0,
     color: C.cyan,
     fontSize: 13,
   },
-
-  /* FOOTER */
 
   footer: {
     width: "100%",
