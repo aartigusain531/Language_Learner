@@ -49,7 +49,10 @@ export default function LanguageScreen() {
   const isMobile = width < 600;
   const isDesktop = width >= 950;
 
-  const contentWidth = Math.min(width - (isMobile ? 32 : 56), 1160);
+  const contentWidth = Math.min(
+    width - (isMobile ? 32 : 56),
+    1160
+  );
 
   const selected = LANGUAGES.find(
     (item) => item.name === selectedLanguage
@@ -69,7 +72,6 @@ export default function LanguageScreen() {
         backgroundColor={COLORS.background}
       />
 
-      {/* Galaxy background */}
       <View pointerEvents="none" style={styles.background}>
         <View style={styles.glowOne} />
         <View style={styles.glowTwo} />
@@ -91,8 +93,6 @@ export default function LanguageScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.content, { maxWidth: contentWidth }]}>
-
-          {/* Header */}
           <View style={styles.topBar}>
             <TouchableOpacity
               style={styles.backButton}
@@ -122,7 +122,6 @@ export default function LanguageScreen() {
             </View>
           </View>
 
-          {/* Progress */}
           <View style={styles.progressSection}>
             <View style={styles.progressTrack}>
               <View style={styles.progressFill} />
@@ -133,15 +132,12 @@ export default function LanguageScreen() {
             </Text>
           </View>
 
-          {/* Main layout */}
           <View
             style={[
               styles.mainLayout,
               isDesktop && styles.desktopLayout,
             ]}
           >
-
-            {/* Introduction */}
             <View
               style={[
                 styles.introSection,
@@ -223,7 +219,6 @@ export default function LanguageScreen() {
               )}
             </View>
 
-            {/* Language selection panel */}
             <View
               style={[
                 styles.selectionPanel,
@@ -248,7 +243,6 @@ export default function LanguageScreen() {
                 </View>
               </View>
 
-              {/* Language cards */}
               <View style={styles.languageGrid}>
                 {LANGUAGES.map((language) => {
                   const isSelected =
@@ -262,7 +256,9 @@ export default function LanguageScreen() {
                       }
                       accessibilityRole="button"
                       accessibilityLabel={language.name}
-                      accessibilityState={{ selected: isSelected }}
+                      accessibilityState={{
+                        selected: isSelected,
+                      }}
                       style={({ pressed }) => [
                         styles.languageCard,
                         {
@@ -297,7 +293,8 @@ export default function LanguageScreen() {
                       <Text
                         style={[
                           styles.languageName,
-                          isSelected && styles.selectedLanguageName,
+                          isSelected &&
+                          styles.selectedLanguageName,
                         ]}
                       >
                         {language.name}
@@ -328,7 +325,6 @@ export default function LanguageScreen() {
                 })}
               </View>
 
-              {/* Selected language */}
               <View style={styles.selectedInfo}>
                 <View style={styles.selectedInfoIcon}>
                   <Ionicons
@@ -355,7 +351,6 @@ export default function LanguageScreen() {
                 />
               </View>
 
-              {/* Continue */}
               <Pressable
                 onPress={handleContinue}
                 accessibilityRole="button"
@@ -386,7 +381,6 @@ export default function LanguageScreen() {
           <Text style={styles.desktopFooter}>
             MADE FOR CURIOUS MINDS · LANGUAGE GALAXY
           </Text>
-
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -400,7 +394,11 @@ const styles = StyleSheet.create({
   },
 
   background: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     overflow: "hidden",
   },
 

@@ -47,12 +47,18 @@ export default function Login() {
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert("Missing details", "Please enter your email and password.");
+      Alert.alert(
+        "Missing details",
+        "Please enter your email and password."
+      );
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      Alert.alert("Invalid email", "Please enter a valid email address.");
+      Alert.alert(
+        "Invalid email",
+        "Please enter a valid email address."
+      );
       return;
     }
 
@@ -63,8 +69,11 @@ export default function Login() {
       await AsyncStorage.setItem("userName", "Language Learner");
 
       router.replace("/language");
-    } catch (error) {
-      Alert.alert("Error", "Unable to save your login details.");
+    } catch {
+      Alert.alert(
+        "Error",
+        "Unable to save your login details."
+      );
     } finally {
       setLoading(false);
     }
@@ -188,7 +197,9 @@ export default function Login() {
                   />
 
                   <TouchableOpacity
-                    onPress={() => setShowPassword(!showPassword)}
+                    onPress={() =>
+                      setShowPassword(!showPassword)
+                    }
                   >
                     <Text style={styles.showPassword}>
                       {showPassword ? "Hide" : "Show"}
@@ -209,6 +220,7 @@ export default function Login() {
                 <Text style={styles.loginText}>
                   {loading ? "Logging in..." : "Log in"}
                 </Text>
+
                 {!loading && (
                   <Text style={styles.loginArrow}>→</Text>
                 )}
@@ -266,7 +278,11 @@ const styles = StyleSheet.create({
   },
 
   background: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
   },
 
   glowTop: {

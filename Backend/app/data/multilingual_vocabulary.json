@@ -1,0 +1,402 @@
+[
+  {
+    "english_word":"Carrot",
+    "english_meaning":"A long orange root vegetable.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Carrot"},
+      {"language_code":"ja","word":"にんじん","romanization":"ninjin"},
+      {"language_code":"fr","word":"carotte"},
+      {"language_code":"es","word":"zanahoria"},
+      {"language_code":"ko","word":"당근","romanization":"danggeun"},
+      {"language_code":"de","word":"Karotte"},
+      {"language_code":"it","word":"carota"},
+      {"language_code":"hi","word":"गाजर","romanization":"gajar"},
+      {"language_code":"th","word":"แครอท","romanization":"khaerot"},
+      {"language_code":"nl","word":"wortel"}
+    ]
+  },
+  {
+    "english_word":"Potato",
+    "english_meaning":"A starchy underground vegetable.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Potato"},
+      {"language_code":"ja","word":"じゃがいも","romanization":"jagaimo"},
+      {"language_code":"fr","word":"pomme de terre"},
+      {"language_code":"es","word":"patata"},
+      {"language_code":"ko","word":"감자","romanization":"gamja"},
+      {"language_code":"de","word":"Kartoffel"},
+      {"language_code":"it","word":"patata"},
+      {"language_code":"hi","word":"आलू","romanization":"aloo"},
+      {"language_code":"th","word":"มันฝรั่ง","romanization":"man farang"},
+      {"language_code":"nl","word":"aardappel"}
+    ]
+  },
+  {
+    "english_word":"Tomato",
+    "english_meaning":"A juicy red fruit commonly used as a vegetable.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Tomato"},
+      {"language_code":"ja","word":"トマト","romanization":"tomato"},
+      {"language_code":"fr","word":"tomate"},
+      {"language_code":"es","word":"tomate"},
+      {"language_code":"ko","word":"토마토","romanization":"tomato"},
+      {"language_code":"de","word":"Tomate"},
+      {"language_code":"it","word":"pomodoro"},
+      {"language_code":"hi","word":"टमाटर","romanization":"tamatar"},
+      {"language_code":"th","word":"มะเขือเทศ","romanization":"muea thet"},
+      {"language_code":"nl","word":"tomaat"}
+    ]
+  },
+  {
+    "english_word":"Onion",
+    "english_meaning":"A round vegetable with layers and a strong smell.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Onion"},
+      {"language_code":"ja","word":"たまねぎ","romanization":"tamanegi"},
+      {"language_code":"fr","word":"oignon"},
+      {"language_code":"es","word":"cebolla"},
+      {"language_code":"ko","word":"양파","romanization":"yangpa"},
+      {"language_code":"de","word":"Zwiebel"},
+      {"language_code":"it","word":"cipolla"},
+      {"language_code":"hi","word":"प्याज","romanization":"pyaz"},
+      {"language_code":"th","word":"หัวหอม","romanization":"hua hom"},
+      {"language_code":"nl","word":"ui"}
+    ]
+  },
+  {
+    "english_word":"Cucumber",
+    "english_meaning":"A long green vegetable with watery flesh.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Cucumber"},
+      {"language_code":"ja","word":"きゅうり","romanization":"kyūri"},
+      {"language_code":"fr","word":"concombre"},
+      {"language_code":"es","word":"pepino"},
+      {"language_code":"ko","word":"오이","romanization":"oi"},
+      {"language_code":"de","word":"Gurke"},
+      {"language_code":"it","word":"cetriolo"},
+      {"language_code":"hi","word":"खीरा","romanization":"kheera"},
+      {"language_code":"th","word":"แตงกวา","romanization":"taeng kwa"},
+      {"language_code":"nl","word":"komkommer"}
+    ]
+  },
+  {
+    "english_word":"Cabbage",
+    "english_meaning":"A leafy vegetable that forms a compact head.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Cabbage"},
+      {"language_code":"ja","word":"キャベツ","romanization":"kyabetsu"},
+      {"language_code":"fr","word":"chou"},
+      {"language_code":"es","word":"repollo"},
+      {"language_code":"ko","word":"양배추","romanization":"yangbaechu"},
+      {"language_code":"de","word":"Kohl"},
+      {"language_code":"it","word":"cavolo"},
+      {"language_code":"hi","word":"पत्ता गोभी","romanization":"patta gobhi"},
+      {"language_code":"th","word":"กะหล่ำปลี","romanization":"kalam pli"},
+      {"language_code":"nl","word":"kool"}
+    ]
+  },
+  {
+    "english_word":"Cauliflower",
+    "english_meaning":"A vegetable with a white edible flower head.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Cauliflower"},
+      {"language_code":"ja","word":"カリフラワー","romanization":"karifurawā"},
+      {"language_code":"fr","word":"chou-fleur"},
+      {"language_code":"es","word":"coliflor"},
+      {"language_code":"ko","word":"콜리플라워","romanization":"kollipeullawo"},
+      {"language_code":"de","word":"Blumenkohl"},
+      {"language_code":"it","word":"cavolfiore"},
+      {"language_code":"hi","word":"फूलगोभी","romanization":"phool gobhi"},
+      {"language_code":"th","word":"กะหล่ำดอก","romanization":"kalam dok"},
+      {"language_code":"nl","word":"bloemkool"}
+    ]
+  },
+  {
+    "english_word":"Spinach",
+    "english_meaning":"A leafy green vegetable.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Spinach"},
+      {"language_code":"ja","word":"ほうれん草","romanization":"hōrensō"},
+      {"language_code":"fr","word":"épinards"},
+      {"language_code":"es","word":"espinaca"},
+      {"language_code":"ko","word":"시금치","romanization":"sigeumchi"},
+      {"language_code":"de","word":"Spinat"},
+      {"language_code":"it","word":"spinaci"},
+      {"language_code":"hi","word":"पालक","romanization":"palak"},
+      {"language_code":"th","word":"ผักโขม","romanization":"phak khom"},
+      {"language_code":"nl","word":"spinazie"}
+    ]
+  },
+  {
+    "english_word":"Broccoli",
+    "english_meaning":"A green vegetable with small flower buds.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Broccoli"},
+      {"language_code":"ja","word":"ブロッコリー","romanization":"burokkorī"},
+      {"language_code":"fr","word":"brocoli"},
+      {"language_code":"es","word":"brócoli"},
+      {"language_code":"ko","word":"브로콜리","romanization":"beurokolli"},
+      {"language_code":"de","word":"Brokkoli"},
+      {"language_code":"it","word":"broccoli"},
+      {"language_code":"hi","word":"ब्रोकली","romanization":"broccoli"},
+      {"language_code":"th","word":"บรอกโคลี","romanization":"brokkoli"},
+      {"language_code":"nl","word":"broccoli"}
+    ]
+  },
+  {
+    "english_word":"Eggplant",
+    "english_meaning":"A purple vegetable with soft flesh.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Eggplant"},
+      {"language_code":"ja","word":"なす","romanization":"nasu"},
+      {"language_code":"fr","word":"aubergine"},
+      {"language_code":"es","word":"berenjena"},
+      {"language_code":"ko","word":"가지","romanization":"gaji"},
+      {"language_code":"de","word":"Aubergine"},
+      {"language_code":"it","word":"melanzana"},
+      {"language_code":"hi","word":"बैंगन","romanization":"baingan"},
+      {"language_code":"th","word":"มะเขือม่วง","romanization":"muea muang"},
+      {"language_code":"nl","word":"aubergine"}
+    ]
+  },
+  {
+    "english_word":"Pumpkin",
+    "english_meaning":"A large round orange squash.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Pumpkin"},
+      {"language_code":"ja","word":"かぼちゃ","romanization":"kabocha"},
+      {"language_code":"fr","word":"citrouille"},
+      {"language_code":"es","word":"calabaza"},
+      {"language_code":"ko","word":"호박","romanization":"hobak"},
+      {"language_code":"de","word":"Kürbis"},
+      {"language_code":"it","word":"zucca"},
+      {"language_code":"hi","word":"कद्दू","romanization":"kaddu"},
+      {"language_code":"th","word":"ฟักทอง","romanization":"fak thong"},
+      {"language_code":"nl","word":"pompoen"}
+    ]
+  },
+  {
+    "english_word":"Peas",
+    "english_meaning":"Small round green seeds eaten as a vegetable.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Peas"},
+      {"language_code":"ja","word":"えんどう豆","romanization":"endōmame"},
+      {"language_code":"fr","word":"petits pois"},
+      {"language_code":"es","word":"guisantes"},
+      {"language_code":"ko","word":"완두콩","romanization":"wandukong"},
+      {"language_code":"de","word":"Erbsen"},
+      {"language_code":"it","word":"piselli"},
+      {"language_code":"hi","word":"मटर","romanization":"matar"},
+      {"language_code":"th","word":"ถั่วลันเตา","romanization":"thua lan tao"},
+      {"language_code":"nl","word":"erwten"}
+    ]
+  },
+  {
+    "english_word":"Corn",
+    "english_meaning":"A cereal plant with yellow kernels on a cob.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Corn"},
+      {"language_code":"ja","word":"とうもろこし","romanization":"tōmorokoshi"},
+      {"language_code":"fr","word":"maïs"},
+      {"language_code":"es","word":"maíz"},
+      {"language_code":"ko","word":"옥수수","romanization":"oksusu"},
+      {"language_code":"de","word":"Mais"},
+      {"language_code":"it","word":"mais"},
+      {"language_code":"hi","word":"मक्का","romanization":"makka"},
+      {"language_code":"th","word":"ข้าวโพด","romanization":"khao phot"},
+      {"language_code":"nl","word":"maïs"}
+    ]
+  },
+  {
+    "english_word":"Radish",
+    "english_meaning":"A small crisp root vegetable.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Radish"},
+      {"language_code":"ja","word":"大根","romanization":"daikon"},
+      {"language_code":"fr","word":"radis"},
+      {"language_code":"es","word":"rábano"},
+      {"language_code":"ko","word":"무","romanization":"mu"},
+      {"language_code":"de","word":"Radieschen"},
+      {"language_code":"it","word":"ravanello"},
+      {"language_code":"hi","word":"मूली","romanization":"mooli"},
+      {"language_code":"th","word":"หัวไชเท้า","romanization":"hua chai thao"},
+      {"language_code":"nl","word":"radijs"}
+    ]
+  },
+  {
+    "english_word":"Garlic",
+    "english_meaning":"A bulb used to add flavor to food.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Garlic"},
+      {"language_code":"ja","word":"にんにく","romanization":"ninniku"},
+      {"language_code":"fr","word":"ail"},
+      {"language_code":"es","word":"ajo"},
+      {"language_code":"ko","word":"마늘","romanization":"maneul"},
+      {"language_code":"de","word":"Knoblauch"},
+      {"language_code":"it","word":"aglio"},
+      {"language_code":"hi","word":"लहसुन","romanization":"lahsun"},
+      {"language_code":"th","word":"กระเทียม","romanization":"krathiam"},
+      {"language_code":"nl","word":"knoflook"}
+    ]
+  },
+  {
+    "english_word":"Ginger",
+    "english_meaning":"A spicy aromatic root used in cooking.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Ginger"},
+      {"language_code":"ja","word":"しょうが","romanization":"shōga"},
+      {"language_code":"fr","word":"gingembre"},
+      {"language_code":"es","word":"jengibre"},
+      {"language_code":"ko","word":"생강","romanization":"saenggang"},
+      {"language_code":"de","word":"Ingwer"},
+      {"language_code":"it","word":"zenzero"},
+      {"language_code":"hi","word":"अदरक","romanization":"adrak"},
+      {"language_code":"th","word":"ขิง","romanization":"khing"},
+      {"language_code":"nl","word":"gember"}
+    ]
+  },
+  {
+    "english_word":"Lettuce",
+    "english_meaning":"A leafy vegetable often used in salads.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Lettuce"},
+      {"language_code":"ja","word":"レタス","romanization":"retasu"},
+      {"language_code":"fr","word":"laitue"},
+      {"language_code":"es","word":"lechuga"},
+      {"language_code":"ko","word":"상추","romanization":"sangchu"},
+      {"language_code":"de","word":"Salat"},
+      {"language_code":"it","word":"lattuga"},
+      {"language_code":"hi","word":"सलाद पत्ता","romanization":"salad patta"},
+      {"language_code":"th","word":"ผักกาดหอม","romanization":"phak kat hom"},
+      {"language_code":"nl","word":"sla"}
+    ]
+  },
+  {
+    "english_word":"Bell Pepper",
+    "english_meaning":"A sweet pepper that can be red, green, or yellow.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Bell Pepper"},
+      {"language_code":"ja","word":"パプリカ","romanization":"papurika"},
+      {"language_code":"fr","word":"poivron"},
+      {"language_code":"es","word":"pimiento"},
+      {"language_code":"ko","word":"피망","romanization":"pimang"},
+      {"language_code":"de","word":"Paprika"},
+      {"language_code":"it","word":"peperone"},
+      {"language_code":"hi","word":"शिमला मिर्च","romanization":"shimla mirch"},
+      {"language_code":"th","word":"พริกหวาน","romanization":"phrik wan"},
+      {"language_code":"nl","word":"paprika"}
+    ]
+  },
+  {
+    "english_word":"Sweet Potato",
+    "english_meaning":"A sweet-tasting root vegetable with orange or pale flesh.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Sweet Potato"},
+      {"language_code":"ja","word":"さつまいも","romanization":"satsumaimo"},
+      {"language_code":"fr","word":"patate douce"},
+      {"language_code":"es","word":"batata"},
+      {"language_code":"ko","word":"고구마","romanization":"goguma"},
+      {"language_code":"de","word":"Süßkartoffel"},
+      {"language_code":"it","word":"patata dolce"},
+      {"language_code":"hi","word":"शकरकंद","romanization":"shakarkand"},
+      {"language_code":"th","word":"มันเทศ","romanization":"man thet"},
+      {"language_code":"nl","word":"zoete aardappel"}
+    ]
+  },
+  {
+    "english_word":"Mushroom",
+    "english_meaning":"A soft fungus commonly used as food.",
+    "category_id":"vegetables",
+    "subcategory_id":"vegetables",
+    "cefr_level":"A1",
+    "access_tier":"free",
+    "localizations":[
+      {"language_code":"en","word":"Mushroom"},
+      {"language_code":"ja","word":"きのこ","romanization":"kinoko"},
+      {"language_code":"fr","word":"champignon"},
+      {"language_code":"es","word":"champiñón"},
+      {"language_code":"ko","word":"버섯","romanization":"beoseot"},
+      {"language_code":"de","word":"Pilz"},
+      {"language_code":"it","word":"fungo"},
+      {"language_code":"hi","word":"मशरूम","romanization":"mashroom"},
+      {"language_code":"th","word":"เห็ด","romanization":"het"},
+      {"language_code":"nl","word":"paddenstoel"}
+    ]
+  }
+]

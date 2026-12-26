@@ -17,6 +17,7 @@ import { router } from "expo-router";
 
 export default function Signup() {
   const { width } = useWindowDimensions();
+
   const isMobile = width < 600;
   const cardWidth = Math.min(width - 36, 430);
 
@@ -28,23 +29,40 @@ export default function Signup() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleSignup = () => {
-    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
-      Alert.alert("Missing details", "Please fill in every field.");
+    if (
+      !name.trim() ||
+      !email.trim() ||
+      !password ||
+      !confirmPassword
+    ) {
+      Alert.alert(
+        "Missing details",
+        "Please fill in every field."
+      );
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      Alert.alert("Invalid email", "Please enter a valid email.");
+      Alert.alert(
+        "Invalid email",
+        "Please enter a valid email."
+      );
       return;
     }
 
     if (password.length < 8) {
-      Alert.alert("Weak password", "Use at least 8 characters.");
+      Alert.alert(
+        "Weak password",
+        "Use at least 8 characters."
+      );
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert("Password mismatch", "Passwords do not match.");
+      Alert.alert(
+        "Password mismatch",
+        "Passwords do not match."
+      );
       return;
     }
 
@@ -54,9 +72,11 @@ export default function Signup() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor="#080B2B"
+      />
 
-      {/* Space background */}
       <View style={styles.background} pointerEvents="none">
         <View style={styles.glowTop} />
         <View style={styles.glowRight} />
@@ -82,7 +102,6 @@ export default function Signup() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Back button and brand */}
           <View style={[styles.topRow, { width: cardWidth }]}>
             <TouchableOpacity
               style={styles.backButton}
@@ -93,11 +112,11 @@ export default function Signup() {
             </TouchableOpacity>
 
             <Text style={styles.brand}>
-              LANGUAGE <Text style={styles.brandAccent}>GALAXY</Text>
+              LANGUAGE{" "}
+              <Text style={styles.brandAccent}>GALAXY</Text>
             </Text>
           </View>
 
-          {/* Signup card */}
           <View style={[styles.card, { width: cardWidth }]}>
             <View style={styles.logo}>
               <Text style={styles.logoText}>A</Text>
@@ -123,10 +142,11 @@ export default function Signup() {
               <View style={styles.line} />
             </View>
 
-            {/* Full name */}
             <Text style={styles.label}>Full name</Text>
+
             <View style={styles.inputBox}>
               <Text style={styles.inputIcon}>♙</Text>
+
               <TextInput
                 style={styles.input}
                 placeholder="Enter your full name"
@@ -137,10 +157,11 @@ export default function Signup() {
               />
             </View>
 
-            {/* Email */}
             <Text style={styles.label}>Email address</Text>
+
             <View style={styles.inputBox}>
               <Text style={styles.inputIcon}>✉</Text>
+
               <TextInput
                 style={styles.input}
                 placeholder="Enter your email"
@@ -153,10 +174,11 @@ export default function Signup() {
               />
             </View>
 
-            {/* Password */}
             <Text style={styles.label}>Password</Text>
+
             <View style={styles.inputBox}>
               <Text style={styles.inputIcon}>◇</Text>
+
               <TextInput
                 style={styles.input}
                 placeholder="At least 8 characters"
@@ -176,10 +198,11 @@ export default function Signup() {
               </TouchableOpacity>
             </View>
 
-            {/* Confirm password */}
             <Text style={styles.label}>Confirm password</Text>
+
             <View style={styles.inputBox}>
               <Text style={styles.inputIcon}>◇</Text>
+
               <TextInput
                 style={styles.input}
                 placeholder="Enter password again"
@@ -201,7 +224,6 @@ export default function Signup() {
               </TouchableOpacity>
             </View>
 
-            {/* Create account */}
             <TouchableOpacity
               style={styles.signupButton}
               onPress={handleSignup}
@@ -210,10 +232,10 @@ export default function Signup() {
               <Text style={styles.signupButtonText}>
                 Create account
               </Text>
+
               <Text style={styles.arrow}>→</Text>
             </TouchableOpacity>
 
-            {/* Login link */}
             <View style={styles.loginRow}>
               <Text style={styles.loginText}>
                 Already have an account?
@@ -258,14 +280,11 @@ const styles = StyleSheet.create({
   },
 
   background: {
-
-    ...StyleSheet.absoluteFillObject,
-
-   position: "absolute",
-top: 0,
-right: 0,
-bottom: 0,
-left: 0,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
   },
 
   glowTop: {
@@ -363,7 +382,6 @@ left: 0,
     color: "#A65CFF",
   },
 
-  /* Back button spacing */
   topRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -398,7 +416,6 @@ left: 0,
     color: "#55DDF5",
   },
 
-  /* Signup card */
   card: {
     backgroundColor: "#15183D",
     borderRadius: 27,
@@ -508,7 +525,9 @@ left: 0,
     fontSize: 13,
     color: "#FFFFFF",
     paddingVertical: 6,
-    ...(Platform.OS === "web" ? { outlineStyle: "none" } : {}),
+    ...(Platform.OS === "web"
+      ? { outlineStyle: "none" }
+      : {}),
   } as any,
 
   showText: {

@@ -180,37 +180,51 @@ export const getVocabularyCategories = async (
 export const getVocabulary = async (
   filters: VocabularyFilters
 ): Promise<VocabularyWord[]> => {
-  const params = new URLSearchParams();
+  const PAGE_SIZE = 200;
+  let offset = 0;
+  const allItems: ApiVocabularyWord[] = [];
 
-  params.append("language_code", filters.languageCode);
+  while (true) {
+    const params = new URLSearchParams();
 
-  if (filters.level && filters.level !== "ALL") {
-    params.append("level", filters.level);
+    params.append("language_code", filters.languageCode);
+    params.append("limit", String(PAGE_SIZE));
+    params.append("offset", String(offset));
+
+    if (filters.level && filters.level !== "ALL") {
+      params.append("level", filters.level);
+    }
+
+    if (filters.categoryId) {
+      params.append("category_id", filters.categoryId);
+    }
+
+    if (filters.subcategoryId) {
+      params.append("subcategory_id", filters.subcategoryId);
+    }
+
+    if (filters.accessTier && filters.accessTier !== "ALL") {
+      params.append("access_tier", filters.accessTier);
+    }
+
+    if (filters.search?.trim()) {
+      params.append("search", filters.search.trim());
+    }
+
+    const data = await request<{ items: ApiVocabularyWord[] }>(
+      `${API_BASE_URL}/vocabulary-concepts?${params.toString()}`
+    );
+
+    allItems.push(...data.items);
+
+    if (data.items.length < PAGE_SIZE) {
+      break;
+    }
+
+    offset += PAGE_SIZE;
   }
 
-  if (filters.categoryId) {
-    params.append("category_id", filters.categoryId);
-  }
-
-  if (filters.subcategoryId) {
-    params.append("subcategory_id", filters.subcategoryId);
-  }
-
-  if (filters.accessTier && filters.accessTier !== "ALL") {
-    params.append("access_tier", filters.accessTier);
-  }
-
-  if (filters.search?.trim()) {
-    params.append("search", filters.search.trim());
-  }
-
-  params.append("limit", "200");
-
-  const data = await request<{ items: ApiVocabularyWord[] }>(
-    `${API_BASE_URL}/vocabulary-concepts?${params.toString()}`
-  );
-
-  return data.items.map((item) => ({
+  return allItems.map((item) => ({
     id: item.id,
     englishWord: item.englishWord,
     englishPronunciation: item.englishPronunciation || "",
@@ -238,7 +252,6 @@ export const getVocabulary = async (
     })),
   }));
 };
-
 
 export const getVocabularyDetails = async (
   conceptId: number

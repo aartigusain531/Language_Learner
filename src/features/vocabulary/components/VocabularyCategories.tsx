@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   ActivityIndicator,
@@ -7,7 +6,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from "react-native";
 
 import {
@@ -27,9 +25,12 @@ const C = {
   bg: "#080B20",
   panel: "#111831",
   card: "#151E3D",
+  cardLight: "#1B2548",
   purple: "#9272FF",
   cyan: "#55DDF5",
   pink: "#F18CCB",
+  green: "#5ED6AD",
+  yellow: "#FFD27A",
   white: "#FFFFFF",
   text: "#E9EDFF",
   muted: "#929DBD",
@@ -52,10 +53,6 @@ export default function VocabularyCategories({
   error,
   onSelectSubcategory,
 }: VocabularyCategoriesProps) {
-  const { width } = useWindowDimensions();
-
-  const columns = width >= 1100 ? 4 : width >= 650 ? 3 : 2;
-
   if (loading) {
     return (
       <View style={styles.center}>
@@ -75,11 +72,11 @@ export default function VocabularyCategories({
     );
   }
 
-  if (topics.length === 0 || subcategories.length === 0) {
+  if (topics.length === 0) {
     return (
       <View style={styles.center}>
         <Text style={styles.message}>
-          No vocabulary topics available yet.
+          No vocabulary topics available.
         </Text>
       </View>
     );
@@ -91,15 +88,6 @@ export default function VocabularyCategories({
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* HEADER */}
-      <View style={styles.headingContainer}>
-        <Text style={styles.heading}>Explore Categories</Text>
-        <Text style={styles.subheading}>
-          Discover words through different topics.
-        </Text>
-      </View>
-
-      {/* BACKEND TOPICS */}
       {topics.map((topic, topicIndex) => {
         const topicSubcategories = subcategories
           .filter((item) => item.topicId === topic.id)
@@ -122,14 +110,12 @@ export default function VocabularyCategories({
                 <Text style={styles.topicTitle}>
                   {topic.name}
                 </Text>
-
                 <Text style={styles.topicSubtitle}>
                   {topicSubcategories.length} learning topics
                 </Text>
               </View>
             </View>
 
-            {/* SUBCATEGORY CARDS */}
             <View style={styles.grid}>
               {topicSubcategories.map((subcategory, index) => (
                 <Pressable
@@ -137,7 +123,6 @@ export default function VocabularyCategories({
                   style={({ pressed }) => [
                     styles.card,
                     {
-                      width: `${100 / columns - 2}%`,
                       backgroundColor:
                         CARD_COLORS[index % CARD_COLORS.length],
                     },
@@ -163,7 +148,6 @@ export default function VocabularyCategories({
                     <Text style={styles.exploreText}>
                       Explore words
                     </Text>
-
                     <View style={styles.cardDot} />
                   </View>
                 </Pressable>
@@ -184,48 +168,8 @@ const styles = StyleSheet.create({
 
   content: {
     paddingHorizontal: 18,
-    paddingTop: 20,
+    paddingTop: 16,
     paddingBottom: 40,
-  },
-
-  center: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-    backgroundColor: C.bg,
-  },
-
-  message: {
-    marginTop: 12,
-    color: C.text,
-    fontSize: 14,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-
-  error: {
-    color: C.pink,
-    fontSize: 14,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-
-  headingContainer: {
-    marginBottom: 28,
-  },
-
-  heading: {
-    color: C.white,
-    fontSize: 25,
-    fontWeight: "900",
-  },
-
-  subheading: {
-    color: C.muted,
-    fontSize: 14,
-    fontWeight: "600",
-    marginTop: 7,
   },
 
   topicSection: {
@@ -277,11 +221,12 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "flex-start",
-    gap: 12,
+    justifyContent: "space-between",
+    rowGap: 13,
   },
 
   card: {
+    width: "48.5%",
     minHeight: 125,
     borderRadius: 17,
     padding: 13,
@@ -293,7 +238,6 @@ const styles = StyleSheet.create({
   cardPressed: {
     borderColor: C.cyan,
     opacity: 0.85,
-    transform: [{ scale: 0.98 }],
   },
 
   cardTop: {
@@ -339,5 +283,28 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
     backgroundColor: C.purple,
+  },
+
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+    backgroundColor: C.bg,
+  },
+
+  message: {
+    marginTop: 12,
+    color: C.text,
+    fontSize: 14,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+
+  error: {
+    color: C.pink,
+    fontSize: 14,
+    fontWeight: "600",
+    textAlign: "center",
   },
 });
