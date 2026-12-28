@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -49,6 +50,28 @@ const WordDetails: React.FC<WordDetailsProps> = ({
       </TouchableOpacity>
 
       <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Vocabulary Image */}
+        <View style={styles.imageContainer}>
+          {word.imageUri ? (
+            <Image
+              source={{ uri: word.imageUri }}
+              style={styles.wordImage}
+              resizeMode="contain"
+            />
+          ) : (
+            <View style={styles.imagePlaceholder}>
+              <Ionicons
+                name="image-outline"
+                size={48}
+                color="#BD477F"
+              />
+              <Text style={styles.placeholderText}>
+                Image coming soon
+              </Text>
+            </View>
+          )}
+        </View>
+
         <View style={styles.hero}>
           <Text style={styles.eyebrow}>ENGLISH WORD</Text>
           <Text style={styles.englishWord}>{word.englishWord}</Text>
@@ -173,6 +196,31 @@ const styles = StyleSheet.create({
     color: "#BD477F",
     fontSize: 14,
     fontWeight: "700",
+  },
+  imageContainer: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 22,
+    height: 240,
+    marginBottom: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#F0D9EC",
+  },
+  wordImage: {
+    width: "100%",
+    height: "100%",
+  },
+  imagePlaceholder: {
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  placeholderText: {
+    color: "#BD477F",
+    fontSize: 13,
+    fontWeight: "600",
   },
   hero: {
     backgroundColor: "#FFFFFF",

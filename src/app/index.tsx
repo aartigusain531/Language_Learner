@@ -27,6 +27,7 @@ const C = {
 
 const logo = require("../../assets/images/splash.png");
 
+// STAR BACKGROUND
 function Stars() {
   const stars = [
     { top: "8%", left: "12%", size: 15 },
@@ -61,6 +62,7 @@ function Stars() {
   );
 }
 
+// PLANET
 function Planet({ size = 120 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 130 130">
@@ -74,7 +76,9 @@ function Planet({ size = 120 }: { size?: number }) {
         strokeWidth="2"
         transform="rotate(-25 65 65)"
       />
+
       <Circle cx="65" cy="65" r="35" fill={C.purple} />
+
       <Circle
         cx="53"
         cy="51"
@@ -86,6 +90,7 @@ function Planet({ size = 120 }: { size?: number }) {
   );
 }
 
+// LANGUAGE CARD
 function LanguageCard({
   flag,
   title,
@@ -100,6 +105,7 @@ function LanguageCard({
   return (
     <View style={[styles.languageCard, style]}>
       <Text style={styles.flag}>{flag}</Text>
+
       <View>
         <Text style={styles.cardTitle}>{title}</Text>
         <Text style={styles.cardSubtitle}>{language}</Text>
@@ -108,6 +114,7 @@ function LanguageCard({
   );
 }
 
+// HOME SCREEN
 export default function HomeScreen() {
   const { width } = useWindowDimensions();
 
@@ -180,6 +187,7 @@ export default function HomeScreen() {
             >
               <View style={styles.label}>
                 <View style={styles.labelDot} />
+
                 <Text style={styles.labelText}>
                   YOUR LANGUAGE ADVENTURE STARTS HERE
                 </Text>
@@ -194,11 +202,13 @@ export default function HomeScreen() {
                       : isTablet
                       ? 53
                       : 37,
+
                     lineHeight: isDesktop
                       ? 70
                       : isTablet
                       ? 64
                       : 47,
+
                     textAlign: isDesktop ? "left" : "center",
                   },
                 ]}
@@ -239,6 +249,7 @@ export default function HomeScreen() {
                   <Text style={styles.primaryText}>
                     Start Your Journey
                   </Text>
+
                   <Text style={styles.arrow}>→</Text>
                 </TouchableOpacity>
 
@@ -282,6 +293,7 @@ export default function HomeScreen() {
                 <Planet size={isMobile ? 120 : 190} />
               </View>
 
+              {/* MASCOT */}
               <Image
                 source={logo}
                 resizeMode="contain"
@@ -296,6 +308,7 @@ export default function HomeScreen() {
                 <Planet size={isMobile ? 65 : 95} />
               </View>
 
+              {/* LANGUAGE CARDS */}
               <LanguageCard
                 flag="🇬🇧"
                 title="Hello!"
@@ -339,6 +352,7 @@ export default function HomeScreen() {
   );
 }
 
+// STYLES
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
@@ -362,6 +376,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  // STARS
   stars: {
     position: "absolute",
     top: 0,
@@ -378,6 +393,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 12,
   },
 
+  // BACKGROUND GLOWS
   glowOne: {
     position: "absolute",
     width: 320,
@@ -411,6 +427,7 @@ const styles = StyleSheet.create({
     left: "20%",
   },
 
+  // HEADER
   header: {
     width: "100%",
     minHeight: 78,
@@ -461,6 +478,7 @@ const styles = StyleSheet.create({
     color: C.white,
   },
 
+  // HERO
   hero: {
     width: "100%",
     maxWidth: 1240,
@@ -546,6 +564,7 @@ const styles = StyleSheet.create({
     maxWidth: 470,
   },
 
+  // ILLUSTRATION
   illustration: {
     maxWidth: 650,
     alignSelf: "center",
@@ -569,6 +588,7 @@ const styles = StyleSheet.create({
     opacity: 0.65,
   },
 
+  // LANGUAGE CARDS
   languageCard: {
     position: "absolute",
     zIndex: 5,
@@ -618,6 +638,7 @@ const styles = StyleSheet.create({
     bottom: "0%",
   },
 
+  // ACTION BUTTONS
   actions: {
     width: "100%",
     maxWidth: 440,
@@ -674,6 +695,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+  // TAGLINE
   tagline: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -702,6 +724,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
 
+  // FOOTER
   footer: {
     width: "100%",
     backgroundColor: "#11113B",
