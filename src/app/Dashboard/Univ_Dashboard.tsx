@@ -10,11 +10,11 @@ import {
   useWindowDimensions,
   StatusBar,
   Switch,
+  Alert,
 } from "react-native";
 
 import { useLocalSearchParams, router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-
 import VocabularyScreen from "../../features/vocabulary/components/VocabularyScreen";
 
 const C = {
@@ -117,6 +117,7 @@ function getParam(
   return value || fallback;
 }
 
+// SIDEBAR
 function Sidebar({
   active,
   onSelect,
@@ -137,9 +138,7 @@ function Sidebar({
 
         <View style={{ flex: 1 }}>
           <Text style={styles.brandName}>Language Galaxy</Text>
-          <Text style={styles.brandCaption}>
-            YOUR LEARNING UNIVERSE
-          </Text>
+          <Text style={styles.brandCaption}>YOUR LEARNING UNIVERSE</Text>
         </View>
 
         {collapsed && (
@@ -190,9 +189,7 @@ function Sidebar({
       </ScrollView>
 
       <View style={styles.sidebarBottom}>
-        <Text style={styles.sidebarBottomTitle}>
-          Keep exploring ✨
-        </Text>
+        <Text style={styles.sidebarBottomTitle}>Keep exploring ✨</Text>
         <Text style={styles.sidebarBottomText}>
           Every new word takes you somewhere.
         </Text>
@@ -201,6 +198,7 @@ function Sidebar({
   );
 }
 
+// SECTION TITLE
 function SectionTitle({
   title,
   subtitle,
@@ -216,6 +214,7 @@ function SectionTitle({
   );
 }
 
+// ACTIVITY GRAPH - USED ON PROGRESS PAGE
 function ActivityGraph() {
   return (
     <View style={styles.panel}>
@@ -256,19 +255,16 @@ function ActivityGraph() {
       <View style={styles.graphFooter}>
         <View style={styles.graphLegend}>
           <View style={styles.legendDot} />
-          <Text style={styles.graphFooterText}>
-            Learning activity
-          </Text>
+          <Text style={styles.graphFooterText}>Learning activity</Text>
         </View>
 
-        <Text style={styles.graphFooterText}>
-          Demo activity data
-        </Text>
+        <Text style={styles.graphFooterText}>Demo activity data</Text>
       </View>
     </View>
   );
 }
 
+// SKILL PROGRESS - USED ON PROGRESS PAGE
 function SkillProgress() {
   const skills = [
     { name: "Vocabulary", value: 65, color: C.cyan },
@@ -280,9 +276,7 @@ function SkillProgress() {
   return (
     <View style={styles.panel}>
       <Text style={styles.panelTitle}>Your skills</Text>
-      <Text style={styles.panelSubtitle}>
-        Keep growing every day
-      </Text>
+      <Text style={styles.panelSubtitle}>Keep growing every day</Text>
 
       {skills.map((skill) => (
         <View key={skill.name} style={styles.skillRow}>
@@ -308,6 +302,7 @@ function SkillProgress() {
   );
 }
 
+// LEARNING CARD
 function LearningCard({
   item,
   onPress,
@@ -341,6 +336,7 @@ function LearningCard({
   );
 }
 
+// MAIN DASHBOARD
 export default function Univ_Dashboard() {
   const { width } = useWindowDimensions();
   const params = useLocalSearchParams();
@@ -350,8 +346,10 @@ export default function Univ_Dashboard() {
 
   const [active, setActive] = useState("Dashboard");
   const [drawerOpen, setDrawerOpen] = useState(false);
+
   const [notifications, setNotifications] = useState(true);
   const [reminders, setReminders] = useState(true);
+  const [darkAppearance, setDarkAppearance] = useState(true);
 
   const language = getParam(params.language, "English");
   const level = getParam(params.level, "Beginner");
@@ -375,13 +373,12 @@ export default function Univ_Dashboard() {
     setDrawerOpen(false);
   };
 
+  // DASHBOARD CONTENT
   const renderDashboard = () => (
     <>
       <View style={styles.hero}>
         <View style={styles.heroTextArea}>
-          <Text style={styles.heroEyebrow}>
-            YOUR LEARNING JOURNEY
-          </Text>
+          <Text style={styles.heroEyebrow}>YOUR LEARNING JOURNEY</Text>
 
           <Text style={styles.heroTitle}>
             Hello, {name.split(" ")[0]}! 👋
@@ -467,34 +464,10 @@ export default function Univ_Dashboard() {
           />
         ))}
       </View>
-
-      <View style={styles.twoColumn}>
-        <View style={{ flex: 1.2, minWidth: 280 }}>
-          <ActivityGraph />
-        </View>
-
-        <View style={{ flex: 1, minWidth: 260 }}>
-          <SkillProgress />
-        </View>
-      </View>
-
-      <View style={styles.goalPanel}>
-        <View style={styles.goalIcon}>
-          <Ionicons name="rocket-outline" size={23} color={C.purple} />
-        </View>
-
-        <View style={{ flex: 1 }}>
-          <Text style={styles.panelTitle}>Your learning goals</Text>
-          <Text style={styles.panelSubtitle}>
-            {goals.length
-              ? goals.join(" • ")
-              : "Keep exploring and discover your goals."}
-          </Text>
-        </View>
-      </View>
     </>
   );
 
+  // PROGRESS PAGE
   const renderProgress = () => (
     <>
       <SectionTitle
@@ -516,68 +489,149 @@ export default function Univ_Dashboard() {
       </View>
 
       <ActivityGraph />
+
       <View style={{ height: 18 }} />
+
       <SkillProgress />
     </>
   );
 
+  // SETTINGS PAGE - OPTION 1
   const renderSettings = () => (
     <>
-      <SectionTitle
-        title="Settings"
-        subtitle="Manage your profile and preferences."
-      />
+      <View style={styles.settingsIntro}>
+        <View>
+          <Text style={styles.settingsEyebrow}>ACCOUNT & PREFERENCES</Text>
+          <Text style={styles.settingsMainTitle}>Your account</Text>
+          <Text style={styles.settingsDescription}>
+            Manage your profile, learning setup and app preferences.
+          </Text>
+        </View>
 
-      <View style={styles.panel}>
-        <Text style={styles.panelTitle}>Your profile</Text>
+        <View style={styles.settingsTitleIcon}>
+          <Ionicons name="settings-outline" size={25} color={C.cyan} />
+        </View>
+      </View>
 
-        <View style={styles.profileRow}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {name.charAt(0).toUpperCase()}
+      {/* MY PROFILE */}
+      <View style={styles.settingsCard}>
+        <View style={styles.settingsCardHeading}>
+          <View style={styles.settingsHeadingIcon}>
+            <Ionicons name="person-outline" size={18} color={C.cyan} />
+          </View>
+          <Text style={styles.settingsCardTitle}>My Profile</Text>
+        </View>
+
+        <View style={styles.myProfileRow}>
+          <View style={styles.profileAvatarLarge}>
+            <Text style={styles.profileAvatarLargeText}>
+              {name.trim().charAt(0).toUpperCase() || "L"}
             </Text>
           </View>
 
           <View style={{ flex: 1 }}>
-            <Text style={styles.profileName}>{name}</Text>
-            <Text style={styles.profileEmail}>{email}</Text>
+            <Text style={styles.myProfileName}>{name}</Text>
+            <Text style={styles.myProfileEmail}>{email}</Text>
+
+            <View style={styles.learnerBadge}>
+              <Ionicons name="sparkles" size={11} color={C.yellow} />
+              <Text style={styles.learnerBadgeText}>Galaxy Learner</Text>
+            </View>
           </View>
 
           <Ionicons
-            name="person-circle-outline"
-            size={25}
-            color={C.cyan}
+            name="checkmark-circle"
+            size={22}
+            color={C.green}
           />
         </View>
 
-        <View style={styles.profileDivider} />
+        <TouchableOpacity
+          style={styles.editProfileRow}
+          activeOpacity={0.8}
+          onPress={() => router.push("/profile" as any)}
+        >
+          <View style={styles.editProfileIcon}>
+            <Ionicons name="create-outline" size={18} color={C.cyan} />
+          </View>
 
-        <View style={styles.profileDetail}>
-          <Text style={styles.detailLabel}>Learning language</Text>
-          <Text style={styles.detailValue}>{language}</Text>
-        </View>
+          <Text style={styles.editProfileText}>Edit profile</Text>
 
-        <View style={styles.profileDetail}>
-          <Text style={styles.detailLabel}>Current level</Text>
-          <Text style={styles.detailValue}>{level}</Text>
-        </View>
+          <Ionicons name="chevron-forward" size={18} color={C.muted} />
+        </TouchableOpacity>
       </View>
 
-      <View style={[styles.panel, { marginTop: 16 }]}>
-        <Text style={styles.panelTitle}>Preferences</Text>
+      {/* LEARNING PREFERENCES */}
+      <View style={styles.settingsCard}>
+        <View style={styles.settingsCardHeading}>
+          <View style={[styles.settingsHeadingIcon, { backgroundColor: "#30264F" }]}>
+            <Ionicons name="school-outline" size={18} color={C.purple} />
+          </View>
 
-        <View style={styles.settingRow}>
-          <View style={styles.settingIcon}>
-            <Ionicons
-              name="notifications-outline"
-              size={20}
-              color={C.cyan}
-            />
+          <View>
+            <Text style={styles.settingsCardTitle}>Learning Preferences</Text>
+            <Text style={styles.settingsCardSubtitle}>
+              Your current learning setup
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.learningPreferenceRow}>
+          <View style={styles.preferenceIconBox}>
+            <Ionicons name="globe-outline" size={20} color={C.cyan} />
           </View>
 
           <View style={{ flex: 1 }}>
-            <Text style={styles.settingTitle}>Notifications</Text>
-            <Text style={styles.settingSubtitle}>
+            <Text style={styles.preferenceTitle}>Learning language</Text>
+            <Text style={styles.preferenceDescription}>
+              Your selected language
+            </Text>
+          </View>
+
+          <Text style={styles.preferenceSelected}>{language}</Text>
+        </View>
+
+        <View style={styles.settingsDivider} />
+
+        <View style={styles.learningPreferenceRow}>
+          <View style={[styles.preferenceIconBox, { backgroundColor: "#30264F" }]}>
+            <Ionicons name="ribbon-outline" size={20} color={C.purple} />
+          </View>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.preferenceTitle}>Current level</Text>
+            <Text style={styles.preferenceDescription}>
+              Your learning level
+            </Text>
+          </View>
+
+          <Text style={styles.preferenceSelected}>{level}</Text>
+        </View>
+      </View>
+
+      {/* APP PREFERENCES */}
+      <View style={styles.settingsCard}>
+        <View style={styles.settingsCardHeading}>
+          <View style={[styles.settingsHeadingIcon, { backgroundColor: "#39243E" }]}>
+            <Ionicons name="options-outline" size={18} color={C.pink} />
+          </View>
+
+          <View>
+            <Text style={styles.settingsCardTitle}>App Preferences</Text>
+            <Text style={styles.settingsCardSubtitle}>
+              Customize your experience
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.appPreferenceRow}>
+          <View style={styles.appPreferenceIcon}>
+            <Ionicons name="notifications-outline" size={19} color={C.cyan} />
+          </View>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.preferenceTitle}>Notifications</Text>
+            <Text style={styles.preferenceDescription}>
               Receive learning updates
             </Text>
           </View>
@@ -590,18 +644,14 @@ export default function Univ_Dashboard() {
           />
         </View>
 
-        <View style={styles.settingRow}>
-          <View style={styles.settingIcon}>
-            <Ionicons
-              name="alarm-outline"
-              size={20}
-              color={C.pink}
-            />
+        <View style={styles.appPreferenceRow}>
+          <View style={[styles.appPreferenceIcon, { backgroundColor: "#39243E" }]}>
+            <Ionicons name="alarm-outline" size={19} color={C.pink} />
           </View>
 
           <View style={{ flex: 1 }}>
-            <Text style={styles.settingTitle}>Daily reminders</Text>
-            <Text style={styles.settingSubtitle}>
+            <Text style={styles.preferenceTitle}>Study reminders</Text>
+            <Text style={styles.preferenceDescription}>
               Remember your daily practice
             </Text>
           </View>
@@ -613,18 +663,100 @@ export default function Univ_Dashboard() {
             thumbColor={C.white}
           />
         </View>
+
+        <View style={styles.appPreferenceRow}>
+          <View style={[styles.appPreferenceIcon, { backgroundColor: "#30264F" }]}>
+            <Ionicons name="moon-outline" size={19} color={C.purple} />
+          </View>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.preferenceTitle}>Dark appearance</Text>
+            <Text style={styles.preferenceDescription}>
+              Use the dark galaxy theme
+            </Text>
+          </View>
+
+          <Switch
+            value={darkAppearance}
+            onValueChange={setDarkAppearance}
+            trackColor={{ false: C.border, true: C.purple }}
+            thumbColor={C.white}
+          />
+        </View>
       </View>
 
+      {/* ACCOUNT & SECURITY */}
+      <View style={styles.settingsCard}>
+        <View style={styles.settingsCardHeading}>
+          <View style={[styles.settingsHeadingIcon, { backgroundColor: "#39243E" }]}>
+            <Ionicons
+              name="shield-checkmark-outline"
+              size={18}
+              color={C.pink}
+            />
+          </View>
+
+          <View>
+            <Text style={styles.settingsCardTitle}>Account & Security</Text>
+            <Text style={styles.settingsCardSubtitle}>
+              Manage your account access
+            </Text>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={styles.securityRow}
+          onPress={() =>
+            Alert.alert(
+              "Change password",
+              "Password management is not connected yet."
+            )
+          }
+        >
+          <Ionicons name="lock-closed-outline" size={19} color={C.text} />
+          <Text style={styles.securityText}>Change password</Text>
+          <Ionicons name="chevron-forward" size={18} color={C.muted} />
+        </TouchableOpacity>
+
+        <View style={styles.settingsDivider} />
+
+        <TouchableOpacity
+          style={styles.securityRow}
+          onPress={() =>
+            Alert.alert(
+              "Privacy & Security",
+              "Privacy settings are coming soon."
+            )
+          }
+        >
+          <Ionicons name="shield-outline" size={19} color={C.text} />
+          <Text style={styles.securityText}>Privacy & security</Text>
+          <Ionicons name="chevron-forward" size={18} color={C.muted} />
+        </TouchableOpacity>
+      </View>
+
+      {/* LOGOUT */}
       <TouchableOpacity
-        style={styles.logoutButton}
-        onPress={() => router.replace("/Login" as any)}
+        style={styles.settingsLogout}
+        activeOpacity={0.8}
+        onPress={() =>
+          Alert.alert("Log out", "Are you sure you want to log out?", [
+            { text: "Cancel", style: "cancel" },
+            {
+              text: "Log out",
+              style: "destructive",
+              onPress: () => router.replace("/Login" as any),
+            },
+          ])
+        }
       >
-        <Ionicons name="log-out-outline" size={19} color={C.pink} />
-        <Text style={styles.logoutText}>Log out</Text>
+        <Ionicons name="log-out-outline" size={20} color={C.pink} />
+        <Text style={styles.settingsLogoutText}>Log out</Text>
       </TouchableOpacity>
     </>
   );
 
+  // COMING SOON
   const renderComingSoon = (title: string) => (
     <View style={styles.comingSoon}>
       <Ionicons name="planet-outline" size={48} color={C.purple} />
@@ -639,13 +771,12 @@ export default function Univ_Dashboard() {
         style={styles.backDashboard}
         onPress={() => setActive("Dashboard")}
       >
-        <Text style={styles.backDashboardText}>
-          Back to dashboard
-        </Text>
+        <Text style={styles.backDashboardText}>Back to dashboard</Text>
       </TouchableOpacity>
     </View>
   );
 
+  // CONTENT ROUTING
   const renderContent = () => {
     switch (active) {
       case "Dashboard":
@@ -700,9 +831,7 @@ export default function Univ_Dashboard() {
 
               <View style={styles.mobileBrand}>
                 <Text style={styles.mobileBrandEmoji}>👽</Text>
-                <Text style={styles.mobileBrandText}>
-                  Language Galaxy
-                </Text>
+                <Text style={styles.mobileBrandText}>Language Galaxy</Text>
               </View>
 
               <TouchableOpacity
@@ -785,6 +914,7 @@ export default function Univ_Dashboard() {
   );
 }
 
+// STYLES
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -986,6 +1116,8 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginTop: 3,
   },
+
+  // DASHBOARD
   hero: {
     minHeight: 205,
     backgroundColor: "#151D43",
@@ -1167,12 +1299,8 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
   },
-  twoColumn: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 15,
-    marginBottom: 17,
-  },
+
+  // PROGRESS
   panel: {
     flex: 1,
     minWidth: 0,
@@ -1289,114 +1417,223 @@ const styles = StyleSheet.create({
     height: "100%",
     borderRadius: 10,
   },
-  goalPanel: {
-    backgroundColor: C.panel,
-    borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 16,
-    padding: 17,
+
+  // SETTINGS - OPTION 1
+  settingsIntro: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 13,
+    justifyContent: "space-between",
+    marginBottom: 22,
   },
-  goalIcon: {
-    width: 43,
-    height: 43,
-    borderRadius: 13,
-    backgroundColor: "#29224D",
-    alignItems: "center",
-    justifyContent: "center",
+  settingsEyebrow: {
+    color: C.cyan,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1.7,
+    marginBottom: 8,
   },
-  profileRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 13,
-    marginTop: 20,
-  },
-  avatar: {
-    width: 54,
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: "#30265E",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarText: {
+  settingsMainTitle: {
     color: C.white,
-    fontSize: 22,
+    fontSize: 25,
     fontWeight: "900",
   },
-  profileName: {
-    color: C.white,
-    fontSize: 15,
-    fontWeight: "800",
-  },
-  profileEmail: {
+  settingsDescription: {
     color: C.muted,
     fontSize: 11,
-    marginTop: 5,
+    marginTop: 6,
   },
-  profileDivider: {
-    height: 1,
-    backgroundColor: C.border,
-    marginVertical: 19,
+  settingsTitleIcon: {
+    width: 47,
+    height: 47,
+    borderRadius: 15,
+    backgroundColor: "#202747",
+    borderWidth: 1,
+    borderColor: C.border,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  profileDetail: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 14,
-    gap: 10,
+  settingsCard: {
+    backgroundColor: C.panel,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: C.border,
+    padding: 19,
+    marginBottom: 16,
   },
-  detailLabel: {
-    color: C.muted,
-    fontSize: 12,
-  },
-  detailValue: {
-    color: C.white,
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  settingRow: {
+  settingsCardHeading: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    marginTop: 20,
+    marginBottom: 20,
   },
-  settingIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    backgroundColor: "#222B4D",
+  settingsHeadingIcon: {
+    width: 39,
+    height: 39,
+    borderRadius: 12,
+    backgroundColor: "#202D4B",
     alignItems: "center",
     justifyContent: "center",
   },
-  settingTitle: {
+  settingsCardTitle: {
     color: C.white,
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 14,
+    fontWeight: "800",
   },
-  settingSubtitle: {
+  settingsCardSubtitle: {
     color: C.muted,
     fontSize: 10,
     marginTop: 4,
   },
-  logoutButton: {
+  myProfileRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingBottom: 20,
+  },
+  profileAvatarLarge: {
+    width: 65,
+    height: 65,
+    borderRadius: 20,
+    backgroundColor: "#30265E",
+    borderWidth: 1,
+    borderColor: C.purple,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  profileAvatarLargeText: {
+    color: C.white,
+    fontSize: 27,
+    fontWeight: "900",
+  },
+  myProfileName: {
+    color: C.white,
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  myProfileEmail: {
+    color: C.muted,
+    fontSize: 11,
+    marginTop: 5,
+  },
+  learnerBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 5,
+    backgroundColor: "#302B42",
+    borderRadius: 20,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    marginTop: 8,
+  },
+  learnerBadgeText: {
+    color: C.yellow,
+    fontSize: 9,
+    fontWeight: "700",
+  },
+  editProfileRow: {
+    borderTopWidth: 1,
+    borderTopColor: C.border,
+    paddingTop: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+  },
+  editProfileIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: "#202D4B",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  editProfileText: {
+    flex: 1,
+    color: C.cyan,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  learningPreferenceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 8,
+  },
+  preferenceIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: "#202D4B",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  preferenceTitle: {
+    color: C.white,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  preferenceDescription: {
+    color: C.muted,
+    fontSize: 10,
+    marginTop: 4,
+  },
+  preferenceSelected: {
+    color: C.cyan,
+    fontSize: 12,
+    fontWeight: "800",
+    textAlign: "right",
+  },
+  settingsDivider: {
+    height: 1,
+    backgroundColor: C.border,
+    marginVertical: 13,
+  },
+  appPreferenceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 10,
+  },
+  appPreferenceIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#202D4B",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  securityRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+    paddingVertical: 10,
+  },
+  securityText: {
+    flex: 1,
+    color: C.text,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  settingsLogout: {
+    minHeight: 50,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 9,
-    padding: 15,
+    gap: 10,
+    borderRadius: 13,
+    backgroundColor: "#24182E",
     borderWidth: 1,
     borderColor: "#59304D",
-    backgroundColor: "#24182E",
-    borderRadius: 12,
-    marginTop: 17,
+    marginTop: 2,
+    marginBottom: 18,
   },
-  logoutText: {
+  settingsLogoutText: {
     color: C.pink,
-    fontWeight: "700",
     fontSize: 12,
+    fontWeight: "800",
   },
+
+  // COMING SOON
   comingSoon: {
     minHeight: 350,
     alignItems: "center",

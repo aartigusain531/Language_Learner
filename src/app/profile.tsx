@@ -20,7 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 const C = {
   bg: "#080B20",
   panel: "#111831",
-  card: "#171F3D",
+  card: "#192341",
   purple: "#9272FF",
   cyan: "#55DDF5",
   pink: "#F18CCB",
@@ -42,6 +42,8 @@ export default function ProfileScreen() {
   const [goals, setGoals] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [originalName, setOriginalName] = useState("");
+  const [originalEmail, setOriginalEmail] = useState("");
 
   useEffect(() => {
     loadProfile();
@@ -59,8 +61,13 @@ export default function ProfileScreen() {
 
       const data = Object.fromEntries(values);
 
-      setName(data.userName || "Language Learner");
-      setEmail(data.userEmail || "Add your email");
+      const savedName = data.userName || "Language Learner";
+      const savedEmail = data.userEmail || "Add your email";
+
+      setName(savedName);
+      setEmail(savedEmail);
+      setOriginalName(savedName);
+      setOriginalEmail(savedEmail);
       setLanguage(data.selectedLanguage || "English");
       setLevel(data.selectedLevel || "Beginner");
 
@@ -87,16 +94,30 @@ export default function ProfileScreen() {
     }
 
     try {
+      const updatedName = name.trim();
+      const updatedEmail = email.trim();
+
       await AsyncStorage.multiSet([
-        ["userName", name.trim()],
-        ["userEmail", email.trim()],
+        ["userName", updatedName],
+        ["userEmail", updatedEmail],
       ]);
 
+      setName(updatedName);
+      setEmail(updatedEmail);
+      setOriginalName(updatedName);
+      setOriginalEmail(updatedEmail);
       setEditing(false);
+
       Alert.alert("Success", "Your profile has been updated.");
     } catch {
       Alert.alert("Error", "Unable to save your profile.");
     }
+  };
+
+  const cancelEditing = () => {
+    setName(originalName);
+    setEmail(originalEmail);
+    setEditing(false);
   };
 
   const handleLogout = () => {
@@ -106,10 +127,7 @@ export default function ProfileScreen() {
         text: "Log out",
         style: "destructive",
         onPress: async () => {
-          await AsyncStorage.multiRemove([
-            "userName",
-            "userEmail",
-          ]);
+          await AsyncStorage.multiRemove(["userName", "userEmail"]);
           router.replace("/Login");
         },
       },
@@ -120,7 +138,7 @@ export default function ProfileScreen() {
     return (
       <SafeAreaView style={styles.loading}>
         <ActivityIndicator size="large" color={C.cyan} />
-        <Text style={styles.loadingText}>Loading profile...</Text>
+        <Text style={styles.loadingText}>Loading your profile...</Text>
       </SafeAreaView>
     );
   }
@@ -139,7 +157,7 @@ export default function ProfileScreen() {
         ]}
       >
         {/* HEADER */}
-        <View style={styles.header}>
+        <View style={styles.topBar}>
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => router.back()}
@@ -150,81 +168,95 @@ export default function ProfileScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.pageTitle}>My Profile</Text>
             <Text style={styles.pageSubtitle}>
-              Manage your personal information and learning preferences.
+              Manage your account and learning journey
             </Text>
+          </View>
+
+          <View style={styles.headerIcon}>
+            <Ionicons name="person-circle-outline" size={23} color={C.cyan} />
           </View>
         </View>
 
-        {/* PROFILE BANNER */}
-        <View style={styles.profileBanner}>
-          <View style={styles.profileMain}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{initial}</Text>
+        {/* PROFILE HERO */}
+        <View style={styles.heroCard}>
+          <View style={styles.heroGlow} />
+
+          <View style={styles.heroContent}>
+            <View style={styles.avatarWrapper}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{initial}</Text>
+              </View>
+              <View style={styles.avatarStatus} />
             </View>
 
-            <View style={styles.profileIdentity}>
-              <Text style={styles.profileLabel}>MY ACCOUNT</Text>
+            <View style={styles.heroDetails}>
+              <Text style={styles.heroEyebrow}>YOUR ACCOUNT</Text>
+              <Text style={styles.heroName}>{name}</Text>
+              <Text style={styles.heroEmail}>{email}</Text>
 
-              <Text style={styles.profileName}>{name}</Text>
+              <View style={styles.heroTags}>
+                <View style={styles.heroTag}>
+                  <Ionicons name="globe-outline" size={13} color={C.cyan} />
+                  <Text style={styles.heroTagText}>{language}</Text>
+                </View>
 
-              <Text style={styles.profileEmail}>{email}</Text>
-
-              <View style={styles.memberTag}>
-                <View style={styles.onlineDot} />
-                <Text style={styles.memberText}>Language Galaxy Learner</Text>
+                <View style={styles.heroTag}>
+                  <Ionicons name="school-outline" size={13} color={C.purple} />
+                  <Text style={styles.heroTagText}>{level}</Text>
+                </View>
               </View>
             </View>
+
+            <TouchableOpacity
+              style={styles.editButton}
+              onPress={() => editing ? cancelEditing() : setEditing(true)}
+            >
+              <Ionicons
+                name={editing ? "close-outline" : "create-outline"}
+                size={17}
+                color={C.white}
+              />
+              <Text style={styles.editButtonText}>
+                {editing ? "Cancel" : "Edit Profile"}
+              </Text>
+            </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={styles.editButton}
-            onPress={() => {
-              if (editing) {
-                saveProfile();
-              } else {
-                setEditing(true);
-              }
-            }}
-          >
-            <Ionicons
-              name={editing ? "checkmark-outline" : "create-outline"}
-              size={17}
-              color={C.white}
-            />
-            <Text style={styles.editButtonText}>
-              {editing ? "Save changes" : "Edit profile"}
-            </Text>
-          </TouchableOpacity>
+          <View style={styles.heroBottom}>
+            <View style={styles.activeIndicator} />
+            <Text style={styles.activeLabel}>Profile active</Text>
+            <View style={{ flex: 1 }} />
+            <Text style={styles.heroBrand}>LANGUAGE GALAXY</Text>
+          </View>
         </View>
 
         {/* MAIN CONTENT */}
-        <View style={[styles.mainGrid, isWide && styles.wideGrid]}>
+        <View style={[styles.mainContent, isWide && styles.mainContentWide]}>
 
           {/* LEFT COLUMN */}
-          <View style={styles.column}>
+          <View style={[styles.column, isWide && styles.leftColumn]}>
 
             {/* PERSONAL INFORMATION */}
             <View style={styles.sectionHeader}>
-              <View>
-                <Text style={styles.sectionTitle}>
-                  Personal information
-                </Text>
+              <View style={styles.sectionIcon}>
+                <Ionicons name="person-outline" size={19} color={C.cyan} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sectionTitle}>Personal information</Text>
                 <Text style={styles.sectionSubtitle}>
                   Your basic account details
                 </Text>
               </View>
-              <Ionicons name="person-outline" size={21} color={C.cyan} />
             </View>
 
-            <View style={styles.panel}>
+            <View style={styles.card}>
               <View style={styles.field}>
                 <Text style={styles.fieldLabel}>FULL NAME</Text>
-                <View style={styles.inputContainer}>
-                  <Ionicons
-                    name="person-outline"
-                    size={18}
-                    color={C.muted}
-                  />
+                <View style={[
+                  styles.inputContainer,
+                  editing && styles.inputFocused,
+                ]}>
+                  <Ionicons name="person-outline" size={18} color={C.muted} />
                   <TextInput
                     style={styles.input}
                     value={name}
@@ -233,17 +265,19 @@ export default function ProfileScreen() {
                     placeholder="Your full name"
                     placeholderTextColor={C.muted}
                   />
+                  {editing && (
+                    <Ionicons name="pencil-outline" size={15} color={C.cyan} />
+                  )}
                 </View>
               </View>
 
               <View style={styles.field}>
                 <Text style={styles.fieldLabel}>EMAIL ADDRESS</Text>
-                <View style={styles.inputContainer}>
-                  <Ionicons
-                    name="mail-outline"
-                    size={18}
-                    color={C.muted}
-                  />
+                <View style={[
+                  styles.inputContainer,
+                  editing && styles.inputFocused,
+                ]}>
+                  <Ionicons name="mail-outline" size={18} color={C.muted} />
                   <TextInput
                     style={styles.input}
                     value={email}
@@ -254,40 +288,49 @@ export default function ProfileScreen() {
                     placeholder="Your email"
                     placeholderTextColor={C.muted}
                   />
+                  {editing && (
+                    <Ionicons name="pencil-outline" size={15} color={C.cyan} />
+                  )}
                 </View>
               </View>
 
               {editing && (
-                <Text style={styles.editHint}>
-                  You can update your name and email here.
-                </Text>
+                <TouchableOpacity
+                  style={styles.saveButton}
+                  onPress={saveProfile}
+                >
+                  <Ionicons name="checkmark-circle-outline" size={19} color={C.white} />
+                  <Text style={styles.saveButtonText}>Save changes</Text>
+                </TouchableOpacity>
               )}
             </View>
 
             {/* ACCOUNT */}
             <View style={styles.sectionHeader}>
-              <View>
+              <View style={[styles.sectionIcon, styles.pinkIcon]}>
+                <Ionicons name="shield-checkmark-outline" size={19} color={C.pink} />
+              </View>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.sectionTitle}>Account</Text>
                 <Text style={styles.sectionSubtitle}>
-                  Manage your account
+                  Manage your account access
                 </Text>
               </View>
-              <Ionicons name="shield-checkmark-outline" size={21} color={C.purple} />
             </View>
 
-            <View style={styles.panel}>
-              <TouchableOpacity style={styles.accountRow}>
+            <View style={styles.card}>
+              <View style={styles.accountRow}>
                 <View style={styles.accountIcon}>
-                  <Ionicons name="lock-closed-outline" size={19} color={C.purple} />
+                  <Ionicons name="lock-closed-outline" size={19} color={C.cyan} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.accountTitle}>Password & security</Text>
+                  <Text style={styles.accountTitle}>Account security</Text>
                   <Text style={styles.accountSubtitle}>
-                    Account security options
+                    Keep your account information safe
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={C.muted} />
-              </TouchableOpacity>
+              </View>
 
               <View style={styles.divider} />
 
@@ -295,13 +338,11 @@ export default function ProfileScreen() {
                 style={styles.accountRow}
                 onPress={handleLogout}
               >
-                <View style={[styles.accountIcon, { backgroundColor: "#352039" }]}>
+                <View style={[styles.accountIcon, styles.logoutIcon]}>
                   <Ionicons name="log-out-outline" size={19} color={C.pink} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.accountTitle, { color: C.pink }]}>
-                    Log out
-                  </Text>
+                  <Text style={styles.logoutTitle}>Log out</Text>
                   <Text style={styles.accountSubtitle}>
                     Sign out of your account
                   </Text>
@@ -312,61 +353,71 @@ export default function ProfileScreen() {
           </View>
 
           {/* RIGHT COLUMN */}
-          <View style={styles.column}>
+          <View style={[styles.column, isWide && styles.rightColumn]}>
 
             {/* LEARNING PROFILE */}
             <View style={styles.sectionHeader}>
-              <View>
+              <View style={[styles.sectionIcon, styles.purpleIcon]}>
+                <Ionicons name="school-outline" size={19} color={C.purple} />
+              </View>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.sectionTitle}>Learning profile</Text>
                 <Text style={styles.sectionSubtitle}>
-                  Your language learning journey
+                  Your current learning preferences
                 </Text>
               </View>
-              <Ionicons name="school-outline" size={21} color={C.green} />
             </View>
 
-            <View style={styles.learningCard}>
-              <View style={styles.learningTop}>
+            <View style={styles.card}>
+              <View style={styles.learningBox}>
                 <View style={styles.learningIcon}>
-                  <Ionicons name="globe-outline" size={23} color={C.cyan} />
+                  <Ionicons name="language-outline" size={22} color={C.cyan} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.learningLabel}>LEARNING LANGUAGE</Text>
                   <Text style={styles.learningValue}>{language}</Text>
                 </View>
-                <Ionicons name="checkmark-circle" size={20} color={C.green} />
+                <View style={styles.verified}>
+                  <Ionicons name="checkmark" size={15} color={C.green} />
+                </View>
               </View>
+
               <View style={styles.divider} />
-              <View style={styles.learningTop}>
-                <View style={[styles.learningIcon, { backgroundColor: "#30244F" }]}>
-                  <Ionicons name="school-outline" size={23} color={C.purple} />
+
+              <View style={styles.learningBox}>
+                <View style={[styles.learningIcon, styles.levelIcon]}>
+                  <Ionicons name="ribbon-outline" size={22} color={C.purple} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.learningLabel}>CURRENT LEVEL</Text>
                   <Text style={styles.learningValue}>{level}</Text>
                 </View>
-                <Ionicons name="checkmark-circle" size={20} color={C.green} />
+                <View style={styles.verified}>
+                  <Ionicons name="checkmark" size={15} color={C.green} />
+                </View>
               </View>
             </View>
 
             {/* GOALS */}
             <View style={styles.sectionHeader}>
-              <View>
+              <View style={[styles.sectionIcon, styles.pinkIcon]}>
+                <Ionicons name="rocket-outline" size={19} color={C.pink} />
+              </View>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.sectionTitle}>Learning goals</Text>
                 <Text style={styles.sectionSubtitle}>
                   What you want to achieve
                 </Text>
               </View>
-              <Ionicons name="rocket-outline" size={21} color={C.pink} />
             </View>
 
-            <View style={styles.panel}>
+            <View style={styles.card}>
               {goals.length > 0 ? (
-                <View style={styles.goalsGrid}>
+                <View style={styles.goalsContainer}>
                   {goals.map((goal) => (
                     <View key={goal} style={styles.goalChip}>
                       <Ionicons
-                        name="checkmark-circle-outline"
+                        name="checkmark-circle"
                         size={15}
                         color={C.cyan}
                       />
@@ -375,23 +426,26 @@ export default function ProfileScreen() {
                   ))}
                 </View>
               ) : (
-                <Text style={styles.emptyText}>
-                  You haven't selected any learning goals yet.
-                </Text>
+                <View style={styles.emptyGoals}>
+                  <Ionicons name="flag-outline" size={24} color={C.muted} />
+                  <Text style={styles.emptyText}>
+                    No learning goals selected yet.
+                  </Text>
+                </View>
               )}
             </View>
 
-            {/* INFO CARD */}
-            <View style={styles.noteCard}>
-              <View style={styles.noteIcon}>
-                <Ionicons name="sparkles-outline" size={21} color={C.yellow || "#FFD27A"} />
+            {/* MOTIVATION CARD */}
+            <View style={styles.motivationCard}>
+              <View style={styles.motivationIcon}>
+                <Ionicons name="sparkles-outline" size={21} color={C.cyan} />
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.noteTitle}>Your journey, your pace.</Text>
-                <Text style={styles.noteText}>
-                  Keep learning, exploring and discovering new languages.
-                </Text>
-              </View>
+              <Text style={styles.motivationTitle}>
+                Keep exploring!
+              </Text>
+              <Text style={styles.motivationText}>
+                Every word you learn opens a new world. Keep building your language journey.
+              </Text>
             </View>
           </View>
         </View>
@@ -420,22 +474,22 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   container: {
-    paddingTop: 28,
-    paddingBottom: 35,
     width: "100%",
-    maxWidth: 1450,
+    maxWidth: 1350,
     alignSelf: "center",
+    paddingTop: 25,
+    paddingBottom: 45,
   },
-  header: {
+  topBar: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 15,
-    marginBottom: 26,
+    gap: 14,
+    marginBottom: 25,
   },
   backButton: {
     width: 43,
     height: 43,
-    borderRadius: 12,
+    borderRadius: 13,
     backgroundColor: C.panel,
     borderWidth: 1,
     borderColor: C.border,
@@ -452,30 +506,50 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 5,
   },
-  profileBanner: {
-    backgroundColor: "#151D43",
+  headerIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 13,
+    backgroundColor: C.panel,
     borderWidth: 1,
-    borderColor: "#34366B",
-    borderRadius: 20,
-    padding: 23,
-    flexDirection: "row",
+    borderColor: C.border,
     alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    gap: 18,
-    marginBottom: 30,
+    justifyContent: "center",
   },
-  profileMain: {
+
+  // HERO
+  heroCard: {
+    backgroundColor: "#151E3C",
+    borderWidth: 1,
+    borderColor: "#34416A",
+    borderRadius: 22,
+    padding: 22,
+    marginBottom: 28,
+    overflow: "hidden",
+  },
+  heroGlow: {
+    position: "absolute",
+    width: 190,
+    height: 190,
+    borderRadius: 100,
+    backgroundColor: "#30265E",
+    opacity: 0.4,
+    right: -65,
+    top: -95,
+  },
+  heroContent: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 18,
-    flex: 1,
-    minWidth: 220,
+    gap: 19,
+    flexWrap: "wrap",
+  },
+  avatarWrapper: {
+    position: "relative",
   },
   avatar: {
-    width: 78,
-    height: 78,
-    borderRadius: 25,
+    width: 91,
+    height: 91,
+    borderRadius: 29,
     backgroundColor: "#30265E",
     borderWidth: 2,
     borderColor: C.purple,
@@ -484,70 +558,108 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     color: C.white,
-    fontSize: 31,
+    fontSize: 37,
     fontWeight: "900",
   },
-  profileIdentity: {
-    flex: 1,
+  avatarStatus: {
+    position: "absolute",
+    width: 15,
+    height: 15,
+    borderRadius: 9,
+    backgroundColor: C.green,
+    borderWidth: 3,
+    borderColor: "#151E3C",
+    right: -2,
+    bottom: 3,
   },
-  profileLabel: {
+  heroDetails: {
+    flex: 1,
+    minWidth: 170,
+  },
+  heroEyebrow: {
     color: C.cyan,
     fontSize: 9,
     fontWeight: "800",
-    letterSpacing: 1.5,
+    letterSpacing: 1.8,
     marginBottom: 7,
   },
-  profileName: {
+  heroName: {
     color: C.white,
-    fontSize: 22,
+    fontSize: 23,
     fontWeight: "900",
   },
-  profileEmail: {
-    color: C.text,
+  heroEmail: {
+    color: C.muted,
     fontSize: 12,
     marginTop: 5,
   },
-  memberTag: {
+  heroTags: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 13,
+  },
+  heroTag: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 7,
-    backgroundColor: "#202747",
+    gap: 6,
+    backgroundColor: "#202C4C",
+    borderRadius: 8,
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-    marginTop: 10,
+    paddingVertical: 7,
   },
-  onlineDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 5,
-    backgroundColor: C.green,
-  },
-  memberText: {
+  heroTagText: {
     color: C.text,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: "700",
   },
   editButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: 7,
     backgroundColor: C.purple,
     borderRadius: 11,
-    paddingHorizontal: 17,
-    paddingVertical: 12,
+    paddingHorizontal: 15,
+    paddingVertical: 11,
   },
   editButtonText: {
     color: C.white,
     fontSize: 11,
     fontWeight: "800",
   },
-  mainGrid: {
+  heroBottom: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderTopWidth: 1,
+    borderTopColor: C.border,
+    marginTop: 22,
+    paddingTop: 15,
+  },
+  activeIndicator: {
+    width: 7,
+    height: 7,
+    borderRadius: 5,
+    backgroundColor: C.green,
+    marginRight: 8,
+  },
+  activeLabel: {
+    color: C.green,
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  heroBrand: {
+    color: C.muted,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1.2,
+  },
+
+  // CONTENT
+  mainContent: {
     gap: 27,
   },
-  wideGrid: {
+  mainContentWide: {
     flexDirection: "row",
     alignItems: "flex-start",
   },
@@ -555,102 +667,145 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
+  leftColumn: {
+    flex: 1,
+  },
+  rightColumn: {
+    flex: 1,
+  },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    gap: 12,
     marginBottom: 13,
-    marginTop: 5,
+    marginTop: 3,
+  },
+  sectionIcon: {
+    width: 41,
+    height: 41,
+    borderRadius: 12,
+    backgroundColor: "#202D4B",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  purpleIcon: {
+    backgroundColor: "#30264F",
+  },
+  pinkIcon: {
+    backgroundColor: "#39243E",
   },
   sectionTitle: {
     color: C.white,
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: "800",
   },
   sectionSubtitle: {
     color: C.muted,
     fontSize: 10,
-    marginTop: 5,
+    marginTop: 4,
   },
-  panel: {
+  card: {
     backgroundColor: C.panel,
     borderWidth: 1,
     borderColor: C.border,
-    borderRadius: 16,
+    borderRadius: 17,
     padding: 19,
-    marginBottom: 27,
+    marginBottom: 25,
   },
+
+  // PERSONAL DETAILS
   field: {
-    marginBottom: 20,
+    marginBottom: 17,
   },
   fieldLabel: {
     color: C.muted,
     fontSize: 9,
     fontWeight: "800",
-    letterSpacing: 1.1,
+    letterSpacing: 1,
     marginBottom: 9,
   },
   inputContainer: {
-    minHeight: 47,
+    minHeight: 49,
     backgroundColor: C.card,
-    borderRadius: 10,
     borderWidth: 1,
     borderColor: C.border,
+    borderRadius: 11,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 13,
     gap: 11,
   },
+  inputFocused: {
+    borderColor: C.purple,
+  },
   input: {
     flex: 1,
     color: C.white,
     fontSize: 12,
-    paddingVertical: 11,
+    paddingVertical: 12,
   },
-  editHint: {
-    color: C.cyan,
-    fontSize: 10,
-    marginTop: -5,
+  saveButton: {
+    minHeight: 46,
+    backgroundColor: C.purple,
+    borderRadius: 11,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 3,
   },
-  learningCard: {
-    backgroundColor: C.panel,
-    borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 16,
-    paddingHorizontal: 18,
-    marginBottom: 27,
+  saveButtonText: {
+    color: C.white,
+    fontSize: 12,
+    fontWeight: "800",
   },
-  learningTop: {
+
+  // LEARNING PROFILE
+  learningBox: {
     flexDirection: "row",
     alignItems: "center",
     gap: 13,
-    paddingVertical: 17,
+    paddingVertical: 5,
   },
   learningIcon: {
-    width: 45,
-    height: 45,
+    width: 44,
+    height: 44,
     borderRadius: 13,
     backgroundColor: "#202D4B",
     alignItems: "center",
     justifyContent: "center",
   },
+  levelIcon: {
+    backgroundColor: "#30264F",
+  },
   learningLabel: {
     color: C.muted,
     fontSize: 9,
     fontWeight: "800",
-    letterSpacing: 0.8,
+    letterSpacing: 0.7,
   },
   learningValue: {
     color: C.white,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "800",
     marginTop: 5,
+  },
+  verified: {
+    width: 27,
+    height: 27,
+    borderRadius: 9,
+    backgroundColor: "#173A3B",
+    alignItems: "center",
+    justifyContent: "center",
   },
   divider: {
     height: 1,
     backgroundColor: C.border,
+    marginVertical: 16,
   },
-  goalsGrid: {
+
+  // GOALS
+  goalsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 9,
@@ -660,6 +815,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 7,
     backgroundColor: "#202747",
+    borderWidth: 1,
+    borderColor: C.border,
     borderRadius: 9,
     paddingHorizontal: 11,
     paddingVertical: 10,
@@ -669,69 +826,84 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
   },
+  emptyGoals: {
+    alignItems: "center",
+    paddingVertical: 12,
+    gap: 9,
+  },
   emptyText: {
     color: C.muted,
     fontSize: 11,
-    lineHeight: 18,
   },
+
+  // ACCOUNT
   accountRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingVertical: 12,
+    paddingVertical: 5,
   },
   accountIcon: {
-    width: 40,
-    height: 40,
+    width: 42,
+    height: 42,
     borderRadius: 12,
-    backgroundColor: "#29264C",
+    backgroundColor: "#202D4B",
     alignItems: "center",
     justifyContent: "center",
+  },
+  logoutIcon: {
+    backgroundColor: "#39243E",
   },
   accountTitle: {
     color: C.white,
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   accountSubtitle: {
     color: C.muted,
     fontSize: 10,
-    marginTop: 4,
+    marginTop: 5,
   },
-  noteCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 13,
-    backgroundColor: "#171D3D",
-    borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 15,
-    padding: 17,
-  },
-  noteIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "#30264B",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  noteTitle: {
-    color: C.white,
+  logoutTitle: {
+    color: C.pink,
     fontSize: 12,
     fontWeight: "800",
   },
-  noteText: {
+
+  // MOTIVATION
+  motivationCard: {
+    backgroundColor: "#151D3B",
+    borderWidth: 1,
+    borderColor: "#34416A",
+    borderRadius: 17,
+    padding: 19,
+    marginBottom: 22,
+  },
+  motivationIcon: {
+    width: 39,
+    height: 39,
+    borderRadius: 12,
+    backgroundColor: "#202D4B",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 13,
+  },
+  motivationTitle: {
+    color: C.white,
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  motivationText: {
     color: C.muted,
-    fontSize: 10,
-    lineHeight: 16,
-    marginTop: 5,
+    fontSize: 11,
+    lineHeight: 18,
+    marginTop: 7,
   },
   footer: {
     color: C.muted,
     textAlign: "center",
     fontSize: 9,
     letterSpacing: 1,
-    marginTop: 35,
+    marginTop: 20,
   },
 });
