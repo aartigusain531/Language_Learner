@@ -12,16 +12,15 @@ import {
   Switch,
   Alert,
 } from "react-native";
-
 import { useLocalSearchParams, router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import VocabularyScreen from "../../features/vocabulary/components/VocabularyScreen";
-
 const C = {
   bg: "#080B20",
   sidebar: "#0D1230",
   panel: "#111831",
   card: "#151E3D",
+  cardLight: "#1B2548",
   purple: "#9272FF",
   cyan: "#55DDF5",
   pink: "#F18CCB",
@@ -38,7 +37,6 @@ const menuGroups = [
     title: "LEARN",
     items: [
       { name: "Dashboard", icon: "grid-outline" },
-      { name: "Alphabet & Sounds", icon: "text-outline" },
       { name: "Vocabulary", icon: "book-outline" },
       { name: "Grammar", icon: "create-outline" },
       { name: "Speaking", icon: "mic-outline" },
@@ -67,34 +65,32 @@ const weekData = [
 
 const learningItems = [
   {
-    title: "Alphabet & Sounds",
-    subtitle: "Learn letters, characters and pronunciation",
-    icon: "text-outline",
-    color: C.purple,
-  },
-  {
     title: "Vocabulary",
     subtitle: "Build your word power",
     icon: "book-outline",
     color: C.cyan,
+    screen: "Vocabulary",
   },
   {
     title: "Grammar",
     subtitle: "Understand sentence structure",
     icon: "create-outline",
     color: C.pink,
+    screen: "Grammar",
   },
   {
     title: "Speaking",
     subtitle: "Improve your communication",
     icon: "mic-outline",
     color: C.green,
+    screen: "Speaking",
   },
   {
     title: "Listening",
     subtitle: "Train your listening skills",
     icon: "headset-outline",
     color: C.yellow,
+    screen: "Listening",
   },
 ];
 
@@ -109,10 +105,7 @@ const languageCodeMap: Record<string, string> = {
   Hindi: "hi",
 };
 
-function getParam(
-  value: string | string[] | undefined,
-  fallback: string
-) {
+function getParam(value: string | string[] | undefined, fallback: string) {
   if (Array.isArray(value)) return value[0] || fallback;
   return value || fallback;
 }
@@ -135,12 +128,10 @@ function Sidebar({
         <View style={styles.brandIcon}>
           <Text style={styles.brandEmoji}>👽</Text>
         </View>
-
         <View style={{ flex: 1 }}>
           <Text style={styles.brandName}>Language Galaxy</Text>
           <Text style={styles.brandCaption}>YOUR LEARNING UNIVERSE</Text>
         </View>
-
         {collapsed && (
           <TouchableOpacity onPress={onClose}>
             <Ionicons name="close" size={24} color={C.white} />
@@ -152,10 +143,8 @@ function Sidebar({
         {menuGroups.map((group) => (
           <View key={group.title} style={styles.menuGroup}>
             <Text style={styles.menuHeading}>{group.title}</Text>
-
             {group.items.map((item) => {
               const selected = active === item.name;
-
               return (
                 <TouchableOpacity
                   key={item.name}
@@ -170,7 +159,6 @@ function Sidebar({
                     size={19}
                     color={selected ? C.cyan : C.text}
                   />
-
                   <Text
                     style={[
                       styles.menuText,
@@ -179,7 +167,6 @@ function Sidebar({
                   >
                     {item.name}
                   </Text>
-
                   {selected && <View style={styles.activeDot} />}
                 </TouchableOpacity>
               );
@@ -221,11 +208,8 @@ function ActivityGraph() {
       <View style={styles.panelHeader}>
         <View>
           <Text style={styles.panelTitle}>Learning activity</Text>
-          <Text style={styles.panelSubtitle}>
-            Your activity this week
-          </Text>
+          <Text style={styles.panelSubtitle}>Your activity this week</Text>
         </View>
-
         <View style={styles.weekBadge}>
           <Text style={styles.weekBadgeText}>THIS WEEK</Text>
         </View>
@@ -246,7 +230,6 @@ function ActivityGraph() {
                 ]}
               />
             </View>
-
             <Text style={styles.graphDay}>{item.day}</Text>
           </View>
         ))}
@@ -257,7 +240,10 @@ function ActivityGraph() {
           <View style={styles.legendDot} />
           <Text style={styles.graphFooterText}>Learning activity</Text>
         </View>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 1d88bbeac6e062bdedf368fe36adb919eb7d08d8
         <Text style={styles.graphFooterText}>Demo activity data</Text>
       </View>
     </View>
@@ -284,7 +270,6 @@ function SkillProgress() {
             <Text style={styles.skillName}>{skill.name}</Text>
             <Text style={styles.skillValue}>{skill.value}%</Text>
           </View>
-
           <View style={styles.progressTrack}>
             <View
               style={[
@@ -324,10 +309,8 @@ function LearningCard({
       >
         <Ionicons name={item.icon as any} size={24} color={item.color} />
       </View>
-
       <Text style={styles.learningTitle}>{item.title}</Text>
       <Text style={styles.learningSubtitle}>{item.subtitle}</Text>
-
       <View style={styles.learningBottom}>
         <Text style={styles.openText}>Explore</Text>
         <Ionicons name="arrow-forward" size={17} color={C.cyan} />
@@ -379,11 +362,13 @@ export default function Univ_Dashboard() {
       <View style={styles.hero}>
         <View style={styles.heroTextArea}>
           <Text style={styles.heroEyebrow}>YOUR LEARNING JOURNEY</Text>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 1d88bbeac6e062bdedf368fe36adb919eb7d08d8
           <Text style={styles.heroTitle}>
             Hello, {name.split(" ")[0]}! 👋
           </Text>
-
           <Text style={styles.heroDescription}>
             Ready to explore something new today?
           </Text>
@@ -393,7 +378,6 @@ export default function Univ_Dashboard() {
               <Ionicons name="globe-outline" size={14} color={C.cyan} />
               <Text style={styles.heroTagText}>{language}</Text>
             </View>
-
             <View style={styles.heroTag}>
               <Ionicons name="school-outline" size={14} color={C.pink} />
               <Text style={styles.heroTagText}>{level}</Text>
@@ -404,8 +388,12 @@ export default function Univ_Dashboard() {
         <View style={styles.heroPlanet}>
           <Text style={styles.heroAlien}>👽</Text>
           <View style={styles.heroOrbit} />
-          <Text style={styles.heroStarOne}>✦</Text>
-          <Text style={styles.heroStarTwo}>✧</Text>
+          <View style={styles.heroStarOne}>
+            <Text>✦</Text>
+          </View>
+          <View style={styles.heroStarTwo}>
+            <Text>✧</Text>
+          </View>
         </View>
       </View>
 
@@ -443,7 +431,6 @@ export default function Univ_Dashboard() {
                 color={item.color}
               />
             </View>
-
             <Text style={styles.statValue}>{item.value}</Text>
             <Text style={styles.statTitle}>{item.title}</Text>
           </View>
@@ -460,10 +447,36 @@ export default function Univ_Dashboard() {
           <LearningCard
             key={item.title}
             item={item}
-            onPress={() => selectMenu(item.title)}
+            onPress={() => selectMenu(item.screen)}
           />
         ))}
       </View>
+<<<<<<< HEAD
+=======
+
+      <View style={styles.twoColumn}>
+        <View style={{ flex: 1.2 }}>
+          <ActivityGraph />
+        </View>
+        <View style={{ flex: 1 }}>
+          <SkillProgress />
+        </View>
+      </View>
+
+      <View style={styles.goalPanel}>
+        <View style={styles.goalIcon}>
+          <Ionicons name="rocket-outline" size={23} color={C.purple} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.panelTitle}>Your learning goals</Text>
+          <Text style={styles.panelSubtitle}>
+            {goals.length
+              ? goals.join(" • ")
+              : "Keep exploring and discover your goals."}
+          </Text>
+        </View>
+      </View>
+
     </>
   );
 
@@ -476,16 +489,18 @@ export default function Univ_Dashboard() {
       />
 
       <View style={styles.statsGrid}>
-        {[
-          { value: "0", title: "Words learned" },
-          { value: "0", title: "Lessons completed" },
-          { value: "0h", title: "Time spent" },
-        ].map((item) => (
-          <View key={item.title} style={styles.statCard}>
-            <Text style={styles.statValue}>{item.value}</Text>
-            <Text style={styles.statTitle}>{item.title}</Text>
-          </View>
-        ))}
+        <View style={styles.statCard}>
+          <Text style={styles.statValue}>0</Text>
+          <Text style={styles.statTitle}>Words learned</Text>
+        </View>
+        <View style={styles.statCard}>
+          <Text style={styles.statValue}>0</Text>
+          <Text style={styles.statTitle}>Lessons completed</Text>
+        </View>
+        <View style={styles.statCard}>
+          <Text style={styles.statValue}>0h</Text>
+          <Text style={styles.statTitle}>Time spent</Text>
+        </View>
       </View>
 
       <ActivityGraph />
@@ -508,6 +523,7 @@ export default function Univ_Dashboard() {
           </Text>
         </View>
 
+<<<<<<< HEAD
         <View style={styles.settingsTitleIcon}>
           <Ionicons name="settings-outline" size={25} color={C.cyan} />
         </View>
@@ -526,9 +542,16 @@ export default function Univ_Dashboard() {
           <View style={styles.profileAvatarLarge}>
             <Text style={styles.profileAvatarLargeText}>
               {name.trim().charAt(0).toUpperCase() || "L"}
+=======
+      <View style={styles.panel}>
+        <Text style={styles.panelTitle}>Your profile</Text>
+        <View style={styles.profileRow}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>
+              {name.charAt(0).toUpperCase()}
+>>>>>>> 1d88bbeac6e062bdedf368fe36adb919eb7d08d8
             </Text>
           </View>
-
           <View style={{ flex: 1 }}>
             <Text style={styles.myProfileName}>{name}</Text>
             <Text style={styles.myProfileEmail}>{email}</Text>
@@ -538,12 +561,16 @@ export default function Univ_Dashboard() {
               <Text style={styles.learnerBadgeText}>Galaxy Learner</Text>
             </View>
           </View>
+<<<<<<< HEAD
 
           <Ionicons
             name="checkmark-circle"
             size={22}
             color={C.green}
           />
+=======
+          <Ionicons name="person-circle-outline" size={25} color={C.cyan} />
+>>>>>>> 1d88bbeac6e062bdedf368fe36adb919eb7d08d8
         </View>
 
         <TouchableOpacity
@@ -555,6 +582,7 @@ export default function Univ_Dashboard() {
             <Ionicons name="create-outline" size={18} color={C.cyan} />
           </View>
 
+<<<<<<< HEAD
           <Text style={styles.editProfileText}>Edit profile</Text>
 
           <Ionicons name="chevron-forward" size={18} color={C.muted} />
@@ -579,8 +607,25 @@ export default function Univ_Dashboard() {
         <View style={styles.learningPreferenceRow}>
           <View style={styles.preferenceIconBox}>
             <Ionicons name="globe-outline" size={20} color={C.cyan} />
-          </View>
+=======
+        <View style={styles.profileDetail}>
+          <Text style={styles.detailLabel}>Learning language</Text>
+          <Text style={styles.detailValue}>{language}</Text>
+        </View>
+        <View style={styles.profileDetail}>
+          <Text style={styles.detailLabel}>Current level</Text>
+          <Text style={styles.detailValue}>{level}</Text>
+        </View>
+      </View>
 
+      <View style={styles.panel}>
+        <Text style={styles.panelTitle}>Preferences</Text>
+
+        <View style={styles.settingRow}>
+          <View style={styles.settingIcon}>
+            <Ionicons name="notifications-outline" size={20} color={C.cyan} />
+>>>>>>> 1d88bbeac6e062bdedf368fe36adb919eb7d08d8
+          </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.preferenceTitle}>Learning language</Text>
             <Text style={styles.preferenceDescription}>
@@ -635,7 +680,6 @@ export default function Univ_Dashboard() {
               Receive learning updates
             </Text>
           </View>
-
           <Switch
             value={notifications}
             onValueChange={setNotifications}
@@ -644,18 +688,22 @@ export default function Univ_Dashboard() {
           />
         </View>
 
+<<<<<<< HEAD
         <View style={styles.appPreferenceRow}>
           <View style={[styles.appPreferenceIcon, { backgroundColor: "#39243E" }]}>
             <Ionicons name="alarm-outline" size={19} color={C.pink} />
+=======
+        <View style={styles.settingRow}>
+          <View style={styles.settingIcon}>
+            <Ionicons name="alarm-outline" size={20} color={C.pink} />
+>>>>>>> 1d88bbeac6e062bdedf368fe36adb919eb7d08d8
           </View>
-
           <View style={{ flex: 1 }}>
             <Text style={styles.preferenceTitle}>Study reminders</Text>
             <Text style={styles.preferenceDescription}>
               Remember your daily practice
             </Text>
           </View>
-
           <Switch
             value={reminders}
             onValueChange={setReminders}
@@ -756,6 +804,7 @@ export default function Univ_Dashboard() {
     </>
   );
 
+<<<<<<< HEAD
   // COMING SOON
   const renderComingSoon = (title: string) => (
     <View style={styles.comingSoon}>
@@ -777,37 +826,37 @@ export default function Univ_Dashboard() {
   );
 
   // CONTENT ROUTING
+=======
+>>>>>>> 1d88bbeac6e062bdedf368fe36adb919eb7d08d8
   const renderContent = () => {
-    switch (active) {
-      case "Dashboard":
-        return renderDashboard();
+    if (active === "Dashboard") return renderDashboard();
+    if (active === "Progress") return renderProgress();
+    if (active === "Settings") return renderSettings();
 
-      case "Progress":
-        return renderProgress();
-
-      case "Settings":
-        return renderSettings();
-
-      case "Vocabulary":
-        return (
-          <VocabularyScreen
-            languageCode={languageCode}
-            languageName={language}
-          />
-        );
-
-      case "Alphabet & Sounds":
-        return renderComingSoon("Alphabet & Sounds");
-
-      case "Grammar":
-      case "Speaking":
-      case "Listening":
-      case "Reading":
-        return renderComingSoon(active);
-
-      default:
-        return renderDashboard();
+    if (active === "Vocabulary") {
+      return (
+        <VocabularyScreen
+          languageCode={languageCode}
+          languageName={language}
+        />
+      );
     }
+
+    return (
+      <View style={styles.comingSoon}>
+        <Ionicons name="planet-outline" size={48} color={C.purple} />
+        <Text style={styles.comingSoonTitle}>{active}</Text>
+        <Text style={styles.comingSoonText}>
+          This learning section is coming soon.
+        </Text>
+        <TouchableOpacity
+          style={styles.backDashboard}
+          onPress={() => setActive("Dashboard")}
+        >
+          <Text style={styles.backDashboardText}>Back to dashboard</Text>
+        </TouchableOpacity>
+      </View>
+    );
   };
 
   return (
@@ -864,7 +913,6 @@ export default function Univ_Dashboard() {
                   Welcome to your learning universe.
                 </Text>
               </View>
-
               <TouchableOpacity
                 style={styles.topProfile}
                 onPress={() => selectMenu("Settings")}
@@ -874,7 +922,6 @@ export default function Univ_Dashboard() {
                     {name.charAt(0).toUpperCase()}
                   </Text>
                 </View>
-
                 {isDesktop && (
                   <View>
                     <Text style={styles.topProfileName}>{name}</Text>
@@ -900,7 +947,6 @@ export default function Univ_Dashboard() {
               style={styles.drawerBackdrop}
               onPress={() => setDrawerOpen(false)}
             />
-
             <Sidebar
               active={active}
               onSelect={selectMenu}
@@ -1196,25 +1242,20 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 5,
     top: 5,
-    color: C.yellow,
-    fontSize: 20,
   },
   heroStarTwo: {
     position: "absolute",
     left: 5,
     bottom: 10,
-    color: C.pink,
-    fontSize: 20,
   },
   statsGrid: {
     flexDirection: "row",
-    flexWrap: "wrap",
     gap: 12,
     marginBottom: 28,
   },
   statCard: {
     flex: 1,
-    minWidth: 100,
+    minWidth: 0,
     backgroundColor: C.panel,
     borderWidth: 1,
     borderColor: C.border,
@@ -1679,21 +1720,22 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   drawerOverlay: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    flexDirection: "row",
-    zIndex: 20,
-    elevation: 20,
-  },
-  drawerBackdrop: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.65)",
-  },
+  position: "absolute",
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+  flexDirection: "row",
+  zIndex: 20,
+  elevation: 20,
+},
+
+drawerBackdrop: {
+  position: "absolute",
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+  backgroundColor: "rgba(0, 0, 0, 0.65)",
+},
 });

@@ -25,6 +25,7 @@ const C = {
   cyan: "#55DDF5",
   pink: "#F18CCB",
   green: "#5ED6AD",
+  yellow: "#FFD27A",
   white: "#FFFFFF",
   text: "#AEB8D6",
   muted: "#7885AA",
