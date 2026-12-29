@@ -6,7 +6,7 @@ CATEGORY_ID = "basic_vocabulary"
 
 WORDS = [
     {
-        "en": "Monday", "meaning": "The first day of the working week.",
+        "en": "Monday", "access_tier": "free", "meaning": "The first day of the working week.",
         "translations": {
             "en": ("Monday", ""), "es": ("lunes", ""), "fr": ("lundi", ""),
             "ja": ("月曜日", "getsuyōbi"), "de": ("Montag", ""),
@@ -16,7 +16,7 @@ WORDS = [
         }
     },
     {
-        "en": "Tuesday", "meaning": "The day after Monday.",
+        "en": "Tuesday", "access_tier": "free", "meaning": "The day after Monday.",
         "translations": {
             "en": ("Tuesday", ""), "es": ("martes", ""), "fr": ("mardi", ""),
             "ja": ("火曜日", "kayōbi"), "de": ("Dienstag", ""),
@@ -26,7 +26,7 @@ WORDS = [
         }
     },
     {
-        "en": "Wednesday", "meaning": "The day after Tuesday.",
+        "en": "Wednesday", "access_tier": "free", "meaning": "The day after Tuesday.",
         "translations": {
             "en": ("Wednesday", ""), "es": ("miércoles", ""), "fr": ("mercredi", ""),
             "ja": ("水曜日", "suiyōbi"), "de": ("Mittwoch", ""),
@@ -36,7 +36,7 @@ WORDS = [
         }
     },
     {
-        "en": "Thursday", "meaning": "The day after Wednesday.",
+        "en": "Thursday", "access_tier": "free", "meaning": "The day after Wednesday.",
         "translations": {
             "en": ("Thursday", ""), "es": ("jueves", ""), "fr": ("jeudi", ""),
             "ja": ("木曜日", "mokuyōbi"), "de": ("Donnerstag", ""),
@@ -46,7 +46,7 @@ WORDS = [
         }
     },
     {
-        "en": "Friday", "meaning": "The day after Thursday.",
+        "en": "Friday", "access_tier": "free", "meaning": "The day after Thursday.",
         "translations": {
             "en": ("Friday", ""), "es": ("viernes", ""), "fr": ("vendredi", ""),
             "ja": ("金曜日", "kin'yōbi"), "de": ("Freitag", ""),
@@ -56,7 +56,7 @@ WORDS = [
         }
     },
     {
-        "en": "Saturday", "meaning": "The day after Friday.",
+        "en": "Saturday", "access_tier": "free", "meaning": "The day after Friday.",
         "translations": {
             "en": ("Saturday", ""), "es": ("sábado", ""), "fr": ("samedi", ""),
             "ja": ("土曜日", "doyōbi"), "de": ("Samstag", ""),
@@ -66,7 +66,7 @@ WORDS = [
         }
     },
     {
-        "en": "Sunday", "meaning": "The day after Saturday.",
+        "en": "Sunday", "access_tier": "free", "meaning": "The day after Saturday.",
         "translations": {
             "en": ("Sunday", ""), "es": ("domingo", ""), "fr": ("dimanche", ""),
             "ja": ("日曜日", "nichiyōbi"), "de": ("Sonntag", ""),
@@ -76,7 +76,7 @@ WORDS = [
         }
     },
     {
-        "en": "Weekday", "meaning": "A day from Monday to Friday.",
+        "en": "Weekday", "access_tier": "premium", "meaning": "A day from Monday to Friday.",
         "translations": {
             "en": ("Weekday", ""), "es": ("día laborable", ""), "fr": ("jour de semaine", ""),
             "ja": ("平日", "heijitsu"), "de": ("Wochentag", ""),
@@ -86,7 +86,7 @@ WORDS = [
         }
     },
     {
-        "en": "Weekend", "meaning": "Saturday and Sunday.",
+        "en": "Weekend", "access_tier": "premium", "meaning": "Saturday and Sunday.",
         "translations": {
             "en": ("Weekend", ""), "es": ("fin de semana", ""), "fr": ("week-end", ""),
             "ja": ("週末", "shūmatsu"), "de": ("Wochenende", ""),
@@ -96,7 +96,7 @@ WORDS = [
         }
     },
     {
-        "en": "Day", "meaning": "A period of 24 hours.",
+        "en": "Day", "access_tier": "premium", "meaning": "A period of 24 hours.",
         "translations": {
             "en": ("Day", ""), "es": ("día", ""), "fr": ("jour", ""),
             "ja": ("日", "hi"), "de": ("Tag", ""),
@@ -106,7 +106,7 @@ WORDS = [
         }
     },
     {
-        "en": "Today", "meaning": "The present day.",
+        "en": "Today", "access_tier": "premium", "meaning": "The present day.",
         "translations": {
             "en": ("Today", ""), "es": ("hoy", ""), "fr": ("aujourd'hui", ""),
             "ja": ("今日", "kyō"), "de": ("heute", ""),
@@ -116,7 +116,7 @@ WORDS = [
         }
     },
     {
-        "en": "Tomorrow", "meaning": "The day after today.",
+        "en": "Tomorrow", "access_tier": "premium", "meaning": "The day after today.",
         "translations": {
             "en": ("Tomorrow", ""), "es": ("mañana", ""), "fr": ("demain", ""),
             "ja": ("明日", "ashita"), "de": ("morgen", ""),
@@ -126,7 +126,7 @@ WORDS = [
         }
     },
     {
-        "en": "Yesterday", "meaning": "The day before today.",
+        "en": "Yesterday", "access_tier": "premium", "meaning": "The day before today.",
         "translations": {
             "en": ("Yesterday", ""), "es": ("ayer", ""), "fr": ("hier", ""),
             "ja": ("昨日", "kinō"), "de": ("gestern", ""),
@@ -136,7 +136,7 @@ WORDS = [
         }
     },
     {
-        "en": "Every day", "meaning": "On each day.",
+        "en": "Every day", "access_tier": "premium", "meaning": "On each day.",
         "translations": {
             "en": ("Every day", ""), "es": ("todos los días", ""), "fr": ("tous les jours", ""),
             "ja": ("毎日", "mainichi"), "de": ("jeden Tag", ""),
@@ -146,7 +146,7 @@ WORDS = [
         }
     },
     {
-        "en": "Daily", "meaning": "Happening or done every day.",
+        "en": "Daily", "access_tier": "premium", "meaning": "Happening or done every day.",
         "translations": {
             "en": ("Daily", ""), "es": ("diario", ""), "fr": ("quotidien", ""),
             "ja": ("毎日の", "mainichi no"), "de": ("täglich", ""),
@@ -156,7 +156,7 @@ WORDS = [
         }
     },
     {
-        "en": "Day off", "meaning": "A day when you do not have to work or study.",
+        "en": "Day off", "access_tier": "premium", "meaning": "A day when you do not have to work or study.",
         "translations": {
             "en": ("Day off", ""), "es": ("día libre", ""), "fr": ("jour de repos", ""),
             "ja": ("休みの日", "yasumi no hi"), "de": ("freier Tag", ""),
@@ -166,7 +166,7 @@ WORDS = [
         }
     },
     {
-        "en": "Working day", "meaning": "A day when people normally work.",
+        "en": "Working day", "access_tier": "premium", "meaning": "A day when people normally work.",
         "translations": {
             "en": ("Working day", ""), "es": ("día laborable", ""), "fr": ("jour ouvrable", ""),
             "ja": ("営業日", "eigyōbi"), "de": ("Arbeitstag", ""),
@@ -176,7 +176,7 @@ WORDS = [
         }
     },
     {
-        "en": "The day before yesterday", "meaning": "Two days before today.",
+        "en": "The day before yesterday", "access_tier": "premium", "meaning": "Two days before today.",
         "translations": {
             "en": ("The day before yesterday", ""), "es": ("anteayer", ""), "fr": ("avant-hier", ""),
             "ja": ("一昨日", "ototoi"), "de": ("vorgestern", ""),
@@ -186,7 +186,7 @@ WORDS = [
         }
     },
     {
-        "en": "The day after tomorrow", "meaning": "Two days after today.",
+        "en": "The day after tomorrow", "access_tier": "premium", "meaning": "Two days after today.",
         "translations": {
             "en": ("The day after tomorrow", ""), "es": ("pasado mañana", ""), "fr": ("après-demain", ""),
             "ja": ("明後日", "asatte"), "de": ("übermorgen", ""),
@@ -196,7 +196,7 @@ WORDS = [
         }
     },
     {
-        "en": "Next week", "meaning": "The week after the current week.",
+        "en": "Next week", "access_tier": "premium", "meaning": "The week after the current week.",
         "translations": {
             "en": ("Next week", ""), "es": ("la próxima semana", ""), "fr": ("la semaine prochaine", ""),
             "ja": ("来週", "raishū"), "de": ("nächste Woche", ""),
@@ -248,6 +248,10 @@ def main():
             ).fetchone()
 
             if existing:
+                conn.execute(
+                    "UPDATE vocabulary_concepts SET access_tier = ? WHERE id = ?",
+                    (item["access_tier"], existing["id"])
+                )
                 skipped += 1
                 continue
 
@@ -260,7 +264,7 @@ def main():
                 """,
                 (
                     item["en"], item["meaning"], CATEGORY_ID,
-                    SUBCATEGORY_ID, "A1", "free"
+                    SUBCATEGORY_ID, "A1", item["access_tier"]
                 )
             )
             concept_id = cursor.lastrowid
