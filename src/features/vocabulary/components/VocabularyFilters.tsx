@@ -10,9 +10,9 @@ import {
 import { AccessTier } from "../types/vocabulary.types";
 
 interface VocabularyFiltersProps {
-  selectedAccessTier: AccessTier | "ALL";
+  selectedAccessTier: AccessTier;
   search: string;
-  onAccessTierChange: (tier: AccessTier | "ALL") => void;
+  onAccessTierChange: (tier: AccessTier) => void;
   onSearchChange: (value: string) => void;
 }
 
@@ -37,7 +37,7 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
       <Text style={styles.label}>Access</Text>
 
       <View style={styles.optionsContainer}>
-        {(["ALL", "free", "premium"] as const).map((tier) => (
+        {(["free", "premium"] as const).map((tier) => (
           <TouchableOpacity
             key={tier}
             style={[
@@ -52,11 +52,7 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
                 selectedAccessTier === tier && styles.selectedText,
               ]}
             >
-              {tier === "ALL"
-                ? "All"
-                : tier === "free"
-                ? "Free"
-                : "Premium"}
+              {tier === "free" ? "Free" : "Premium"}
             </Text>
           </TouchableOpacity>
         ))}
