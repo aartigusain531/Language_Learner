@@ -272,6 +272,7 @@ def get_concept_categories(language_code: str = Query(...)):
     finally:
         conn.close()
 
+
 @router.get("")
 def list_concepts(
     language_code: str = Query(...),
@@ -365,11 +366,30 @@ def list_concepts(
                         WHEN 'Next week' THEN 20
                         ELSE 999
                     END
+
+                WHEN vc.subcategory_id = 'months' THEN
+                    CASE vc.english_word
+                        WHEN 'January' THEN 1
+                        WHEN 'February' THEN 2
+                        WHEN 'March' THEN 3
+                        WHEN 'April' THEN 4
+                        WHEN 'May' THEN 5
+                        WHEN 'June' THEN 6
+                        WHEN 'July' THEN 7
+                        WHEN 'August' THEN 8
+                        WHEN 'September' THEN 9
+                        WHEN 'October' THEN 10
+                        WHEN 'November' THEN 11
+                        WHEN 'December' THEN 12
+                        ELSE 999
+                    END
+
                 ELSE 999
             END,
             vc.english_word COLLATE NOCASE
         LIMIT ? OFFSET ?
     """
+
     params.extend([limit, offset])
 
     conn = get_db()
