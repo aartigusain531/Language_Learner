@@ -20,7 +20,7 @@ export const useVocabulary = (languageCode: string) => {
 
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | undefined>();
   const [selectedLevel, setSelectedLevel] = useState<CEFRLevel | "ALL">("ALL");
-  const [selectedAccessTier, setSelectedAccessTier] = useState<AccessTier | "ALL">("ALL");
+  const [selectedAccessTier, setSelectedAccessTier] = useState<AccessTier>("free");
   const [search, setSearch] = useState("");
 
   const [taxonomyLoading, setTaxonomyLoading] = useState(true);
@@ -113,7 +113,7 @@ export const useVocabulary = (languageCode: string) => {
 
   const resetFilters = () => {
     setSelectedLevel("ALL");
-    setSelectedAccessTier("ALL");
+    setSelectedAccessTier("free");
     setSearch("");
   };
 
