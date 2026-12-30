@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.routes import auth, languages, levels, goals, vocabulary, vocabulary_concepts
+from app.routes import auth, languages, levels, goals, vocabulary, vocabulary_concepts, vocabulary_expressions
 
 app = FastAPI(title="Language_Learner_Api")
 
@@ -37,6 +37,11 @@ app.include_router(
     tags=["Vocabulary Concepts"],
 )
 
+app.include_router(
+    vocabulary_expressions.router,
+    prefix="/vocabulary-expressions",
+    tags=["Vocabulary Expressions"],
+)
 
 @app.get("/")
 def home():
