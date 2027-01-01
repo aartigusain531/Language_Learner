@@ -1,0 +1,249 @@
+
+{
+  "language_code": "ko",
+  "language_name": "Korean",
+  "title": "Korean Hangul",
+  "script_name": "Hangul",
+  "letters": [
+    {
+      "symbol": "ㄱ",
+      "name": "기역 (Giyeok)",
+      "pronunciation": "g / k",
+      "example": "가방",
+      "example_translation": "Bag",
+      "speak_text": "기역",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㄴ",
+      "name": "니은 (Nieun)",
+      "pronunciation": "n",
+      "example": "나비",
+      "example_translation": "Butterfly",
+      "speak_text": "니은",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㄷ",
+      "name": "디귿 (Digeut)",
+      "pronunciation": "d / t",
+      "example": "다리",
+      "example_translation": "Bridge or leg",
+      "speak_text": "디귿",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㄹ",
+      "name": "리을 (Rieul)",
+      "pronunciation": "r / l",
+      "example": "라디오",
+      "example_translation": "Radio",
+      "speak_text": "리을",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅁ",
+      "name": "미음 (Mieum)",
+      "pronunciation": "m",
+      "example": "마늘",
+      "example_translation": "Garlic",
+      "speak_text": "미음",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅂ",
+      "name": "비읍 (Bieup)",
+      "pronunciation": "b / p",
+      "example": "바다",
+      "example_translation": "Sea",
+      "speak_text": "비읍",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅅ",
+      "name": "시옷 (Siot)",
+      "pronunciation": "s",
+      "example": "사과",
+      "example_translation": "Apple",
+      "speak_text": "시옷",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅇ",
+      "name": "이응 (Ieung)",
+      "pronunciation": "silent / ng",
+      "example": "아기",
+      "example_translation": "Baby",
+      "speak_text": "이응",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅈ",
+      "name": "지읒 (Jieut)",
+      "pronunciation": "j",
+      "example": "자동차",
+      "example_translation": "Car",
+      "speak_text": "지읒",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅊ",
+      "name": "치읓 (Chieut)",
+      "pronunciation": "ch",
+      "example": "치즈",
+      "example_translation": "Cheese",
+      "speak_text": "치읓",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅋ",
+      "name": "키읔 (Kieuk)",
+      "pronunciation": "k",
+      "example": "카메라",
+      "example_translation": "Camera",
+      "speak_text": "키읔",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅌ",
+      "name": "티읕 (Tieut)",
+      "pronunciation": "t",
+      "example": "토마토",
+      "example_translation": "Tomato",
+      "speak_text": "티읕",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅍ",
+      "name": "피읖 (Pieup)",
+      "pronunciation": "p",
+      "example": "포도",
+      "example_translation": "Grapes",
+      "speak_text": "피읖",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅎ",
+      "name": "히읗 (Hieut)",
+      "pronunciation": "h",
+      "example": "하늘",
+      "example_translation": "Sky",
+      "speak_text": "히읗",
+      "type": "consonant",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅏ",
+      "name": "아 (A)",
+      "pronunciation": "a",
+      "example": "아기",
+      "example_translation": "Baby",
+      "speak_text": "아",
+      "type": "vowel",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅑ",
+      "name": "야 (Ya)",
+      "pronunciation": "ya",
+      "example": "야구",
+      "example_translation": "Baseball",
+      "speak_text": "야",
+      "type": "vowel",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅓ",
+      "name": "어 (Eo)",
+      "pronunciation": "eo",
+      "example": "어머니",
+      "example_translation": "Mother",
+      "speak_text": "어",
+      "type": "vowel",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅕ",
+      "name": "여 (Yeo)",
+      "pronunciation": "yeo",
+      "example": "여자",
+      "example_translation": "Woman",
+      "speak_text": "여",
+      "type": "vowel",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅗ",
+      "name": "오 (O)",
+      "pronunciation": "o",
+      "example": "오이",
+      "example_translation": "Cucumber",
+      "speak_text": "오",
+      "type": "vowel",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅛ",
+      "name": "요 (Yo)",
+      "pronunciation": "yo",
+      "example": "요리",
+      "example_translation": "Cooking",
+      "speak_text": "요",
+      "type": "vowel",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅜ",
+      "name": "우 (U)",
+      "pronunciation": "u",
+      "example": "우유",
+      "example_translation": "Milk",
+      "speak_text": "우",
+      "type": "vowel",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅠ",
+      "name": "유 (Yu)",
+      "pronunciation": "yu",
+      "example": "유리",
+      "example_translation": "Glass",
+      "speak_text": "유",
+      "type": "vowel",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅡ",
+      "name": "으 (Eu)",
+      "pronunciation": "eu",
+      "example": "으뜸",
+      "example_translation": "The best",
+      "speak_text": "으",
+      "type": "vowel",
+      "script": "hangul"
+    },
+    {
+      "symbol": "ㅣ",
+      "name": "이 (I)",
+      "pronunciation": "i",
+      "example": "이름",
+      "example_translation": "Name",
+      "speak_text": "이",
+      "type": "vowel",
+      "script": "hangul"
+    }
+  ]
+}

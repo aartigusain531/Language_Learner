@@ -1,0 +1,929 @@
+
+{
+  "language_code": "ja",
+  "language_name": "Japanese",
+  "title": "Japanese Kana",
+  "script_name": "Hiragana and Katakana",
+  "letters": [
+    {
+      "symbol": "あ",
+      "name": "A (Hiragana)",
+      "pronunciation": "a",
+      "example": "あめ",
+      "example_translation": "Rain",
+      "speak_text": "あ",
+      "type": "vowel",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "い",
+      "name": "I (Hiragana)",
+      "pronunciation": "i",
+      "example": "いぬ",
+      "example_translation": "Dog",
+      "speak_text": "い",
+      "type": "vowel",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "う",
+      "name": "U (Hiragana)",
+      "pronunciation": "u",
+      "example": "うみ",
+      "example_translation": "Sea",
+      "speak_text": "う",
+      "type": "vowel",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "え",
+      "name": "E (Hiragana)",
+      "pronunciation": "e",
+      "example": "えき",
+      "example_translation": "Station",
+      "speak_text": "え",
+      "type": "vowel",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "お",
+      "name": "O (Hiragana)",
+      "pronunciation": "o",
+      "example": "おに",
+      "example_translation": "Ogre",
+      "speak_text": "お",
+      "type": "vowel",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "か",
+      "name": "Ka (Hiragana)",
+      "pronunciation": "ka",
+      "example": "かさ",
+      "example_translation": "Umbrella",
+      "speak_text": "か",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "き",
+      "name": "Ki (Hiragana)",
+      "pronunciation": "ki",
+      "example": "き",
+      "example_translation": "Tree",
+      "speak_text": "き",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "く",
+      "name": "Ku (Hiragana)",
+      "pronunciation": "ku",
+      "example": "くも",
+      "example_translation": "Cloud",
+      "speak_text": "く",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "け",
+      "name": "Ke (Hiragana)",
+      "pronunciation": "ke",
+      "example": "けむり",
+      "example_translation": "Smoke",
+      "speak_text": "け",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "こ",
+      "name": "Ko (Hiragana)",
+      "pronunciation": "ko",
+      "example": "こえ",
+      "example_translation": "Voice",
+      "speak_text": "こ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "さ",
+      "name": "Sa (Hiragana)",
+      "pronunciation": "sa",
+      "example": "さくら",
+      "example_translation": "Cherry blossom",
+      "speak_text": "さ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "し",
+      "name": "Shi (Hiragana)",
+      "pronunciation": "shi",
+      "example": "しま",
+      "example_translation": "Island",
+      "speak_text": "し",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "す",
+      "name": "Su (Hiragana)",
+      "pronunciation": "su",
+      "example": "すし",
+      "example_translation": "Sushi",
+      "speak_text": "す",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "せ",
+      "name": "Se (Hiragana)",
+      "pronunciation": "se",
+      "example": "せかい",
+      "example_translation": "World",
+      "speak_text": "せ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "そ",
+      "name": "So (Hiragana)",
+      "pronunciation": "so",
+      "example": "そら",
+      "example_translation": "Sky",
+      "speak_text": "そ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "た",
+      "name": "Ta (Hiragana)",
+      "pronunciation": "ta",
+      "example": "たこ",
+      "example_translation": "Octopus",
+      "speak_text": "た",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ち",
+      "name": "Chi (Hiragana)",
+      "pronunciation": "chi",
+      "example": "ちず",
+      "example_translation": "Map",
+      "speak_text": "ち",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "つ",
+      "name": "Tsu (Hiragana)",
+      "pronunciation": "tsu",
+      "example": "つき",
+      "example_translation": "Moon",
+      "speak_text": "つ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "て",
+      "name": "Te (Hiragana)",
+      "pronunciation": "te",
+      "example": "て",
+      "example_translation": "Hand",
+      "speak_text": "て",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "と",
+      "name": "To (Hiragana)",
+      "pronunciation": "to",
+      "example": "とり",
+      "example_translation": "Bird",
+      "speak_text": "と",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "な",
+      "name": "Na (Hiragana)",
+      "pronunciation": "na",
+      "example": "なつ",
+      "example_translation": "Summer",
+      "speak_text": "な",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "に",
+      "name": "Ni (Hiragana)",
+      "pronunciation": "ni",
+      "example": "にく",
+      "example_translation": "Meat",
+      "speak_text": "に",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ぬ",
+      "name": "Nu (Hiragana)",
+      "pronunciation": "nu",
+      "example": "ぬの",
+      "example_translation": "Cloth",
+      "speak_text": "ぬ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ね",
+      "name": "Ne (Hiragana)",
+      "pronunciation": "ne",
+      "example": "ねこ",
+      "example_translation": "Cat",
+      "speak_text": "ね",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "の",
+      "name": "No (Hiragana)",
+      "pronunciation": "no",
+      "example": "のり",
+      "example_translation": "Seaweed",
+      "speak_text": "の",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "は",
+      "name": "Ha (Hiragana)",
+      "pronunciation": "ha",
+      "example": "はな",
+      "example_translation": "Flower",
+      "speak_text": "は",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ひ",
+      "name": "Hi (Hiragana)",
+      "pronunciation": "hi",
+      "example": "ひ",
+      "example_translation": "Fire",
+      "speak_text": "ひ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ふ",
+      "name": "Fu (Hiragana)",
+      "pronunciation": "fu",
+      "example": "ふね",
+      "example_translation": "Ship",
+      "speak_text": "ふ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "へ",
+      "name": "He (Hiragana)",
+      "pronunciation": "he",
+      "example": "へや",
+      "example_translation": "Room",
+      "speak_text": "へ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ほ",
+      "name": "Ho (Hiragana)",
+      "pronunciation": "ho",
+      "example": "ほし",
+      "example_translation": "Star",
+      "speak_text": "ほ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ま",
+      "name": "Ma (Hiragana)",
+      "pronunciation": "ma",
+      "example": "まち",
+      "example_translation": "Town",
+      "speak_text": "ま",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "み",
+      "name": "Mi (Hiragana)",
+      "pronunciation": "mi",
+      "example": "みず",
+      "example_translation": "Water",
+      "speak_text": "み",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "む",
+      "name": "Mu (Hiragana)",
+      "pronunciation": "mu",
+      "example": "むし",
+      "example_translation": "Insect",
+      "speak_text": "む",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "め",
+      "name": "Me (Hiragana)",
+      "pronunciation": "me",
+      "example": "め",
+      "example_translation": "Eye",
+      "speak_text": "め",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "も",
+      "name": "Mo (Hiragana)",
+      "pronunciation": "mo",
+      "example": "もも",
+      "example_translation": "Peach",
+      "speak_text": "も",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "や",
+      "name": "Ya (Hiragana)",
+      "pronunciation": "ya",
+      "example": "やま",
+      "example_translation": "Mountain",
+      "speak_text": "や",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ゆ",
+      "name": "Yu (Hiragana)",
+      "pronunciation": "yu",
+      "example": "ゆき",
+      "example_translation": "Snow",
+      "speak_text": "ゆ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "よ",
+      "name": "Yo (Hiragana)",
+      "pronunciation": "yo",
+      "example": "よる",
+      "example_translation": "Night",
+      "speak_text": "よ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ら",
+      "name": "Ra (Hiragana)",
+      "pronunciation": "ra",
+      "example": "らく",
+      "example_translation": "Comfort",
+      "speak_text": "ら",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "り",
+      "name": "Ri (Hiragana)",
+      "pronunciation": "ri",
+      "example": "りんご",
+      "example_translation": "Apple",
+      "speak_text": "り",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "る",
+      "name": "Ru (Hiragana)",
+      "pronunciation": "ru",
+      "example": "るす",
+      "example_translation": "Absence from home",
+      "speak_text": "る",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "れ",
+      "name": "Re (Hiragana)",
+      "pronunciation": "re",
+      "example": "れい",
+      "example_translation": "Example",
+      "speak_text": "れ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ろ",
+      "name": "Ro (Hiragana)",
+      "pronunciation": "ro",
+      "example": "ろうそく",
+      "example_translation": "Candle",
+      "speak_text": "ろ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "わ",
+      "name": "Wa (Hiragana)",
+      "pronunciation": "wa",
+      "example": "わに",
+      "example_translation": "Crocodile",
+      "speak_text": "わ",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "を",
+      "name": "Wo (Hiragana)",
+      "pronunciation": "o",
+      "example": "を",
+      "example_translation": "Japanese grammatical particle",
+      "speak_text": "を",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ん",
+      "name": "N (Hiragana)",
+      "pronunciation": "n",
+      "example": "ほん",
+      "example_translation": "Book",
+      "speak_text": "ん",
+      "type": "kana",
+      "script": "hiragana"
+    },
+    {
+      "symbol": "ア",
+      "name": "A (Katakana)",
+      "pronunciation": "a",
+      "example": "アニメ",
+      "example_translation": "Anime",
+      "speak_text": "ア",
+      "type": "vowel",
+      "script": "katakana"
+    },
+    {
+      "symbol": "イ",
+      "name": "I (Katakana)",
+      "pronunciation": "i",
+      "example": "インク",
+      "example_translation": "Ink",
+      "speak_text": "イ",
+      "type": "vowel",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ウ",
+      "name": "U (Katakana)",
+      "pronunciation": "u",
+      "example": "ウール",
+      "example_translation": "Wool",
+      "speak_text": "ウ",
+      "type": "vowel",
+      "script": "katakana"
+    },
+    {
+      "symbol": "エ",
+      "name": "E (Katakana)",
+      "pronunciation": "e",
+      "example": "エア",
+      "example_translation": "Air",
+      "speak_text": "エ",
+      "type": "vowel",
+      "script": "katakana"
+    },
+    {
+      "symbol": "オ",
+      "name": "O (Katakana)",
+      "pronunciation": "o",
+      "example": "オレンジ",
+      "example_translation": "Orange",
+      "speak_text": "オ",
+      "type": "vowel",
+      "script": "katakana"
+    },
+    {
+      "symbol": "カ",
+      "name": "Ka (Katakana)",
+      "pronunciation": "ka",
+      "example": "カメラ",
+      "example_translation": "Camera",
+      "speak_text": "カ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "キ",
+      "name": "Ki (Katakana)",
+      "pronunciation": "ki",
+      "example": "キウイ",
+      "example_translation": "Kiwi",
+      "speak_text": "キ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ク",
+      "name": "Ku (Katakana)",
+      "pronunciation": "ku",
+      "example": "クラス",
+      "example_translation": "Class",
+      "speak_text": "ク",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ケ",
+      "name": "Ke (Katakana)",
+      "pronunciation": "ke",
+      "example": "ケーキ",
+      "example_translation": "Cake",
+      "speak_text": "ケ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "コ",
+      "name": "Ko (Katakana)",
+      "pronunciation": "ko",
+      "example": "コーヒー",
+      "example_translation": "Coffee",
+      "speak_text": "コ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "サ",
+      "name": "Sa (Katakana)",
+      "pronunciation": "sa",
+      "example": "サラダ",
+      "example_translation": "Salad",
+      "speak_text": "サ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "シ",
+      "name": "Shi (Katakana)",
+      "pronunciation": "shi",
+      "example": "シーツ",
+      "example_translation": "Sheets",
+      "speak_text": "シ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ス",
+      "name": "Su (Katakana)",
+      "pronunciation": "su",
+      "example": "スープ",
+      "example_translation": "Soup",
+      "speak_text": "ス",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "セ",
+      "name": "Se (Katakana)",
+      "pronunciation": "se",
+      "example": "セーター",
+      "example_translation": "Sweater",
+      "speak_text": "セ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ソ",
+      "name": "So (Katakana)",
+      "pronunciation": "so",
+      "example": "ソファ",
+      "example_translation": "Sofa",
+      "speak_text": "ソ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "タ",
+      "name": "Ta (Katakana)",
+      "pronunciation": "ta",
+      "example": "タクシー",
+      "example_translation": "Taxi",
+      "speak_text": "タ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "チ",
+      "name": "Chi (Katakana)",
+      "pronunciation": "chi",
+      "example": "チーズ",
+      "example_translation": "Cheese",
+      "speak_text": "チ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ツ",
+      "name": "Tsu (Katakana)",
+      "pronunciation": "tsu",
+      "example": "ツアー",
+      "example_translation": "Tour",
+      "speak_text": "ツ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "テ",
+      "name": "Te (Katakana)",
+      "pronunciation": "te",
+      "example": "テスト",
+      "example_translation": "Test",
+      "speak_text": "テ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ト",
+      "name": "To (Katakana)",
+      "pronunciation": "to",
+      "example": "トマト",
+      "example_translation": "Tomato",
+      "speak_text": "ト",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ナ",
+      "name": "Na (Katakana)",
+      "pronunciation": "na",
+      "example": "ナイフ",
+      "example_translation": "Knife",
+      "speak_text": "ナ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ニ",
+      "name": "Ni (Katakana)",
+      "pronunciation": "ni",
+      "example": "ニンジン",
+      "example_translation": "Carrot",
+      "speak_text": "ニ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ヌ",
+      "name": "Nu (Katakana)",
+      "pronunciation": "nu",
+      "example": "ヌードル",
+      "example_translation": "Noodle",
+      "speak_text": "ヌ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ネ",
+      "name": "Ne (Katakana)",
+      "pronunciation": "ne",
+      "example": "ネクタイ",
+      "example_translation": "Necktie",
+      "speak_text": "ネ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ノ",
+      "name": "No (Katakana)",
+      "pronunciation": "no",
+      "example": "ノート",
+      "example_translation": "Notebook",
+      "speak_text": "ノ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ハ",
+      "name": "Ha (Katakana)",
+      "pronunciation": "ha",
+      "example": "ハンバーガー",
+      "example_translation": "Hamburger",
+      "speak_text": "ハ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ヒ",
+      "name": "Hi (Katakana)",
+      "pronunciation": "hi",
+      "example": "ヒント",
+      "example_translation": "Hint",
+      "speak_text": "ヒ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "フ",
+      "name": "Fu (Katakana)",
+      "pronunciation": "fu",
+      "example": "フォーク",
+      "example_translation": "Fork",
+      "speak_text": "フ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ヘ",
+      "name": "He (Katakana)",
+      "pronunciation": "he",
+      "example": "ヘルメット",
+      "example_translation": "Helmet",
+      "speak_text": "ヘ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ホ",
+      "name": "Ho (Katakana)",
+      "pronunciation": "ho",
+      "example": "ホテル",
+      "example_translation": "Hotel",
+      "speak_text": "ホ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "マ",
+      "name": "Ma (Katakana)",
+      "pronunciation": "ma",
+      "example": "マスク",
+      "example_translation": "Mask",
+      "speak_text": "マ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ミ",
+      "name": "Mi (Katakana)",
+      "pronunciation": "mi",
+      "example": "ミルク",
+      "example_translation": "Milk",
+      "speak_text": "ミ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ム",
+      "name": "Mu (Katakana)",
+      "pronunciation": "mu",
+      "example": "ムード",
+      "example_translation": "Mood",
+      "speak_text": "ム",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "メ",
+      "name": "Me (Katakana)",
+      "pronunciation": "me",
+      "example": "メモ",
+      "example_translation": "Memo",
+      "speak_text": "メ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "モ",
+      "name": "Mo (Katakana)",
+      "pronunciation": "mo",
+      "example": "モデル",
+      "example_translation": "Model",
+      "speak_text": "モ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ヤ",
+      "name": "Ya (Katakana)",
+      "pronunciation": "ya",
+      "example": "ヤード",
+      "example_translation": "Yard",
+      "speak_text": "ヤ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ユ",
+      "name": "Yu (Katakana)",
+      "pronunciation": "yu",
+      "example": "ユーモア",
+      "example_translation": "Humour",
+      "speak_text": "ユ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ヨ",
+      "name": "Yo (Katakana)",
+      "pronunciation": "yo",
+      "example": "ヨーグルト",
+      "example_translation": "Yogurt",
+      "speak_text": "ヨ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ラ",
+      "name": "Ra (Katakana)",
+      "pronunciation": "ra",
+      "example": "ラジオ",
+      "example_translation": "Radio",
+      "speak_text": "ラ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "リ",
+      "name": "Ri (Katakana)",
+      "pronunciation": "ri",
+      "example": "リンゴ",
+      "example_translation": "Apple",
+      "speak_text": "リ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ル",
+      "name": "Ru (Katakana)",
+      "pronunciation": "ru",
+      "example": "ルール",
+      "example_translation": "Rule",
+      "speak_text": "ル",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "レ",
+      "name": "Re (Katakana)",
+      "pronunciation": "re",
+      "example": "レモン",
+      "example_translation": "Lemon",
+      "speak_text": "レ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ロ",
+      "name": "Ro (Katakana)",
+      "pronunciation": "ro",
+      "example": "ロボット",
+      "example_translation": "Robot",
+      "speak_text": "ロ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ワ",
+      "name": "Wa (Katakana)",
+      "pronunciation": "wa",
+      "example": "ワイン",
+      "example_translation": "Wine",
+      "speak_text": "ワ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ヲ",
+      "name": "Wo (Katakana)",
+      "pronunciation": "o",
+      "example": "ヲ",
+      "example_translation": "Rarely used kana",
+      "speak_text": "ヲ",
+      "type": "kana",
+      "script": "katakana"
+    },
+    {
+      "symbol": "ン",
+      "name": "N (Katakana)",
+      "pronunciation": "n",
+      "example": "パン",
+      "example_translation": "Bread",
+      "speak_text": "ン",
+      "type": "kana",
+      "script": "katakana"
+    }
+  ]
+}

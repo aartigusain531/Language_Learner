@@ -1,0 +1,35 @@
+
+{
+  "language_code": "en",
+  "language_name": "English",
+  "title": "English Alphabet",
+  "script_name": "Latin",
+  "letters": [
+    {"symbol":"A","name":"A","pronunciation":"ay","example":"Apple","example_translation":"A fruit","speak_text":"A","type":"vowel"},
+    {"symbol":"B","name":"B","pronunciation":"bee","example":"Ball","example_translation":"A round object","speak_text":"B","type":"consonant"},
+    {"symbol":"C","name":"C","pronunciation":"see","example":"Cat","example_translation":"An animal","speak_text":"C","type":"consonant"},
+    {"symbol":"D","name":"D","pronunciation":"dee","example":"Dog","example_translation":"An animal","speak_text":"D","type":"consonant"},
+    {"symbol":"E","name":"E","pronunciation":"ee","example":"Elephant","example_translation":"An animal","speak_text":"E","type":"vowel"},
+    {"symbol":"F","name":"F","pronunciation":"ef","example":"Fish","example_translation":"An aquatic animal","speak_text":"F","type":"consonant"},
+    {"symbol":"G","name":"G","pronunciation":"jee","example":"Giraffe","example_translation":"An animal","speak_text":"G","type":"consonant"},
+    {"symbol":"H","name":"H","pronunciation":"aych","example":"House","example_translation":"A place to live","speak_text":"H","type":"consonant"},
+    {"symbol":"I","name":"I","pronunciation":"eye","example":"Ice","example_translation":"Frozen water","speak_text":"I","type":"vowel"},
+    {"symbol":"J","name":"J","pronunciation":"jay","example":"Juice","example_translation":"A drink","speak_text":"J","type":"consonant"},
+    {"symbol":"K","name":"K","pronunciation":"kay","example":"Kite","example_translation":"A flying toy","speak_text":"K","type":"consonant"},
+    {"symbol":"L","name":"L","pronunciation":"el","example":"Lion","example_translation":"An animal","speak_text":"L","type":"consonant"},
+    {"symbol":"M","name":"M","pronunciation":"em","example":"Moon","example_translation":"A natural satellite","speak_text":"M","type":"consonant"},
+    {"symbol":"N","name":"N","pronunciation":"en","example":"Nest","example_translation":"A bird's home","speak_text":"N","type":"consonant"},
+    {"symbol":"O","name":"O","pronunciation":"oh","example":"Orange","example_translation":"A fruit","speak_text":"O","type":"vowel"},
+    {"symbol":"P","name":"P","pronunciation":"pee","example":"Pencil","example_translation":"A writing tool","speak_text":"P","type":"consonant"},
+    {"symbol":"Q","name":"Q","pronunciation":"cue","example":"Queen","example_translation":"A female monarch","speak_text":"Q","type":"consonant"},
+    {"symbol":"R","name":"R","pronunciation":"ar","example":"Rabbit","example_translation":"An animal","speak_text":"R","type":"consonant"},
+    {"symbol":"S","name":"S","pronunciation":"ess","example":"Sun","example_translation":"A star","speak_text":"S","type":"consonant"},
+    {"symbol":"T","name":"T","pronunciation":"tee","example":"Tiger","example_translation":"An animal","speak_text":"T","type":"consonant"},
+    {"symbol":"U","name":"U","pronunciation":"you","example":"Umbrella","example_translation":"A rain shield","speak_text":"U","type":"vowel"},
+    {"symbol":"V","name":"V","pronunciation":"vee","example":"Van","example_translation":"A vehicle","speak_text":"V","type":"consonant"},
+    {"symbol":"W","name":"W","pronunciation":"double-you","example":"Water","example_translation":"A liquid","speak_text":"W","type":"consonant"},
+    {"symbol":"X","name":"X","pronunciation":"eks","example":"Xylophone","example_translation":"A musical instrument","speak_text":"X","type":"consonant"},
+    {"symbol":"Y","name":"Y","pronunciation":"why","example":"Yellow","example_translation":"A colour","speak_text":"Y","type":"other"},
+    {"symbol":"Z","name":"Z","pronunciation":"zed or zee","example":"Zebra","example_translation":"An animal","speak_text":"Z","type":"consonant"}
+  ]
+}

@@ -4,10 +4,23 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.routes import auth, languages, levels, goals, vocabulary, vocabulary_concepts
+from app.routes import (
+    auth,
+    languages,
+    levels,
+    goals,
+    vocabulary,
+    vocabulary_concepts,
+    univ_alphabet,
+)
 
-app = FastAPI(title="Language_Learner_Api")
+app = FastAPI(
+    title="Language Galaxy API",
+    description="Backend API for the Language Galaxy learning application",
+    version="1.0.0",
+)
 
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -26,18 +39,29 @@ app.mount(
     name="static",
 )
 
+# API routes
 app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 app.include_router(languages.router, prefix="/languages", tags=["Languages"])
 app.include_router(levels.router, prefix="/levels", tags=["Levels"])
 app.include_router(goals.router, prefix="/goals", tags=["Goals"])
 app.include_router(vocabulary.router, prefix="/vocabulary", tags=["Vocabulary"])
+
 app.include_router(
     vocabulary_concepts.router,
     prefix="/vocabulary-concepts",
     tags=["Vocabulary Concepts"],
 )
 
+app.include_router(
+    univ_alphabet.router,
+    prefix="/univ-alphabet",
+    tags=["Alphabet & Sounds"],
+)
+
 
 @app.get("/")
 def home():
-    return {"message": "Welcome to Auvyant API"}
+    return {
+        "message": "Welcome to Language Galaxy API",
+        "status": "running",
+    }

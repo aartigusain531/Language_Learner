@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -10,7 +10,10 @@ import {
   SafeAreaView,
   StatusBar,
   useWindowDimensions,
+  Image,
+  Animated,
 } from "react-native";
+import { BlurView } from "expo-blur";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -28,6 +31,9 @@ const COLORS = {
   border: "#30365E",
 };
 
+// Only the alien character, with transparent background
+const alienMascot = require("../../assets/images/alien.png");
+
 const LANGUAGES = [
   { name: "English", flag: "🇬🇧", native: "English" },
   { name: "Spanish", flag: "🇪🇸", native: "Español" },
@@ -42,6 +48,7 @@ const LANGUAGES = [
 ];
 
 export default function LanguageScreen() {
+  const [showLanguages, setShowLanguages] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState("English");
 
   const { width } = useWindowDimensions();
@@ -58,6 +65,53 @@ export default function LanguageScreen() {
     (item) => item.name === selectedLanguage
   );
 
+  const alienScale = useRef(new Animated.Value(0.7)).current;
+  const alienOpacity = useRef(new Animated.Value(0)).current;
+  const contentOpacity = useRef(new Animated.Value(0)).current;
+  const contentTranslate = useRef(new Animated.Value(30)).current;
+  const backgroundOpacity = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.spring(alienScale, {
+        toValue: 1,
+        speed: 5,
+        bounciness: 9,
+        useNativeDriver: true,
+      }),
+      Animated.timing(alienOpacity, {
+        toValue: 1,
+        duration: 900,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
+  const openLanguages = () => {
+    if (showLanguages) return;
+
+    setShowLanguages(true);
+
+    Animated.parallel([
+      Animated.timing(backgroundOpacity, {
+        toValue: 0,
+        duration: 700,
+        useNativeDriver: true,
+      }),
+      Animated.timing(contentOpacity, {
+        toValue: 1,
+        duration: 650,
+        useNativeDriver: true,
+      }),
+      Animated.spring(contentTranslate, {
+        toValue: 0,
+        speed: 7,
+        bounciness: 4,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  };
+
   const handleContinue = () => {
     router.push({
       pathname: "/level",
@@ -65,39 +119,171 @@ export default function LanguageScreen() {
     });
   };
 
+  const goBackToAlien = () => {
+    setShowLanguages(false);
+    contentOpacity.setValue(0);
+    contentTranslate.setValue(30);
+    backgroundOpacity.setValue(1);
+  };
+
+  // Galaxy background
+  const GalaxyBackground = () => (
+    <View style={styles.background}>
+      <View style={styles.glowOne} />
+      <View style={styles.glowTwo} />
+      <View style={styles.glowThree} />
+
+      <View style={styles.planet}>
+        <View style={styles.planetRing} />
+      </View>
+
+      <Text style={styles.star1}>✦</Text>
+      <Text style={styles.star2}>✧</Text>
+      <Text style={styles.star3}>✦</Text>
+      <Text style={styles.star4}>✧</Text>
+      <Text style={styles.star5}>✦</Text>
+    </View>
+  );
+
+  // First screen: centred alien welcome
+  if (!showLanguages) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar barStyle="light-content" />
+
+        <GalaxyBackground />
+
+        <BlurView
+          intensity={85}
+          tint="dark"
+          style={StyleSheet.absoluteFill}
+        />
+
+        <View style={styles.welcomeOverlay}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <Ionicons
+              name="arrow-back"
+              size={20}
+              color={COLORS.white}
+            />
+          </TouchableOpacity>
+
+          <Animated.View
+            style={[
+              styles.welcomeContent,
+              {
+                opacity: alienOpacity,
+                transform: [{ scale: alienScale }],
+              },
+            ]}
+          >
+            <Text style={styles.welcomeEyebrow}>
+              ✦ WELCOME TO LANGUAGE GALAXY ✦
+            </Text>
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={openLanguages}
+              style={styles.alienTouchable}
+            >
+              <View style={styles.alienGlow} />
+
+              <Image
+                source={alienMascot}
+                style={[
+                  styles.centerAlien,
+                  {
+                    width: isMobile ? 210 : 290,
+                    height: isMobile ? 210 : 290,
+                  },
+                ]}
+                resizeMode="contain"
+              />
+
+              <View style={styles.tapBadge}>
+                <Ionicons
+                  name="hand-left-outline"
+                  size={15}
+                  color={COLORS.white}
+                />
+
+                <Text style={styles.tapText}>
+                  TAP TO START
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <View style={styles.welcomeBubble}>
+              <Text style={styles.welcomeMessage}>
+                Hey, explorer! 👽
+              </Text>
+
+              <Text style={styles.welcomeDescription}>
+                I'm your galaxy guide. Which language
+                would you like to learn?
+              </Text>
+
+              <View style={styles.bubbleArrow} />
+            </View>
+
+            <Text style={styles.welcomeHint}>
+              Tap your alien guide to begin your journey
+            </Text>
+          </Animated.View>
+
+          <Text style={styles.welcomeFooter}>
+            EXPLORE · LEARN · DISCOVER
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Second screen: language selection
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor={COLORS.background}
-      />
+      <StatusBar barStyle="light-content" />
 
-      <View pointerEvents="none" style={styles.background}>
-        <View style={styles.glowOne} />
-        <View style={styles.glowTwo} />
-        <View style={styles.glowThree} />
+      <GalaxyBackground />
 
-        <View style={[styles.planet, isMobile && styles.smallPlanet]}>
-          <View style={styles.planetRing} />
-        </View>
-
-        <Text style={styles.star1}>✦</Text>
-        <Text style={styles.star2}>✧</Text>
-        <Text style={styles.star3}>✦</Text>
-        <Text style={styles.star4}>✧</Text>
-        <Text style={styles.star5}>✦</Text>
-      </View>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          { opacity: backgroundOpacity },
+        ]}
+      >
+        <BlurView
+          intensity={85}
+          tint="dark"
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.content, { maxWidth: contentWidth }]}>
+        <Animated.View
+          style={[
+            styles.content,
+            {
+              maxWidth: contentWidth,
+              opacity: contentOpacity,
+              transform: [
+                { translateY: contentTranslate },
+              ],
+            },
+          ]}
+        >
+          {/* Top navigation */}
           <View style={styles.topBar}>
             <TouchableOpacity
               style={styles.backButton}
-              onPress={() => router.back()}
-              activeOpacity={0.75}
+              onPress={goBackToAlien}
             >
               <Ionicons
                 name="arrow-back"
@@ -122,6 +308,7 @@ export default function LanguageScreen() {
             </View>
           </View>
 
+          {/* Progress */}
           <View style={styles.progressSection}>
             <View style={styles.progressTrack}>
               <View style={styles.progressFill} />
@@ -138,12 +325,29 @@ export default function LanguageScreen() {
               isDesktop && styles.desktopLayout,
             ]}
           >
+            {/* Introduction */}
             <View
               style={[
                 styles.introSection,
                 isDesktop && styles.desktopIntro,
               ]}
             >
+              <View style={styles.miniAlienRow}>
+                <Image
+                  source={alienMascot}
+                  style={styles.smallAlien}
+                  resizeMode="contain"
+                />
+
+                <View style={styles.miniSpeech}>
+                  <Text style={styles.miniSpeechText}>
+                    {selectedLanguage === "English"
+                      ? "Let's choose your learning universe!"
+                      : `Wonderful! Let's explore ${selectedLanguage}!`}
+                  </Text>
+                </View>
+              </View>
+
               <View style={styles.eyebrow}>
                 <Ionicons
                   name="planet-outline"
@@ -182,6 +386,7 @@ export default function LanguageScreen() {
                   size={19}
                   color={COLORS.cyan}
                 />
+
                 <Text style={styles.infoText}>
                   10 languages available
                 </Text>
@@ -193,32 +398,14 @@ export default function LanguageScreen() {
                   size={19}
                   color={COLORS.violet}
                 />
+
                 <Text style={styles.infoText}>
                   One language. Endless possibilities.
                 </Text>
               </View>
-
-              {isDesktop && (
-                <View style={styles.introDecoration}>
-                  <View style={styles.orbitOuter}>
-                    <View style={styles.orbitInner}>
-                      <Text style={styles.globeEmoji}>🌍</Text>
-                    </View>
-                  </View>
-
-                  <Text style={styles.decorationText}>
-                    Explore. Learn. Connect.
-                  </Text>
-
-                  <View style={styles.miniStars}>
-                    <Text style={styles.miniStar}>✦</Text>
-                    <Text style={styles.miniStarTwo}>✧</Text>
-                    <Text style={styles.miniStarThree}>✦</Text>
-                  </View>
-                </View>
-              )}
             </View>
 
+            {/* Language selection panel */}
             <View
               style={[
                 styles.selectionPanel,
@@ -255,7 +442,6 @@ export default function LanguageScreen() {
                         setSelectedLanguage(language.name)
                       }
                       accessibilityRole="button"
-                      accessibilityLabel={language.name}
                       accessibilityState={{
                         selected: isSelected,
                       }}
@@ -294,7 +480,7 @@ export default function LanguageScreen() {
                         style={[
                           styles.languageName,
                           isSelected &&
-                          styles.selectedLanguageName,
+                            styles.selectedLanguageName,
                         ]}
                       >
                         {language.name}
@@ -325,6 +511,7 @@ export default function LanguageScreen() {
                 })}
               </View>
 
+              {/* Selected language */}
               <View style={styles.selectedInfo}>
                 <View style={styles.selectedInfoIcon}>
                   <Ionicons
@@ -351,6 +538,7 @@ export default function LanguageScreen() {
                 />
               </View>
 
+              {/* Continue */}
               <Pressable
                 onPress={handleContinue}
                 accessibilityRole="button"
@@ -381,7 +569,7 @@ export default function LanguageScreen() {
           <Text style={styles.desktopFooter}>
             MADE FOR CURIOUS MINDS · LANGUAGE GALAXY
           </Text>
-        </View>
+        </Animated.View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -394,11 +582,7 @@ const styles = StyleSheet.create({
   },
 
   background: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
+    ...StyleSheet.absoluteFillObject,
     overflow: "hidden",
   },
 
@@ -446,14 +630,6 @@ const styles = StyleSheet.create({
     right: -55,
     alignItems: "center",
     justifyContent: "center",
-  },
-
-  smallPlanet: {
-    width: 75,
-    height: 75,
-    borderRadius: 38,
-    top: "45%",
-    right: -45,
   },
 
   planetRing: {
@@ -505,6 +681,122 @@ const styles = StyleSheet.create({
     fontSize: 17,
   },
 
+  // Welcome screen
+  welcomeOverlay: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+  },
+
+  welcomeContent: {
+    alignItems: "center",
+    width: "100%",
+    maxWidth: 550,
+  },
+
+  welcomeEyebrow: {
+    color: COLORS.cyan,
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 2,
+    marginBottom: 25,
+    textAlign: "center",
+  },
+
+  alienTouchable: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  alienGlow: {
+    position: "absolute",
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    backgroundColor: COLORS.purple,
+    opacity: 0.2,
+  },
+
+  centerAlien: {
+    width: 230,
+    height: 230,
+  },
+
+  tapBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: COLORS.purple,
+    paddingHorizontal: 17,
+    paddingVertical: 10,
+    borderRadius: 30,
+    marginTop: 8,
+  },
+
+  tapText: {
+    color: COLORS.white,
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.5,
+  },
+
+  welcomeBubble: {
+    backgroundColor: "#171B43",
+    borderWidth: 1.5,
+    borderColor: COLORS.violet,
+    borderRadius: 20,
+    paddingHorizontal: 22,
+    paddingVertical: 19,
+    marginTop: 28,
+    width: "100%",
+    maxWidth: 390,
+    alignItems: "center",
+  },
+
+  welcomeMessage: {
+    color: COLORS.cyan,
+    fontSize: 20,
+    fontWeight: "900",
+    marginBottom: 9,
+  },
+
+  welcomeDescription: {
+    color: COLORS.white,
+    fontSize: 14,
+    lineHeight: 22,
+    textAlign: "center",
+  },
+
+  bubbleArrow: {
+    position: "absolute",
+    top: -9,
+    width: 17,
+    height: 17,
+    backgroundColor: "#171B43",
+    borderLeftWidth: 1.5,
+    borderTopWidth: 1.5,
+    borderColor: COLORS.violet,
+    transform: [{ rotate: "45deg" }],
+  },
+
+  welcomeHint: {
+    color: COLORS.secondary,
+    fontSize: 11,
+    marginTop: 20,
+    textAlign: "center",
+  },
+
+  welcomeFooter: {
+    position: "absolute",
+    bottom: 25,
+    color: COLORS.muted,
+    fontSize: 9,
+    letterSpacing: 2,
+    fontWeight: "800",
+  },
+
+  // Main content
   scrollContent: {
     flexGrow: 1,
     alignItems: "center",
@@ -632,6 +924,34 @@ const styles = StyleSheet.create({
     paddingTop: 18,
   },
 
+  miniAlienRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 25,
+    gap: 10,
+  },
+
+  smallAlien: {
+    width: 75,
+    height: 75,
+  },
+
+  miniSpeech: {
+    flex: 1,
+    backgroundColor: "#171B43",
+    borderWidth: 1,
+    borderColor: COLORS.violet,
+    padding: 12,
+    borderRadius: 14,
+  },
+
+  miniSpeechText: {
+    color: COLORS.white,
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: "600",
+  },
+
   eyebrow: {
     flexDirection: "row",
     alignItems: "center",
@@ -676,74 +996,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 
-  introDecoration: {
-    marginTop: 42,
-    alignItems: "flex-start",
-  },
-
-  orbitOuter: {
-    width: 165,
-    height: 165,
-    borderRadius: 83,
-    borderWidth: 1,
-    borderColor: "#454075",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  orbitInner: {
-    width: 125,
-    height: 125,
-    borderRadius: 63,
-    backgroundColor: "#211A50",
-    borderWidth: 1,
-    borderColor: COLORS.violet,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  globeEmoji: {
-    fontSize: 65,
-  },
-
-  decorationText: {
-    color: COLORS.cyan,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1.5,
-    marginTop: 18,
-  },
-
-  miniStars: {
-    position: "absolute",
-    width: 210,
-    height: 190,
-  },
-
-  miniStar: {
-    position: "absolute",
-    color: COLORS.cyan,
-    fontSize: 23,
-    right: 8,
-    top: 5,
-  },
-
-  miniStarTwo: {
-    position: "absolute",
-    color: COLORS.pink,
-    fontSize: 25,
-    left: 5,
-    top: 55,
-  },
-
-  miniStarThree: {
-    position: "absolute",
-    color: COLORS.violet,
-    fontSize: 20,
-    right: 20,
-    bottom: 0,
-  },
-
+  // Language panel
   selectionPanel: {
     width: "100%",
     backgroundColor: "rgba(17, 21, 54, 0.92)",
@@ -812,10 +1065,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#211A50",
     borderColor: COLORS.violet,
     borderWidth: 2,
-    shadowColor: COLORS.purple,
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 5,
   },
 
   pressedCard: {
@@ -923,11 +1172,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    shadowColor: COLORS.purple,
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 6,
   },
 
   continuePressed: {

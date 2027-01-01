@@ -280,22 +280,11 @@ const styles = StyleSheet.create({
   },
 
   background: {
-<<<<<<< HEAD
-
-    ...StyleSheet.absoluteFillObject,
-
-position: "absolute",
-top: 0,
-right: 0,
-bottom: 0,
-left: 0,
-=======
     position: "absolute",
     top: 0,
     right: 0,
     bottom: 0,
     left: 0,
->>>>>>> 1d88bbeac6e062bdedf368fe36adb919eb7d08d8
   },
 
   glowTop: {

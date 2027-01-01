@@ -1,5 +1,7 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, EmailStr
+
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from pydantic import BaseModel, EmailStr, Field
 from pathlib import Path
 from dotenv import load_dotenv
 from datetime import datetime, timedelta, timezone
@@ -18,14 +20,18 @@ BASE_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("SECRET_KEY")
+
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY missing in .env")
 
 ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_HOURS = 24
 
 password_hash = PasswordHash.recommended()
 
 DATABASE = BASE_DIR / "auvyant.db"
+
+security = HTTPBearer()
 
 
 # ---------------- DATABASE ----------------
@@ -39,18 +45,21 @@ def get_db():
 def create_users_table():
     conn = get_db()
 
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            email TEXT NOT NULL UNIQUE,
-            password_hash TEXT NOT NULL,
-            created_at TEXT DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
+    try:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
 
-    conn.commit()
-    conn.close()
+        conn.commit()
+
+    finally:
+        conn.close()
 
 
 create_users_table()
@@ -59,9 +68,9 @@ create_users_table()
 # ---------------- SCHEMAS ----------------
 
 class SignupRequest(BaseModel):
-    name: str
+    name: str = Field(min_length=2, max_length=100)
     email: EmailStr
-    password: str
+    password: str = Field(min_length=8, max_length=128)
 
 
 class LoginRequest(BaseModel):
@@ -72,14 +81,21 @@ class LoginRequest(BaseModel):
 # ---------------- TOKEN ----------------
 
 def create_access_token(user_id: int):
-    expire = datetime.now(timezone.utc) + timedelta(hours=24)
+
+    expire = datetime.now(timezone.utc) + timedelta(
+        hours=ACCESS_TOKEN_EXPIRE_HOURS
+    )
 
     payload = {
         "sub": str(user_id),
         "exp": expire
     }
 
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+    return jwt.encode(
+        payload,
+        SECRET_KEY,
+        algorithm=ALGORITHM
+    )
 
 
 # ---------------- SIGNUP ----------------
@@ -91,16 +107,16 @@ def signup(data: SignupRequest):
     email = str(data.email).strip().lower()
     password = data.password
 
-    if not name:
+    if len(name) < 2:
         raise HTTPException(
             status_code=400,
-            detail="Name is required"
+            detail="Name must contain at least 2 characters."
         )
 
     if len(password) < 8:
         raise HTTPException(
             status_code=400,
-            detail="Password must be at least 8 characters"
+            detail="Password must be at least 8 characters."
         )
 
     hashed_password = password_hash.hash(password)
@@ -117,12 +133,13 @@ def signup(data: SignupRequest):
         )
 
         conn.commit()
+
         user_id = cursor.lastrowid
 
     except sqlite3.IntegrityError:
         raise HTTPException(
             status_code=409,
-            detail="Account already exists"
+            detail="Account already exists. Please log in."
         )
 
     finally:
@@ -152,32 +169,34 @@ def login(data: LoginRequest):
 
     conn = get_db()
 
-    user = conn.execute(
-        """
-        SELECT id, name, email, password_hash
-        FROM users
-        WHERE email = ?
-        """,
-        (email,)
-    ).fetchone()
+    try:
+        user = conn.execute(
+            """
+            SELECT id, name, email, password_hash
+            FROM users
+            WHERE email = ?
+            """,
+            (email,)
+        ).fetchone()
 
-    conn.close()
+    finally:
+        conn.close()
 
-    # Account does not exist
     if user is None:
         raise HTTPException(
-            status_code=404,
-            detail="Account not found. Please sign up."
+            status_code=401,
+            detail="Invalid email or password."
         )
 
-    # Password incorrect
-    if not password_hash.verify(password, user["password_hash"]):
+    if not password_hash.verify(
+        password,
+        user["password_hash"]
+    ):
         raise HTTPException(
             status_code=401,
-            detail="Incorrect password"
+            detail="Invalid email or password."
         )
 
-    # Login successful
     token = create_access_token(user["id"])
 
     return {
@@ -194,8 +213,11 @@ def login(data: LoginRequest):
 
 # ---------------- CURRENT USER ----------------
 
-@router.get("/me")
-def get_me(token: str):
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+
+    token = credentials.credentials
 
     try:
         payload = jwt.decode(
@@ -209,26 +231,35 @@ def get_me(token: str):
     except (JWTError, ValueError, KeyError):
         raise HTTPException(
             status_code=401,
-            detail="Invalid token"
+            detail="Invalid or expired token."
         )
 
     conn = get_db()
 
-    user = conn.execute(
-        """
-        SELECT id, name, email
-        FROM users
-        WHERE id = ?
-        """,
-        (user_id,)
-    ).fetchone()
+    try:
+        user = conn.execute(
+            """
+            SELECT id, name, email
+            FROM users
+            WHERE id = ?
+            """,
+            (user_id,)
+        ).fetchone()
 
-    conn.close()
+    finally:
+        conn.close()
 
     if user is None:
         raise HTTPException(
-            status_code=404,
-            detail="User not found"
+            status_code=401,
+            detail="User account not found."
         )
 
     return dict(user)
+
+
+# ---------------- PROFILE ----------------
+
+@router.get("/me")
+def get_me(user=Depends(get_current_user)):
+    return user
