@@ -272,6 +272,7 @@ def get_concept_categories(language_code: str = Query(...)):
     finally:
         conn.close()
 
+
 @router.get("")
 def list_concepts(
     language_code: str = Query(...),
@@ -339,9 +340,56 @@ def list_concepts(
         params.extend([term] * 5)
 
     query += """
-        ORDER BY vc.english_word COLLATE NOCASE
+        ORDER BY
+            CASE
+                WHEN vc.subcategory_id = 'days_of_the_week' THEN
+                    CASE vc.english_word
+                        WHEN 'Monday' THEN 1
+                        WHEN 'Tuesday' THEN 2
+                        WHEN 'Wednesday' THEN 3
+                        WHEN 'Thursday' THEN 4
+                        WHEN 'Friday' THEN 5
+                        WHEN 'Saturday' THEN 6
+                        WHEN 'Sunday' THEN 7
+                        WHEN 'Day' THEN 8
+                        WHEN 'Day off' THEN 9
+                        WHEN 'Daily' THEN 10
+                        WHEN 'Every day' THEN 11
+                        WHEN 'Weekday' THEN 12
+                        WHEN 'Weekend' THEN 13
+                        WHEN 'Working day' THEN 14
+                        WHEN 'Today' THEN 15
+                        WHEN 'Tomorrow' THEN 16
+                        WHEN 'Yesterday' THEN 17
+                        WHEN 'The day before yesterday' THEN 18
+                        WHEN 'The day after tomorrow' THEN 19
+                        WHEN 'Next week' THEN 20
+                        ELSE 999
+                    END
+
+                WHEN vc.subcategory_id = 'months' THEN
+                    CASE vc.english_word
+                        WHEN 'January' THEN 1
+                        WHEN 'February' THEN 2
+                        WHEN 'March' THEN 3
+                        WHEN 'April' THEN 4
+                        WHEN 'May' THEN 5
+                        WHEN 'June' THEN 6
+                        WHEN 'July' THEN 7
+                        WHEN 'August' THEN 8
+                        WHEN 'September' THEN 9
+                        WHEN 'October' THEN 10
+                        WHEN 'November' THEN 11
+                        WHEN 'December' THEN 12
+                        ELSE 999
+                    END
+
+                ELSE 999
+            END,
+            vc.english_word COLLATE NOCASE
         LIMIT ? OFFSET ?
     """
+
     params.extend([limit, offset])
 
     conn = get_db()
