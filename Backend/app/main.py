@@ -4,7 +4,6 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-<<<<<<< HEAD
 from app.routes import (
     auth,
     languages,
@@ -13,10 +12,8 @@ from app.routes import (
     vocabulary,
     vocabulary_concepts,
     univ_alphabet,
+    vocabulary_expressions,
 )
-=======
-from app.routes import auth, languages, levels, goals, vocabulary, vocabulary_concepts, vocabulary_expressions
->>>>>>> 647b43e3e1fc48845c82522cda3eacee8ca8f1dc
 
 app = FastAPI(
     title="Language Galaxy API",
@@ -57,18 +54,15 @@ app.include_router(
 )
 
 app.include_router(
-<<<<<<< HEAD
     univ_alphabet.router,
     prefix="/univ-alphabet",
     tags=["Alphabet & Sounds"],
 )
-
-=======
+app.include_router(
     vocabulary_expressions.router,
     prefix="/vocabulary-expressions",
     tags=["Vocabulary Expressions"],
 )
->>>>>>> 647b43e3e1fc48845c82522cda3eacee8ca8f1dc
 
 @app.get("/")
 def home():

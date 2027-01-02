@@ -7,12 +7,12 @@ import {
   Pressable,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   useWindowDimensions,
   Image,
   Animated,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -582,7 +582,7 @@ const styles = StyleSheet.create({
   },
 
   background: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     overflow: "hidden",
   },
 
