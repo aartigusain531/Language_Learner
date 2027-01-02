@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -31,6 +32,13 @@ const VocabularyWordCard: React.FC<VocabularyWordCardProps> = ({
     >
       <View style={styles.topRow}>
         <View style={styles.wordContainer}>
+          {!!word.imageUri && (
+            <Image
+              source={{ uri: word.imageUri }}
+              style={styles.wordImage}
+              resizeMode="contain"
+            />
+          )}
           <Text style={styles.englishWord}>{word.englishWord}</Text>
 
           <Text style={styles.word}>{targetWord}</Text>
@@ -92,6 +100,12 @@ const styles = StyleSheet.create({
   },
   wordContainer: {
     flex: 1,
+  },
+  wordImage: {
+    width: 76,
+    height: 76,
+    borderRadius: 12,
+    marginBottom: 8,
   },
   englishWord: {
     fontSize: 17,

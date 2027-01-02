@@ -7,6 +7,12 @@ import {
   VocabularyWord,
 } from "../types/vocabulary.types";
 
+const resolveImageUri = (uri?: string): string => {
+  if (!uri) return "";
+  if (uri.startsWith("http://") || uri.startsWith("https://")) return uri;
+  return `${API_BASE_URL}${uri.startsWith("/") ? "" : "/"}${uri}`;
+};
+
 const CATEGORY_ICONS: Record<string, string> = {
   animals: "paw",
   body_parts: "user",
@@ -230,7 +236,7 @@ export const getVocabulary = async (
     englishPronunciation: item.englishPronunciation || "",
     englishAudioUri: item.englishAudioUri || "",
     englishMeaning: item.englishMeaning || "",
-    imageUri: item.imageUri || "",
+    imageUri: resolveImageUri(item.imageUri),
     categoryId: item.categoryId,
     subcategoryId: item.subcategoryId,
     level: item.level,
@@ -266,7 +272,7 @@ export const getVocabularyDetails = async (
     englishPronunciation: item.englishPronunciation || "",
     englishAudioUri: item.englishAudioUri || "",
     englishMeaning: item.englishMeaning || "",
-    imageUri: item.imageUri || "",
+    imageUri: resolveImageUri(item.imageUri),
     categoryId: item.categoryId,
     subcategoryId: item.subcategoryId,
     level: item.level,
